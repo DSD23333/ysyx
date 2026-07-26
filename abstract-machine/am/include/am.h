@@ -52,6 +52,9 @@ void     halt        (int code) __attribute__((__noreturn__));
 bool     ioe_init    (void);
 void     ioe_read    (int reg, void *buf);
 void     ioe_write   (int reg, void *buf);
+
+// add func for debug
+// void __am_ioe_init();
 #include "amdev.h"
 
 // ---------- CTE: Interrupt Handling and Context Switching ----------

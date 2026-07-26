@@ -10,3 +10,7 @@
 !.gitignore
 !README.md
 build/
+
+# new setting
+obj_dir
+logs

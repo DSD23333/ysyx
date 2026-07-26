@@ -5,6 +5,8 @@
 //#define MODE_800x600
 #define WINDOW_W 800
 #define WINDOW_H 600
+
+// define the pixels range for a 800*600 window
 #ifdef MODE_800x600
 const int disp_w = WINDOW_W, disp_h = WINDOW_H;
 #else
