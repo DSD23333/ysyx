@@ -1,6 +1,6 @@
 #include "Vtop.h"
 #include "verilated.h"
-#include "verilated_fst_c.h"
+// #include "verilated_fst_c.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,10 +20,10 @@ int main(int argc, char** argv) {
 
     const std::unique_ptr<Vtop> top{new Vtop{contextp.get(), "TOP"}};
 
-    VerilatedFstC* tfp = new VerilatedFstC;
-    top->trace(tfp, 99);  // Trace 99 levels of hierarchy (or see below)
+    // VerilatedFstC* tfp = new VerilatedFstC;
+    // top->trace(tfp, 99);  // Trace 99 levels of hierarchy (or see below)
     // tfp->dumpvars(1, "t");  // trace 1 level under "t"
-    tfp->open("logs/my.fst");
+    // tfp->open("logs/my.fst");
 
 
     int i;
@@ -35,15 +35,14 @@ int main(int argc, char** argv) {
       top->b = b;
 
       contextp->timeInc(1);
-      tfp->dump(contextp->time());
+      // tfp->dump(contextp->time());
       top->eval();
 
       printf("a = %d, b = %d, f = %d\n", a, b, top->f);
       assert(top->f == (a ^ b));
-      i++;
     }
 
-    tfp->close();
+    // tfp->close();
     top->final();
 
 #if VM_COVERAGE
