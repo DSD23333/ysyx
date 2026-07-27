@@ -14,3 +14,4 @@ build/
 # new setting
 obj_dir
 logs
+!/constr/*

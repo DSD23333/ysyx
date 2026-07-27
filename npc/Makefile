@@ -25,7 +25,7 @@ VERILATOR_FLAGS += -cc --exe
 VERILATOR_FLAGS += -x-assign fast
 
 # Warn abount lint issues; may not want this on less solid designs
-VERILATOR_FLAGS += -Wall
+# VERILATOR_FLAGS += -Wall
 
 # Make waveforms 
 VERILATOR_FLAGS += --trace-fst
@@ -53,9 +53,9 @@ VERILATOR_INPUT = $(CSRC) $(VSRC)
 
 
 
-all: sim
+all: default
 
-sim:
+default:
 	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
 
 	@echo "-- VERILATE  & BUILD----------------"
@@ -88,6 +88,9 @@ sim:
 
 clean:
 	-rm -rf obj_dir logs *.log *.dmp *.vcd *.fst coverage.dat core
+
+
+
 
 # ==========================
 # this include the trace sys 
