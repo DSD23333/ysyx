@@ -1,57 +1,37 @@
-#include "Vtop.h"
-#include "verilated.h"
-#include "verilated_fst_c.h"
+#include <nvboard.h>
+#include <Vtop.h>
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <assert.h>
-#include <memory.h>
+// static TOP_NAME dut;
+// void nvboard_bind_all_pins(TOP_NAME* top);
 
-int main(int argc, char** argv) {
+// look at above, there is no var set as TOP_NAME
+// it is there just for void nvboard_bind_all_pins
+// since there is no h for auto_bind.cpp
 
-    Verilated::mkdir("logs");
-    const std::unique_ptr<VerilatedContext> contextp{new VerilatedContext};
-
-    contextp->debug(0);
-    contextp->threads(1);
-    contextp->randReset(2);
-    contextp->traceEverOn(true);
-    contextp->commandArgs(argc, argv);
-
-    const std::unique_ptr<Vtop> top{new Vtop{contextp.get(), "TOP"}};
-
-    VerilatedFstC* tfp = new VerilatedFstC;
-    top->trace(tfp, 99);  // Trace 99 levels of hierarchy (or see below)
-    // tfp->dumpvars(1, "t");  // trace 1 level under "t"
-    tfp->open("logs/my.fst");
+// better code here:
+static Vtop top;
+void nvboard_bind_all_pins(Vtop* top);
 
 
-    int i;
-    for (int i = 0; i < 10; i++) {
-      int a = rand() & 1;
-      int b = rand() & 1;
+static void single_cycle() {
+  top.clk = 0; top.eval();
+  top.clk = 1; top.eval();
+}
 
-      top->a = a;
-      top->b = b;
+static void reset(int n) {
+  top.rst = 1;
+  while (n -- > 0) single_cycle();
+  top.rst = 0;
+}
 
-      contextp->timeInc(1);
-      tfp->dump(contextp->time());
-      top->eval();
+int main() {
+  nvboard_bind_all_pins(&top);
+  nvboard_init();
 
-      printf("a = %d, b = %d, f = %d\n", a, b, top->f);
-      assert(top->f == (a ^ b));
-    }
+  reset(10);
 
-    tfp->close();
-    top->final();
-
-#if VM_COVERAGE
-    Verilated::mkdir("logs");
-    contextp->coveragep()->write("logs/coverage.dat");
-#endif
-
-    // Final simulation summary
-    contextp->statsPrintSummary();
-
-    return 0;
+  while(1) {
+    nvboard_update();
+    single_cycle();
+  }
 }

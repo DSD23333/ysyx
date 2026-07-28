@@ -1,94 +1,57 @@
+TOPNAME = top
 
-# check the path
-ifneq ($(words $(CURDIR)),1)
-  $(error Unsupported: GNU Make cannot build in directories containing spaces, build elsewhere: '$(CURDIR)')
-endif
+NXDC_FILES = constr/top.nxdc
+INC_PATH ?=
 
-# we will go the 1st if branch since we do make install
-ifeq ($(VERILATOR_ROOT),)
-  VERILATOR = verilator
-  VERILATOR_COVERAGE = verilator_coverage
-else
-  export VERILATOR_ROOT
-  VERILATOR = $(VERILATOR_ROOT)/bin/verilator
-  VERILATOR_COVERAGE = $(VERILATOR_ROOT)/bin/verilator_coverage
-endif
+VERILATOR = verilator
+VERILATOR_CFLAGS += -MMD --build -cc  \
+				-O3 --x-assign fast --x-initial fast --noassert
 
+BUILD_DIR = ./build
+OBJ_DIR = $(BUILD_DIR)/obj_dir
 
-# Generate C++ in executable form
-VERILATOR_FLAGS += -cc --exe
+# the excuable file
+BIN = $(BUILD_DIR)/$(TOPNAME)
 
-# Generate makefile dependencies (not shown as complicates the Makefile)
-#VERILATOR_FLAGS += -MMD
-
-# Optimize
-VERILATOR_FLAGS += -x-assign fast
-
-# Warn abount lint issues; may not want this on less solid designs
-VERILATOR_FLAGS += -Wall
-
-# Make waveforms 
-VERILATOR_FLAGS += --trace-fst
-
-# Check SystemVerilog assertions
-VERILATOR_FLAGS += --assert
-
-# Generate coverage analysis
-VERILATOR_FLAGS += --coverage
-
-# Run Verilator in debug mode
-#VERILATOR_FLAGS += --debug
-
-# Add this trace to get a backtrace in gdb
-#VERILATOR_FLAGS += --gdbbt
-
-# add build automatically
-VERILATOR_FLAGS += --build
-
-CSRC=$(wildcard csrc/**/*.cpp csrc/*.cpp) # debug: c->cpp -_-!
-VSRC=$(wildcard vsrc/**/*.v vsrc/*.v)
-
-# Input files for Verilator
-VERILATOR_INPUT = $(CSRC) $(VSRC)
-
-
-
-all: sim
-
-sim:
+default: $(BIN)
 	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
 
-	@echo "-- VERILATE  & BUILD----------------"
-	$(VERILATOR) $(VERILATOR_FLAGS) $(VERILATOR_INPUT)
-	@echo
-	# @echo "-- BUILD -------------------"
-	# To compile, we can either
-	# 1. Pass --build to Verilator by editing VERILATOR_FLAGS above.
-	# 2. Or, run the make rules Verilator does:
-	# $(MAKE) -j -C obj_dir -f Vtop.mk
-	# 3. Or, call a submakefile where we can override the rules ourselves:
-	# $(MAKE) -j -C obj_dir -f ../Makefile_obj
+$(shell mkdir -p $(BUILD_DIR))
 
-	@echo
-	@echo "-- RUN ---------------------"
-	@rm -rf logs
-	@mkdir -p logs
-	obj_dir/Vtop +trace
+# constraint file
+SRC_AUTO_BIND = $(abspath $(BUILD_DIR)/auto_bind.cpp)
+$(SRC_AUTO_BIND): $(NXDC_FILES)
+	python3 $(NVBOARD_HOME)/scripts/auto_pin_bind.py $^ $@
 
-	@echo
-	@echo "-- COVERAGE ----------------"
-	@rm -rf logs/annotated
-	$(VERILATOR_COVERAGE) --annotate logs/annotated logs/coverage.dat
+# project source
+VSRCS = $(shell find $(abspath ./vsrc) -name "*.v")
+CSRCS = $(shell find $(abspath ./csrc) -name "*.c" -or -name "*.cc" -or -name "*.cpp")
+CSRCS += $(SRC_AUTO_BIND)
 
-	@echo
-	@echo "-- DONE --------------------"
-	@echo "To see waveforms, open vlt_dump.vcd in a waveform viewer"
-	@echo
+# rules for NVBoard
+# this include INC_PATH, which include nv.h
+include $(NVBOARD_HOME)/scripts/nvboard.mk
 
+# rules for verilator
+INCFLAGS = $(addprefix -I, $(INC_PATH))
+CXXFLAGS += $(INCFLAGS) -DTOP_NAME="\"V$(TOPNAME)\""
+
+$(BIN): $(VSRCS) $(CSRCS) $(NVBOARD_ARCHIVE)
+	@rm -rf $(OBJ_DIR)
+	$(VERILATOR) $(VERILATOR_CFLAGS) \
+		--top-module $(TOPNAME) $^ \
+		$(addprefix -CFLAGS , $(CXXFLAGS)) $(addprefix -LDFLAGS , $(LDFLAGS)) \
+		--Mdir $(OBJ_DIR) --exe -o $(abspath $(BIN))
+
+all: default
+
+run: $(BIN)
+	@$^
 
 clean:
-	-rm -rf obj_dir logs *.log *.dmp *.vcd *.fst coverage.dat core
+	rm -rf $(BUILD_DIR)
 
-# ==========================
-# this include the trace sys 
+.PHONY: default all clean run
+
+# trace sys of ysyx
 include ../Makefile
