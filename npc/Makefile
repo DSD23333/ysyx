@@ -37,21 +37,30 @@ INCFLAGS = $(addprefix -I, $(INC_PATH))
 CXXFLAGS += $(INCFLAGS) -DTOP_NAME="\"V$(TOPNAME)\""
 
 $(BIN): $(VSRCS) $(CSRCS) $(NVBOARD_ARCHIVE)
+	@echo "rm obj dir first"
 	@rm -rf $(OBJ_DIR)
+	@echo "======================================="
 	$(VERILATOR) $(VERILATOR_CFLAGS) \
 		--top-module $(TOPNAME) $^ \
 		$(addprefix -CFLAGS , $(CXXFLAGS)) $(addprefix -LDFLAGS , $(LDFLAGS)) \
 		--Mdir $(OBJ_DIR) --exe -o $(abspath $(BIN))
+
+V_CODE_CHECK:
+	$(VERILATOR) --lint-only -Wall $(VSRCS)
+
+
+
+.PHONY: default all clean run lint
 
 all: default
 
 run: $(BIN)
 	@$^
 
+lint: V_CODE_CHECK
+
 clean:
 	rm -rf $(BUILD_DIR)
-
-.PHONY: default all clean run
 
 # trace sys of ysyx
 include ../Makefile
