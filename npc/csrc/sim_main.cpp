@@ -35,6 +35,6 @@ int main() {
     nvboard_update();
     single_cycle();
     
-    sleep(1);
+    // sleep(1);
   }
 }
