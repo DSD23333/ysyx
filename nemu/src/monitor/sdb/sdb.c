@@ -42,6 +42,7 @@ static char* rl_gets() {
   return line_read;
 }
 
+// handle the sdb func
 static int cmd_c(char *args) {
   cpu_exec(-1);
   return 0;
@@ -52,7 +53,7 @@ static int cmd_q(char *args) {
   return -1;
 }
 
-static int cmd_help(char *args);
+static int cmd_help(char *args); // it seems to do nothing
 
 static struct {
   const char *name;
@@ -134,6 +135,7 @@ void sdb_mainloop() {
   }
 }
 
+// called in monitor init
 void init_sdb() {
   /* Compile the regular expressions. */
   init_regex();

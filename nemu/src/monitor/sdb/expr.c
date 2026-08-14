@@ -41,6 +41,7 @@ static struct rule {
   {"==", TK_EQ},        // equal
 };
 
+// length of a array
 #define NR_REGEX ARRLEN(rules)
 
 static regex_t re[NR_REGEX] = {};
