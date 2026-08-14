@@ -21,10 +21,11 @@ const char *regsw[] = {"ax", "cx", "dx", "bx", "sp", "bp", "si", "di"};
 const char *regsb[] = {"al", "cl", "dl", "bl", "ah", "ch", "dh", "bh"};
 
 void reg_test() {
-  word_t sample[8];
+
   word_t pc_sample = rand();
   cpu.pc = pc_sample;
 
+  word_t sample[8];
   int i;
   for (i = R_EAX; i <= R_EDI; i ++) {
     sample[i] = rand();
