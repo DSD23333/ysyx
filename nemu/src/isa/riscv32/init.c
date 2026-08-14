@@ -39,6 +39,7 @@ static void restart() {
 void init_isa() {
     /* Load built-in image. */
     // this feature like a BIOS
+    // rst_vec - base = 0 ==> pmem[0]
     memcpy(guest_to_host(RESET_VECTOR), img, sizeof(img));
 
     /* Initialize this virtual computer system. */

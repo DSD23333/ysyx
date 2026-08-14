@@ -16,7 +16,8 @@
 #ifndef __ISA_H__
 #define __ISA_H__
 
-// Located at src/isa/$(GUEST_ISA)/include/isa-def.h
+// Located at src/isa/$(GUEST_ISA)/include/isa-def.h, diff ias has different header
+// this implement the cpu state and inst
 #include <isa-def.h>
 
 // The macro `__GUEST_ISA__` is defined in $(CFLAGS).
@@ -29,7 +30,7 @@ extern unsigned char isa_logo[];
 void init_isa();
 
 // reg
-extern CPU_state cpu;
+extern CPU_state cpu; // from cpu-exec.c
 void isa_reg_display();
 word_t isa_reg_str2val(const char *name, bool *success);
 

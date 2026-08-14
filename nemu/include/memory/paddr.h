@@ -18,13 +18,15 @@
 
 #include <common.h>
 
-// MBSE = MSIZE = 0x800 0000 => 128MB (default)
+// note all the size and offset is base on rv32
 // offset = 0
-#define PMEM_LEFT  ((paddr_t)CONFIG_MBASE)
-#define PMEM_RIGHT ((paddr_t)CONFIG_MBASE + CONFIG_MSIZE - 1)
+// base = 2GB
+// size = 128 MB
+#define PMEM_LEFT  ((paddr_t)CONFIG_MBASE) // 2GB
+#define PMEM_RIGHT ((paddr_t)CONFIG_MBASE + CONFIG_MSIZE - 1) // 4GB
 
 // the rst addr and the init mem start point (bios)
-#define RESET_VECTOR (PMEM_LEFT + CONFIG_PC_RESET_OFFSET)
+#define RESET_VECTOR (PMEM_LEFT + CONFIG_PC_RESET_OFFSET) // 2GB
 
 // note: the guest is the computer itself physically
 
