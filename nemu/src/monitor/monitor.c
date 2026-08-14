@@ -39,7 +39,7 @@ static void welcome() {
 #ifndef CONFIG_TARGET_AM
 #include <getopt.h>
 
-void sdb_set_batch_mode();
+void sdb_set_batch_mode(); // flag setting
 
 static char *log_file = NULL;
 static char *diff_so_file = NULL;
@@ -65,7 +65,7 @@ static long load_img() {
   assert(ret == 1);
 
   fclose(fp);
-  return size;
+  return size; // ret size and read above
 }
 
 static int parse_args(int argc, char *argv[]) {

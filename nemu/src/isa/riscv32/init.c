@@ -18,6 +18,7 @@
 
 // this is not consistent with uint8_t
 // but it is ok since we do not access the array directly
+// it will be copied
 static const uint32_t img [] = {
   0x00000297,  // auipc t0,0
   0x00028823,  // sb  zero,16(t0)
@@ -26,6 +27,7 @@ static const uint32_t img [] = {
   0xdeadbeef,  // some data
 };
 
+// rst reg
 static void restart() {
   /* Set the initial program counter. */
   cpu.pc = RESET_VECTOR;
@@ -35,9 +37,10 @@ static void restart() {
 }
 
 void init_isa() {
-  /* Load built-in image. */
-  memcpy(guest_to_host(RESET_VECTOR), img, sizeof(img));
+    /* Load built-in image. */
+    // this feature like a BIOS
+    memcpy(guest_to_host(RESET_VECTOR), img, sizeof(img));
 
-  /* Initialize this virtual computer system. */
-  restart();
+    /* Initialize this virtual computer system. */
+    restart();
 }

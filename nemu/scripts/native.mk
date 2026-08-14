@@ -13,17 +13,19 @@
 # See the Mulan PSL v2 for more details.
 #**************************************************************************************/
 
+# this include the trace system for git_commit
 -include $(NEMU_HOME)/../Makefile
-include $(NEMU_HOME)/scripts/build.mk
 
+include $(NEMU_HOME)/scripts/build.mk
 include $(NEMU_HOME)/tools/difftest.mk
 
+# BINARY is def in build.mk
 compile_git:
 	$(call git_commit, "compile NEMU")
 $(BINARY):: compile_git
 
 # Some convenient rules
-
+# this ARGS is sent to main
 override ARGS ?= --log=$(BUILD_DIR)/nemu-log.txt
 override ARGS += $(ARGS_DIFF)
 

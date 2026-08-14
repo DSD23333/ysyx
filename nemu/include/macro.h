@@ -48,6 +48,7 @@
 // define some selection functions based on the properties of BOOLEAN macro
 #define MUXDEF(macro, X, Y)  MUX_MACRO_PROPERTY(__P_DEF_, macro, X, Y)
 #define MUXNDEF(macro, X, Y) MUX_MACRO_PROPERTY(__P_DEF_, macro, Y, X)
+
 #define MUXONE(macro, X, Y)  MUX_MACRO_PROPERTY(__P_ONE_, macro, X, Y)
 #define MUXZERO(macro, X, Y) MUX_MACRO_PROPERTY(__P_ZERO_,macro, X, Y)
 
@@ -90,7 +91,7 @@
 #define ROUNDUP(a, sz)   ((((uintptr_t)a) + (sz) - 1) & ~((sz) - 1))
 #define ROUNDDOWN(a, sz) ((((uintptr_t)a)) & ~((sz) - 1))
 
-#define PG_ALIGN __attribute((aligned(4096)))
+#define PG_ALIGN __attribute((aligned(4096))) // 4kb page
 
 #if !defined(likely)
 #define likely(cond)   __builtin_expect(cond, 1)

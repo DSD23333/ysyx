@@ -54,8 +54,10 @@ uint64_t get_time();
 #define ANSI_BG_WHITE   "\33[1;47m"
 #define ANSI_NONE       "\33[0m"
 
+// set color fmt and then set to default: ANSI_NONE
 #define ANSI_FMT(str, fmt) fmt str ANSI_NONE
 
+// this need a extern FILE ptr set in monitor
 #define log_write(...) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
   do { \
     extern FILE* log_fp; \
