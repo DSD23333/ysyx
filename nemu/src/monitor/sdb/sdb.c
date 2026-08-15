@@ -20,6 +20,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/types.h>
 #include "sdb.h"
 
 static int is_batch_mode = false;
@@ -83,6 +84,33 @@ char isSingleChar(const char *str){
     return *str;
 }
 
+int isHex(char *str){
+    if(*str != '0'|| *(str + 1) != 'x'){
+        printf("plz use 0xdeafbeef format >_<!\n");
+        return 0;
+    }
+    str += 2;
+    int count = 0;
+    while (*str != '\0') {
+        str ++;
+        count ++;
+    }
+
+    if(count > 8) {
+        printf("num goes beyond 32b...\n");
+        return 0;
+    }
+    else {
+        return 1;
+    }
+}
+
+uint32_t getHex(char *str){
+    uint32_t res;
+    res = (uint32_t)strtoul(str, NULL, 16);
+    return res;
+}
+
 // ================== cmd func ======================
 static int cmd_c(char *args) {
   cpu_exec(-1);
@@ -115,12 +143,51 @@ static int cmd_info(char *args){
             return 0;
         }
         else if (c == 'w') {
-            printf("w\n");
+            printf("watchpoint in building...\n");
             return 0;
         }
     }
 
-    printf("error with the arg you pass\n");
+    printf("error with the arg you pass >_<!\n");
+    return 0;
+}
+
+static int cmd_x(char *arg){
+
+    char *token;
+    token = strtok(arg, " ");
+
+    int num;
+    if(isNum(token)){
+        num = atoi(token);
+        printf("%d\n", num);
+    }
+    else {
+        printf("i need N!\n");
+        return 0;
+    }
+
+    token = strtok(NULL, " ");
+    if(token != NULL) {
+        uint32_t addr;
+        if(isHex(token)){
+            addr = getHex(token);
+            printf("%x\n", addr);
+        }
+        else {
+            return 0;
+        }
+    }
+
+    token = strtok(NULL, " ");
+    if(token != NULL){
+        printf("to much args\n");
+        return 0;
+    }
+
+    // handling
+    
+
     return 0;
 }
 
@@ -136,6 +203,7 @@ static struct {
   { "q", "Exit NEMU", cmd_q },
   { "si", "si [N] go N steps", cmd_si },
   { "info", "info r -> reg | info w -> watchpoint", cmd_info },
+  { "x", "x N expr", cmd_x },
 
   /* TODO: Add more commands */
 
@@ -219,7 +287,7 @@ void sdb_mainloop() {
 
     }
 
-    if (i == NR_CMD) { printf(">_< ! Unknown command '%s'\n", cmd); }
+    if (i == NR_CMD) { printf(">_<! Unknown command '%s'\n", cmd); }
   }
 }
 
