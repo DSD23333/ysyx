@@ -18,6 +18,7 @@
 #include <readline/readline.h>
 #include <readline/history.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include "sdb.h"
 
@@ -26,9 +27,6 @@ static int is_batch_mode = false;
 void init_regex();
 void init_wp_pool();
 
-/* We use the `readline' library to provide more flexibility to read from stdin. */
-// this func is use in sdb main loop
-// read line and add to history
 static char* rl_gets() {
   static char *line_read = NULL;
 
@@ -46,7 +44,37 @@ static char* rl_gets() {
   return line_read;
 }
 
-// handle the sdb func
+
+// ================== args handle ===================
+#include <ctype.h>
+
+int isNum(const char *str) {
+    if (str == NULL) return 0;
+    
+    while (*str && isspace((unsigned char)*str)) {
+        str++;
+    }
+    
+    if (*str == '+' || *str == '-') {
+        str++;
+    }
+    
+    if (*str == '\0' || !isdigit((unsigned char)*str)) {
+        return 0;
+    }
+    
+    while (*str) {
+        if (!isdigit((unsigned char)*str)) {
+            return 0;
+        }
+        str++;
+    }
+    
+    return 1;
+}
+
+
+// ================== cmd func ======================
 static int cmd_c(char *args) {
   cpu_exec(-1);
   return 0;
@@ -60,13 +88,18 @@ static int cmd_q(char *args) {
 static int cmd_help(char *args);
 
 static int cmd_si(char *args){
-    int step = atoi(args);
-    cpu_exec((uint64_t) step);
+    if(isNum(args)) {
+        int step = atoi(args);
+        cpu_exec((uint64_t) step);
+    }
+    else {
+        printf("format of N is wrong, try again\n");
+    }
     return 0;
 }
 
+// ================== table & help =========================
 static struct {
-
   const char *name;
   const char *description;
   int (*handler) (char *); // func ptr
@@ -105,6 +138,11 @@ static int cmd_help(char *args) {
   }
   return 0;
 }
+
+
+
+
+// ==================== main func ===============================
 
 void sdb_set_batch_mode() {
   is_batch_mode = true;
