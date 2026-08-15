@@ -25,7 +25,7 @@
  */
 #define MAX_INST_TO_PRINT 10
 
-// global var
+// global struct
 CPU_state cpu = {};
 
 uint64_t g_nr_guest_inst = 0;

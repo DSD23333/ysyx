@@ -13,7 +13,8 @@
 * See the Mulan PSL v2 for more details.
 ***************************************************************************************/
 
-#include <isa.h>
+#include <isa.h> // this extern the cpu_state var
+#include <stdio.h>
 #include "local-include/reg.h"
 
 const char *regs[] = {
@@ -23,7 +24,15 @@ const char *regs[] = {
   "s8", "s9", "s10", "s11", "t3", "t4", "t5", "t6"
 };
 
+// TODO
 void isa_reg_display() {
+    int i, j;
+    for(i = 0; i < 4; i++){
+        for(j = 0; j < 8; j++){
+            printf("reg[%s] = 0x%08x\n",regs[i*8 + j], cpu.gpr[i*8 + j]);
+        }
+    }
+    printf("\n");
 }
 
 word_t isa_reg_str2val(const char *s, bool *success) {

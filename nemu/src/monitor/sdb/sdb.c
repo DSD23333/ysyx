@@ -111,7 +111,7 @@ static int cmd_info(char *args){
     char c = isSingleChar(args);
     if(c)  {
         if(c == 'r'){
-            printf("r\n");
+            isa_reg_display();
             return 0;
         }
         else if (c == 'w') {
