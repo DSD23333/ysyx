@@ -73,6 +73,15 @@ int isNum(const char *str) {
     return 1;
 }
 
+char isSingleChar(const char *str){
+    if(str == NULL) return 0;
+    while (*str && isspace((unsigned char)*str)) {
+        str++;
+    }
+    if (*(str + 1 )  != '\0') return 0;
+
+    return *str;
+}
 
 // ================== cmd func ======================
 static int cmd_c(char *args) {
@@ -98,6 +107,23 @@ static int cmd_si(char *args){
     return 0;
 }
 
+static int cmd_info(char *args){
+    char c = isSingleChar(args);
+    if(c)  {
+        if(c == 'r'){
+            printf("r\n");
+            return 0;
+        }
+        else if (c == 'w') {
+            printf("w\n");
+            return 0;
+        }
+    }
+
+    printf("error with the arg you pass\n");
+    return 0;
+}
+
 // ================== table & help =========================
 static struct {
   const char *name;
@@ -109,6 +135,7 @@ static struct {
   { "c", "Continue the execution of the program", cmd_c },
   { "q", "Exit NEMU", cmd_q },
   { "si", "si [N] go N steps", cmd_si },
+  { "info", "info r -> reg | info w -> watchpoint", cmd_info },
 
   /* TODO: Add more commands */
 
