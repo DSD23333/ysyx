@@ -17,6 +17,8 @@
 #include <cpu/cpu.h>
 #include <readline/readline.h>
 #include <readline/history.h>
+#include <stdint.h>
+#include <stdlib.h>
 #include "sdb.h"
 
 static int is_batch_mode = false;
@@ -25,6 +27,8 @@ void init_regex();
 void init_wp_pool();
 
 /* We use the `readline' library to provide more flexibility to read from stdin. */
+// this func is use in sdb main loop
+// read line and add to history
 static char* rl_gets() {
   static char *line_read = NULL;
 
@@ -55,10 +59,19 @@ static int cmd_q(char *args) {
 
 static int cmd_help(char *args); // it seems to do nothing
 
+// static int cmd_si(char *args){
+//
+//     int step = atoi(args);
+//
+//     return 0;
+// }
+
 static struct {
+
   const char *name;
   const char *description;
-  int (*handler) (char *);
+  int (*handler) (char *); // func ptr
+
 } cmd_table [] = {
   { "help", "Display information about all supported commands", cmd_help },
   { "c", "Continue the execution of the program", cmd_c },
@@ -97,6 +110,15 @@ void sdb_set_batch_mode() {
   is_batch_mode = true;
 }
 
+// called in monitor init
+void init_sdb() {
+  /* Compile the regular expressions. */
+  init_regex();
+
+  /* Initialize the watchpoint pool. */
+  init_wp_pool();
+}
+
 void sdb_mainloop() {
   if (is_batch_mode) {
     cmd_c(NULL);
@@ -113,7 +135,7 @@ void sdb_mainloop() {
     /* treat the remaining string as the arguments,
      * which may need further parsing
      */
-    char *args = cmd + strlen(cmd) + 1;
+    char *args = cmd + strlen(cmd) + 1; // the first char of args
     if (args >= str_end) {
       args = NULL;
     }
@@ -124,22 +146,19 @@ void sdb_mainloop() {
 #endif
 
     int i;
+    // NR_CMD is len of task cmd_table
     for (i = 0; i < NR_CMD; i ++) {
+
       if (strcmp(cmd, cmd_table[i].name) == 0) {
-        if (cmd_table[i].handler(args) < 0) { return; }
+        if (cmd_table[i].handler(args) < 0) {
+            return; // when handler comes error, quit the loop
+        }
         break;
       }
+
     }
 
-    if (i == NR_CMD) { printf("Unknown command '%s'\n", cmd); }
+    if (i == NR_CMD) { printf(">_< ! Unknown command '%s'\n", cmd); }
   }
 }
 
-// called in monitor init
-void init_sdb() {
-  /* Compile the regular expressions. */
-  init_regex();
-
-  /* Initialize the watchpoint pool. */
-  init_wp_pool();
-}
