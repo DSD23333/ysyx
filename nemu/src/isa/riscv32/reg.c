@@ -15,13 +15,41 @@
 
 #include <isa.h> // this extern the cpu_state var
 #include <stdio.h>
-#include "local-include/reg.h"
+#include "utils.h"
 
 const char *regs[] = {
-  "$0", "ra", "sp", "gp", "tp", "t0", "t1", "t2",
-  "s0", "s1", "a0", "a1", "a2", "a3", "a4", "a5",
-  "a6", "a7", "s2", "s3", "s4", "s5", "s6", "s7",
-  "s8", "s9", "s10", "s11", "t3", "t4", "t5", "t6"
+    ANSI_FG_YELLOW "$0" ANSI_NONE,
+    ANSI_FG_GREEN "ra" ANSI_NONE,
+    ANSI_FG_CYAN "sp" ANSI_NONE,
+    ANSI_FG_CYAN "gp" ANSI_NONE,
+    ANSI_FG_CYAN "tp" ANSI_NONE,
+    ANSI_FG_MAGENTA "t0" ANSI_NONE,
+    ANSI_FG_MAGENTA "t1" ANSI_NONE,
+    ANSI_FG_MAGENTA "t2" ANSI_NONE,
+    ANSI_FG_BLUE "s0" ANSI_NONE,
+    ANSI_FG_BLUE "s1" ANSI_NONE,
+    ANSI_FG_RED "a0" ANSI_NONE,
+    ANSI_FG_RED "a1" ANSI_NONE,
+    ANSI_FG_RED "a2" ANSI_NONE,
+    ANSI_FG_RED "a3" ANSI_NONE,
+    ANSI_FG_RED "a4" ANSI_NONE,
+    ANSI_FG_RED "a5" ANSI_NONE,
+    ANSI_FG_RED "a6" ANSI_NONE,
+    ANSI_FG_RED "a7" ANSI_NONE,
+    ANSI_FG_BLUE "s2" ANSI_NONE,
+    ANSI_FG_BLUE "s3" ANSI_NONE,
+    ANSI_FG_BLUE "s4" ANSI_NONE,
+    ANSI_FG_BLUE "s5" ANSI_NONE,
+    ANSI_FG_BLUE "s6" ANSI_NONE,
+    ANSI_FG_BLUE "s7" ANSI_NONE,
+    ANSI_FG_BLUE "s8" ANSI_NONE,
+    ANSI_FG_BLUE "s9" ANSI_NONE,
+    ANSI_FG_BLUE "s10" ANSI_NONE,
+    ANSI_FG_BLUE "s11" ANSI_NONE,
+    ANSI_FG_MAGENTA "t3" ANSI_NONE,
+    ANSI_FG_MAGENTA "t4" ANSI_NONE,
+    ANSI_FG_MAGENTA "t5" ANSI_NONE,
+    ANSI_FG_MAGENTA "t6" ANSI_NONE,
 };
 
 // TODO
