@@ -164,20 +164,16 @@ void sdb_mainloop() {
   }
 
   for (char *str; (str = rl_gets()) != NULL; ) {
-    char *str_end = str + strlen(str);
+    char *str_end = str + strlen(str); // the poistion of '\0'
 
     /* extract the first token as the command */
     char *cmd = strtok(str, " ");
     if (cmd == NULL) { continue; }
 
-    /* treat the remaining string as the arguments,
-     * which may need further parsing
-     */
-    char *args = cmd + strlen(cmd) + 1; // the first char of args
-    if (args >= str_end) {
-      args = NULL;
-    }
-
+    // the rest str are args, which need futher handle
+    char *args = cmd + strlen(cmd) + 1; // the first char of args (include space)
+    if (args >= str_end) args = NULL;
+    
 #ifdef CONFIG_DEVICE
     extern void sdl_clear_event_queue();
     sdl_clear_event_queue();
