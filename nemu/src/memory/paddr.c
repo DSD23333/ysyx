@@ -25,7 +25,9 @@ static uint8_t pmem[CONFIG_MSIZE] PG_ALIGN = {};
 // 4kb page align for a 128MB MSIZE
 #endif
 
+// phy to usr (or for orignal pmem arry)
 uint8_t* guest_to_host(paddr_t paddr) { return pmem + paddr - CONFIG_MBASE; }
+// usr to phy
 paddr_t host_to_guest(uint8_t *haddr) { return haddr - pmem + CONFIG_MBASE; }
 
 static word_t pmem_read(paddr_t addr, int len) {

@@ -22,7 +22,10 @@
 #include <stdlib.h>
 #include <sys/types.h>
 #include "sdb.h"
+#include "common.h"
 #include "macro.h"
+#include "memory/paddr.h"
+#include "utils.h"
 
 static int is_batch_mode = false;
 
@@ -200,10 +203,10 @@ static int cmd_x(char *arg){
     }
 
     // arg format pass, handling
-    
-    printf("%d\n", num);
-    printf("%x\n", addr);
-
+    for(int i = 0; i < num; i++){
+        word_t data = paddr_read(addr + i*4, 4);
+        printf(ANSI_FG_CYAN"0x"ANSI_NONE"%08x\n",data);
+    }
     return 0;
 }
 
