@@ -37,28 +37,34 @@ static const char* type_table[] = {
   "DEC_INT"
 };
 
-static struct rule {
+typedef struct {
   const char *regex;
-  int token_type; // it just a int, which need encoding in enum
-} rules[] = {
+  int token_type;
+} rule;
 
-  /* TODO: Add more rules.
-   * Pay attention to the precedence level of different rules.
-   */
-  {" +", TK_NOTYPE},    // spaces
-  {"\\+", TK_ADD},         // plus #TODO why not \+ but \\+ ???
-  {"==", TK_EQ},        // equal
-  {"\\-", TK_SUB},
-  {"\\*", TK_MUT},
-  {"\\/", TK_DIV},
-  {"0x[0-9a-fA-F]{2,10}", TK_HEX},
-  {"\\$(\\$0|ra|sp|gp|tp|t[0-6]|s[0-9]|s1[01]|a[0-7])", TK_REG},
+static rule rules[] = {
+    {" +", TK_NOTYPE},
+    
+    {"\\$(\\$0|ra|sp|gp|tp|t[0-6]|s[0-9]|s1[01]|a[0-7])", TK_REG},
+    
+    {"0x[0-9a-fA-F]{1,8}", TK_HEX},
 
-    //TODO
-  {"^(0|[1-9][0-9]*)$", TK_DEC_INT},
-  {"^[a-zA-Z][0-9a-zA-Z_]+", TK_VAR},
-  {"\\(", TK_L_PAREN},
-  {"\\)", TK_R_PAREN},
+    {"0[0-9a-zA-Z]+", TK_NOTYPE},
+    {"[0-9]+[a-zA-Z0-9]+", TK_NOTYPE},
+    
+    {"([1-9][0-9]*)", TK_DEC_INT},
+    
+    {"([a-zA-Z][0-9a-zA-Z_]*)", TK_VAR},
+    
+    {"==", TK_EQ},
+    {"\\+", TK_ADD},
+    {"\\-", TK_SUB},
+    {"\\*", TK_MUT},
+    {"\\/", TK_DIV},
+    
+    /* 括号 */
+    {"\\(", TK_L_PAREN},
+    {"\\)", TK_R_PAREN},
 };
 
 // length of a array
@@ -103,6 +109,17 @@ static void print_tokens(){
     }
     printf("%s:\t", type_table[tokens[i].type]);
     printf("%s\n", tokens[i].str);
+  }
+}
+
+static void clean_tokens(){
+  int i;
+  int j;
+  for(i = 0; i < TOKENNUM; i++){
+    tokens[i].type = TK_INIT;
+    for(j = 0; j < TOKENLEN; j++){
+      tokens[i].str[j] = 0;
+    }
   }
 }
 
@@ -173,6 +190,8 @@ static bool make_token(char *e) {
 
 // the func exposed out
 word_t expr(char *e, bool *success) {
+  clean_tokens();
+
   if (!make_token(e)) {
     *success = false;
     return 0;
