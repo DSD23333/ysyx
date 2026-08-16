@@ -22,6 +22,7 @@
 #include <stdlib.h>
 #include <sys/types.h>
 #include "sdb.h"
+#include "macro.h"
 
 static int is_batch_mode = false;
 
@@ -90,6 +91,11 @@ int isHex(char *str){
         return 0;
     }
     str += 2;
+    if(*str == ' ' || *str == '\0'){
+        printf("error hex format after 0x\n");
+        return 0;
+    }
+
     int count = 0;
     char c;
     uint32_t res;
@@ -154,46 +160,49 @@ static int cmd_info(char *args){
             return 0;
         }
     }
-
     printf("error with the arg you pass >_<!\n");
     return 0;
 }
 
 static int cmd_x(char *arg){
-
     char *token;
-    token = strtok(arg, " ");
 
+    token = strtok(arg, " ");
     int num;
     if(isNum(token)){
         num = atoi(token);
-        printf("%d\n", num);
     }
     else {
         printf("i need N!\n");
         return 0;
     }
 
+    uint32_t addr;
     token = strtok(NULL, " ");
     if(token != NULL) {
-        uint32_t addr;
         if(isHex(token)){
             addr = getHex(token);
-            printf("%x\n", addr);
         }
         else {
             return 0;
         }
     }
-
-    token = strtok(NULL, " ");
-    if(token != NULL){
-        printf("to much args\n");
+    else {
+        printf("i need a addr in HEX\n");
         return 0;
     }
 
-    // handling
+    // detect if there more arg
+    token = strtok(NULL, " ");
+    if(token != NULL){
+        printf("too much args\n");
+        return 0;
+    }
+
+    // arg format pass, handling
     
+    printf("%d\n", num);
+    printf("%x\n", addr);
 
     return 0;
 }
