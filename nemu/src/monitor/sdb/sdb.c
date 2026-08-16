@@ -91,11 +91,18 @@ int isHex(char *str){
     }
     str += 2;
     int count = 0;
+    char c;
+    uint32_t res;
     while (*str != '\0') {
+        c = *str;
+        res = (uint32_t)strtoul(&c, NULL, 16);
+        if(res == 0 && c != '0'){
+            printf("num out of HEX appear\n");
+            return 0;
+        }
         str ++;
         count ++;
     }
-
     if(count > 8) {
         printf("num goes beyond 32b...\n");
         return 0;
