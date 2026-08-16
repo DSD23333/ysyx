@@ -77,14 +77,13 @@ typedef struct token {
 static Token tokens[TOKENNUM] __attribute__((used)) = {}; //TODO what if too small
 static int nr_token __attribute__((used))  = 0;
 
-static void print_tokens(){
-  int i;
-  for(i = 0; i < TOKENNUM; i++){
-    printf("%d\n", tokens[i].type);
-    printf("%s\n", tokens[i].str);
-  }
-}
-
+// static void print_tokens(){
+//   int i;
+//   for(i = 0; i < TOKENNUM; i++){
+//     printf("%d\n", tokens[i].type);
+//     printf("%s\n", tokens[i].str);
+//   }
+// }
 
 
 // get token out form str
@@ -108,15 +107,13 @@ static bool make_token(char *e) {
         Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s",
             i, rules[i].regex, position, substr_len, substr_len, substr_start);
 
-        position += substr_len;
-
         /* TODO: Now a new token is recognized with rules[i]. Add codes
          * to record the token in the array `tokens'. For certain types
          * of tokens, some extra actions should be performed.
          */
 
         switch (rules[i].token_type) {
-            case '+':
+            case TK_ADD:
             case TK_EQ: {
                             tokens[j].type = rules[i].token_type;
                             for(int k = 0; k < substr_len; k++){
@@ -128,6 +125,7 @@ static bool make_token(char *e) {
           default: ; // TODO do nothing for useless token
         }
 
+        position += substr_len;
         break;
       }
     }
@@ -151,7 +149,6 @@ word_t expr(char *e, bool *success) {
   *success = true;
 
   /* TODO: Insert codes to evaluate the expression. */
-  print_tokens();
 
   return 0;
 }

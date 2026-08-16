@@ -138,10 +138,8 @@ static int cmd_x(char *arg){
 }
 static int cmd_p(char *arg){
 
-    printf("%s\n",arg);
-
-    bool *success = 0;
-    expr(arg, success);
+    bool success = 0;
+    expr(arg, &success);
 
     return 0;
 }
