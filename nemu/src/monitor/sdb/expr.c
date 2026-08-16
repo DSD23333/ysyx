@@ -23,10 +23,18 @@
 #include <stdio.h>
 
 enum {
-  TK_NOTYPE, TK_ADD, TK_EQ,
-
-  /* TODO: Add more token types */
-
+    TK_INIT, TK_NOTYPE, TK_ADD, TK_EQ, TK_SUB,
+    TK_MUT, TK_DIV,
+    TK_HEX, TK_REG, TK_VAR,
+    TK_L_PAREN, TK_R_PAREN,
+    TK_DEC_INT
+};
+static const char* type_table[] = {
+  "TK_INIT","TK_NOTYPE", "ADD", "EQ",
+  "SUB", "MUT", "DIV",
+  "HEX", "REG", "VAR",
+  "L_PAREN", "R_PAREN",
+  "DEC_INT"
 };
 
 static struct rule {
@@ -37,10 +45,20 @@ static struct rule {
   /* TODO: Add more rules.
    * Pay attention to the precedence level of different rules.
    */
-
   {" +", TK_NOTYPE},    // spaces
   {"\\+", TK_ADD},         // plus #TODO why not \+ but \\+ ???
   {"==", TK_EQ},        // equal
+  {"\\-", TK_SUB},
+  {"\\*", TK_MUT},
+  {"\\/", TK_DIV},
+  {"0x[0-9a-fA-F]{2,10}", TK_HEX},
+  {"\\$(\\$0|ra|sp|gp|tp|t[0-6]|s[0-9]|s1[01]|a[0-7])", TK_REG},
+
+    //TODO
+  {"[1-9][0-9]*$|^0", TK_DEC_INT},
+  {"[0-9a-zA-Z_]+", TK_VAR},
+  {"\\(", TK_L_PAREN},
+  {"\\)", TK_R_PAREN},
 };
 
 // length of a array
@@ -77,13 +95,16 @@ typedef struct token {
 static Token tokens[TOKENNUM] __attribute__((used)) = {}; //TODO what if too small
 static int nr_token __attribute__((used))  = 0;
 
-// static void print_tokens(){
-//   int i;
-//   for(i = 0; i < TOKENNUM; i++){
-//     printf("%d\n", tokens[i].type);
-//     printf("%s\n", tokens[i].str);
-//   }
-// }
+static void print_tokens(){
+  int i;
+  for(i = 0; i < TOKENNUM; i++){
+    if(tokens[i].type == 0){
+      break;
+    }
+    printf("%s:\t", type_table[tokens[i].type]);
+    printf("%s\n", tokens[i].str);
+  }
+}
 
 
 // get token out form str
@@ -114,7 +135,16 @@ static bool make_token(char *e) {
 
         switch (rules[i].token_type) {
             case TK_ADD:
-            case TK_EQ: {
+            case TK_EQ: 
+            case TK_SUB:
+            case TK_MUT: 
+            case TK_DIV: 
+            case TK_HEX: 
+            case TK_REG: 
+            case TK_VAR: 
+            case TK_L_PAREN: 
+            case TK_R_PAREN: 
+                        {
                             tokens[j].type = rules[i].token_type;
                             for(int k = 0; k < substr_len; k++){
                                 tokens[j].str[k] = e[position + k];
@@ -149,6 +179,8 @@ word_t expr(char *e, bool *success) {
   *success = true;
 
   /* TODO: Insert codes to evaluate the expression. */
+
+  print_tokens();
 
   return 0;
 }
