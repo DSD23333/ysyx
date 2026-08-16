@@ -27,7 +27,7 @@ enum {
     TK_MUT, TK_DIV,
     TK_HEX, TK_REG, TK_VAR,
     TK_L_PAREN, TK_R_PAREN,
-    TK_DEC_INT
+    TK_DEC_INT,
 };
 static const char* type_table[] = {
   "TK_INIT","TK_NOTYPE", "ADD", "EQ",
@@ -55,8 +55,8 @@ static struct rule {
   {"\\$(\\$0|ra|sp|gp|tp|t[0-6]|s[0-9]|s1[01]|a[0-7])", TK_REG},
 
     //TODO
-  {"[1-9][0-9]*$|^0", TK_DEC_INT},
-  {"[0-9a-zA-Z_]+", TK_VAR},
+  {"^(0|[1-9][0-9]*)$", TK_DEC_INT},
+  {"^[a-zA-Z][0-9a-zA-Z_]+", TK_VAR},
   {"\\(", TK_L_PAREN},
   {"\\)", TK_R_PAREN},
 };
@@ -144,6 +144,7 @@ static bool make_token(char *e) {
             case TK_VAR: 
             case TK_L_PAREN: 
             case TK_R_PAREN: 
+            case TK_DEC_INT: 
                         {
                             tokens[j].type = rules[i].token_type;
                             for(int k = 0; k < substr_len; k++){

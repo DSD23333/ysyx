@@ -137,6 +137,10 @@ static int cmd_x(char *arg){
     return 0;
 }
 static int cmd_p(char *arg){
+  if(arg == NULL){
+    printf("i need expr\n");
+    return 0;
+  }
 
     bool success = 0;
     expr(arg, &success);
