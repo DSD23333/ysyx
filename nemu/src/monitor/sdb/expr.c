@@ -62,7 +62,6 @@ static rule rules[] = {
     {"\\*", TK_MUT},
     {"\\/", TK_DIV},
     
-    /* 括号 */
     {"\\(", TK_L_PAREN},
     {"\\)", TK_R_PAREN},
 };
@@ -134,6 +133,10 @@ static bool make_token(char *e) {
   nr_token = 0;
 
   while (e[position] != '\0') {
+    if(j == TOKENNUM){
+      printf("too much tokens :(\n");
+      return 0;
+    }
         /* Try all rules one by one. */
       // so the order in rules matters!!
 
@@ -162,13 +165,18 @@ static bool make_token(char *e) {
             case TK_L_PAREN: 
             case TK_R_PAREN: 
             case TK_DEC_INT: 
-                        {
-                            tokens[j].type = rules[i].token_type;
-                            for(int k = 0; k < substr_len; k++){
-                                tokens[j].str[k] = e[position + k];
+                          {
+                            if(substr_len >= TOKENLEN - 1){
+                              printf("token length out of range :(\n");
+                              return 0;
                             }
-                            j++;
-                        }
+                              tokens[j].type = rules[i].token_type;
+                              for(int k = 0; k < substr_len; k++){
+                                  tokens[j].str[k] = e[position + k];
+                              }
+                              j++;
+                              break;
+                          }
 
           default: ; // TODO do nothing for useless token
         }
