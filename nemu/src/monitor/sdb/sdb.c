@@ -15,6 +15,7 @@
 
 #include "common.h"
 #include "macro.h"
+#include "utils.h" // color
 
 #include <isa.h>
 #include <cpu/cpu.h>
@@ -23,8 +24,12 @@
 #include <readline/history.h>
 
 #include <monitor/sdb/arg_handler.h>
-#include "memory/paddr.h" // mem read
-#include "utils.h" // color
+#include <monitor/sdb/expr.h>
+#include "memory/paddr.h"
+#include <stdio.h>
+#include <sys/types.h>
+
+
 
 static int is_batch_mode = false;
 
@@ -131,6 +136,15 @@ static int cmd_x(char *arg){
     }
     return 0;
 }
+static int cmd_p(char *arg){
+
+    printf("%s\n",arg);
+
+    bool *success = 0;
+    expr(arg, success);
+
+    return 0;
+}
 
 // ================== table & help =========================
 static struct {
@@ -145,6 +159,7 @@ static struct {
   { "si", "si [N] go N steps", cmd_si },
   { "info", "info r -> reg | info w -> watchpoint", cmd_info },
   { "x", "x N expr", cmd_x },
+  { "p", "p expr", cmd_p },
 
   /* TODO: Add more commands */
 

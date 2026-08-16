@@ -13,15 +13,17 @@
 * See the Mulan PSL v2 for more details.
 ***************************************************************************************/
 
+#include "debug.h"
 #include <isa.h>
 
 /* We use the POSIX regex functions to process regular expressions.
  * Type 'man regex' for more information about POSIX regex functions.
  */
 #include <regex.h>
+#include <stdio.h>
 
 enum {
-  TK_NOTYPE = 256, TK_EQ,
+  TK_NOTYPE, TK_ADD, TK_EQ,
 
   /* TODO: Add more token types */
 
@@ -29,7 +31,7 @@ enum {
 
 static struct rule {
   const char *regex;
-  int token_type;
+  int token_type; // it just a int, which need encoding in enum
 } rules[] = {
 
   /* TODO: Add more rules.
@@ -37,13 +39,14 @@ static struct rule {
    */
 
   {" +", TK_NOTYPE},    // spaces
-  {"\\+", '+'},         // plus
+  {"\\+", TK_ADD},         // plus #TODO why not \+ but \\+ ???
   {"==", TK_EQ},        // equal
 };
 
 // length of a array
 #define NR_REGEX ARRLEN(rules)
 
+// var in regex lib
 static regex_t re[NR_REGEX] = {};
 
 /* Rules are used for many times.
@@ -58,28 +61,45 @@ void init_regex() {
     ret = regcomp(&re[i], rules[i].regex, REG_EXTENDED);
     if (ret != 0) {
       regerror(ret, &re[i], error_msg, 128);
+      // if the expr is invaild it assert
       panic("regex compilation failed: %s\n%s", error_msg, rules[i].regex);
     }
   }
 }
 
+#define TOKENLEN 32
+#define TOKENNUM 32
 typedef struct token {
   int type;
-  char str[32];
+  char str[TOKENLEN]; //TODO what if this container too small??
 } Token;
 
-static Token tokens[32] __attribute__((used)) = {};
+static Token tokens[TOKENNUM] __attribute__((used)) = {}; //TODO what if too small
 static int nr_token __attribute__((used))  = 0;
 
+static void print_tokens(){
+  int i;
+  for(i = 0; i < TOKENNUM; i++){
+    printf("%d\n", tokens[i].type);
+    printf("%s\n", tokens[i].str);
+  }
+}
+
+
+
+// get token out form str
 static bool make_token(char *e) {
   int position = 0;
-  int i;
+  int j = 0; // tokens[j]
+  int i; // rule in match
   regmatch_t pmatch;
 
   nr_token = 0;
 
   while (e[position] != '\0') {
-    /* Try all rules one by one. */
+        /* Try all rules one by one. */
+      // so the order in rules matters!!
+
     for (i = 0; i < NR_REGEX; i ++) {
       if (regexec(&re[i], e + position, 1, &pmatch, 0) == 0 && pmatch.rm_so == 0) {
         char *substr_start = e + position;
@@ -96,7 +116,16 @@ static bool make_token(char *e) {
          */
 
         switch (rules[i].token_type) {
-          default: TODO();
+            case '+':
+            case TK_EQ: {
+                            tokens[j].type = rules[i].token_type;
+                            for(int k = 0; k < substr_len; k++){
+                                tokens[j].str[k] = e[position + k];
+                            }
+                            j++;
+                        }
+
+          default: ; // TODO do nothing for useless token
         }
 
         break;
@@ -113,14 +142,16 @@ static bool make_token(char *e) {
 }
 
 
+// the func exposed out
 word_t expr(char *e, bool *success) {
   if (!make_token(e)) {
     *success = false;
     return 0;
   }
+  *success = true;
 
   /* TODO: Insert codes to evaluate the expression. */
-  TODO();
+  print_tokens();
 
   return 0;
 }
