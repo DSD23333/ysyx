@@ -38,7 +38,7 @@ enum {
     TK_INIT, TK_NOTYPE, TK_ADD, TK_EQ,  TK_SUB,
     TK_MUT,  TK_DIV,    TK_HEX, TK_REG, TK_VAR,
     TK_L_PAREN, TK_R_PAREN, TK_POS_INT,TK_NEG_INT,
-    TK_ERROR,TK_ORIGINAL_NEG,
+    TK_ERROR,TK_DOUBLE_NEG,
 };
 static const char* type_table[] = {
   "INIT","NOTYPE", "ADD", "EQ",
@@ -63,14 +63,13 @@ static rule rules[] = {
     // note: + at least one, * at least zero
     {"0[0-9a-zA-Z]+", TK_ERROR}, // 01 0a
     {"[0-9]+[a-zA-Z]+", TK_ERROR}, // 1a
-                                   // TODO what if we introduce the right order of search main op?
-                                   // does it need TK_NEG_INT
-    {"[+*/\\-] *\\-[1-9]{1,}",TK_ORIGINAL_NEG}, // +-1 - -1
     {"[+*/\\-] *[+*/]+", TK_ERROR}, // - +
+    {"[\\-] *[\\-] *[+*/\\-]+", TK_ERROR}, // ---
     {"\\( *[+*/\\-]+", TK_ERROR}, // (  // ( +
     {"\\- {2,}[1-9][0-9]*", TK_ERROR}, // -  22
 
-    {"([1-9][0-9]*)", TK_POS_INT},
+    {"[\\-] *\\- *[1-9]{1,}",TK_DOUBLE_NEG}, // - -1
+    {"[1-9][0-9]*", TK_POS_INT},
     {"\\- {0,1}[1-9][0-9]*", TK_NEG_INT},
     
     {"([a-zA-Z][0-9a-zA-Z_]*)", TK_VAR},
@@ -167,19 +166,12 @@ static bool make_token(char *e) {
         else if (rules[i].token_type == TK_NOTYPE) {
           // do nothing with space 
         }
-        else if (rules[i].token_type == TK_ORIGINAL_NEG) {
+        else if (rules[i].token_type == TK_DOUBLE_NEG) {
           if(substr_len >= TOKENLEN - 1 || j >= TOKENNUM -2){printf("token length out of range :(\n");return 0;}
-          switch (e[position]) {
-            case '*': tokens[j].type = TK_MUT;tokens[j].str[0]='*';idx_last_token++;j++;break;
-            case '/': tokens[j].type = TK_DIV;tokens[j].str[0]='/';idx_last_token++;j++;break;
-            case '-': tokens[j].type = TK_SUB;tokens[j].str[0]='+';idx_last_token++;j++;break;
-            case '+': tokens[j].type = TK_ADD;tokens[j].str[0]='+';idx_last_token++;j++;break;
-            default:printf("error in TK_ORIGINAL_NEG\n");assert(0);
-          }
+          tokens[j].type = TK_ADD;tokens[j].str[0]='+';idx_last_token++;j++;
 
-          tokens[j].type = TK_NEG_INT;
-          tokens[j].str[0] = '-';
-          int k; int z = 1;
+          tokens[j].type = TK_POS_INT;
+          int k; int z = 0;
           for(k = 1; k < substr_len; k++){
             if(e[position + k]!= '-' && e[position + k] != ' '){
               tokens[j].str[z] = e[position + k];
