@@ -16,7 +16,9 @@
 #include "debug.h"
 #include <isa.h>
 #include <regex.h>
+#include <stdbool.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/cdefs.h>
 
 #define isop(x) ((tokens[x].type == TK_ADD)||\
@@ -27,14 +29,14 @@
 enum {
     TK_INIT, TK_NOTYPE, TK_ADD, TK_EQ,  TK_SUB,
     TK_MUT,  TK_DIV,    TK_HEX, TK_REG, TK_VAR,
-    TK_L_PAREN, TK_R_PAREN, TK_DEC_INT,
+    TK_L_PAREN, TK_R_PAREN, TK_POS_INT,TK_NEG_INT,
     TK_ERROR,
 };
 static const char* type_table[] = {
   "INIT","NOTYPE", "ADD", "EQ",
   "SUB", "MUT", "DIV","HEX", "REG", "VAR",
   "L_PAREN", "R_PAREN",
-  "DEC_INT",
+  "POS_INT","NEG_INT",
   "ERROR"
 };
 
@@ -55,8 +57,10 @@ static rule rules[] = {
     {"[0-9]+[a-zA-Z]+", TK_ERROR},
     {"[+*/\\-][+*/\\-]+", TK_ERROR},
     {"\\( *[+*/\\-]+", TK_ERROR},
+    {"\\- {2,}[1-9][0-9]*", TK_ERROR},
 
-    {"([1-9][0-9]*)", TK_DEC_INT},
+    {"([1-9][0-9]*)", TK_POS_INT},
+    {"\\- {0,1}[1-9][0-9]*", TK_NEG_INT},
     
     {"([a-zA-Z][0-9a-zA-Z_]*)", TK_VAR},
     
@@ -86,7 +90,6 @@ void init_regex() {
     ret = regcomp(&re[i], rules[i].regex, REG_EXTENDED);
     if (ret != 0) {
       regerror(ret, &re[i], error_msg, 128);
-      // if the expr is invaild it assert
       panic("regex compilation failed: %s\n%s", error_msg, rules[i].regex);
     }
   }
@@ -97,6 +100,7 @@ void init_regex() {
 typedef struct token {
   int type;
   char str[TOKENLEN];
+  int value;
 } Token;
 
 static Token tokens[TOKENNUM] __attribute__((used)) = {};
@@ -137,50 +141,54 @@ static bool make_token(char *e) {
       printf("too much tokens :(\n");
       return 0;
     }
-        /* Try all rules one by one. */
+      // Try all rules one by one.
       // so the order in rules matters!!
-
     for (i = 0; i < NR_REGEX; i ++) {
       if (regexec(&re[i], e + position, 1, &pmatch, 0) == 0 && pmatch.rm_so == 0) {
         char *substr_start = e + position;
         int substr_len = pmatch.rm_eo;
-
         Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s",
             i, rules[i].regex, position, substr_len, substr_len, substr_start);
 
-        /* TODO: Now a new token is recognized with rules[i]. Add codes
-         * to record the token in the array `tokens'. For certain types
-         * of tokens, some extra actions should be performed.
-         */
+        if(rules[i].token_type == TK_ERROR){
+          printf("error >_<!\n"); return 0;
+        }
+        else if (rules[i].token_type == TK_NOTYPE) {
+          // do nothing with space 
+        }
+        else if (rules[i].token_type == TK_NEG_INT) {
+          if(substr_len >= TOKENLEN - 1 && j >= TOKENNUM -2){printf("token length out of range :(\n");return 0;}
+          tokens[j].type = TK_ADD;
+          tokens[j].str[0] = '+';
+          idx_last_token ++;
+          j++;
+          
+          tokens[j].type = TK_NEG_INT;
+          tokens[j].str[0] = '-';
+          int k; int z = 1;
+          for(k = 0; k < substr_len; k++){
+            if(e[position + k]!= '-' && e[position + k] != ' '){
+              tokens[j].str[z] = e[position + k];
+              z++;
+            }
+          }
+          // we change the abs str into neg value
+          tokens[j].value = atoi(tokens[j].str);
+          idx_last_token ++;
+          j++;
+        }
+        else {
+          if(substr_len >= TOKENLEN - 1){printf("token length out of range :(\n");return 0;}
+          tokens[j].type = rules[i].token_type;
+          for(int k = 0; k < substr_len; k++){
+              tokens[j].str[k] = e[position + k];
+          }
 
-        switch (rules[i].token_type) {
-          case TK_ERROR:printf("error >_<!\n"); return 0;
-          case TK_ADD:
-          case TK_EQ: 
-          case TK_SUB:
-          case TK_MUT: 
-          case TK_DIV: 
-          case TK_HEX: 
-          case TK_REG: 
-          case TK_VAR: 
-          case TK_L_PAREN: 
-          case TK_R_PAREN: 
-          case TK_DEC_INT: 
-                          {
-                            if(substr_len >= TOKENLEN - 1){
-                              printf("token length out of range :(\n");
-                              return 0;
-                            }
-                              tokens[j].type = rules[i].token_type;
-                              for(int k = 0; k < substr_len; k++){
-                                  tokens[j].str[k] = e[position + k];
-                              }
-                              idx_last_token ++;
-                              j ++;
-                              break;
-                          }
-
-          default: break;
+          if(rules[i].token_type == TK_POS_INT){
+            tokens[j].value = atoi(tokens[j].str);
+          }
+          idx_last_token ++;
+          j++;
         }
 
         position += substr_len;
@@ -228,35 +236,24 @@ static int isInParen(int op, int p, int q){
 // called when everything right
 static int find_main_op(int p, int q){
   int idx;
-  for(idx = p; idx <= q; idx++){ 
+  for(idx = q; idx >= p; idx--){ 
     if(isop(idx)){
       if(!isInParen(idx, p, q)){
         return idx;
       }
     }
   }
-  // when sth wrong
+  printf("find_main_op error\n");
   return -1;
 }
 
-static void preprocess(int p, int q){
-
-  for(int i = p; i < q; i++){
-
-    if(tokens[i].type == TK_SUB && tokens.[i+1])
-
-  }
-
-
-}
 static int eval(int p, int q) {
   if (p > q) {
     assert(0);
     return -1;
   }
   else if (p == q) {
-    char *c = tokens[p].str;
-    return atoi(c);
+    return tokens[p].value;
   }
   else if (check_parentheses(p, q)) {
     return eval(p + 1, q - 1);
