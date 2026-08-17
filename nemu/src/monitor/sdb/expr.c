@@ -19,6 +19,7 @@
 #include <readline/readline.h>
 #include <regex.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/cdefs.h>
@@ -63,7 +64,7 @@ static rule rules[] = {
     // note: + at least one, * at least zero
     {"0[0-9a-zA-Z]+", TK_ERROR}, // 01 0a
     {"[0-9]+[a-zA-Z]+", TK_ERROR}, // 1a
-    {"[+*/\\-] *[+*/]+", TK_ERROR}, // - +
+    {"[+*/\\-]+ *[+*/]+", TK_ERROR}, // - +
     {"[\\-] *[\\-] *[+*/\\-]+", TK_ERROR}, // ---
     {"\\( *[+*/\\-]+", TK_ERROR}, // (  // ( +
 
@@ -109,7 +110,7 @@ void init_regex() {
 typedef struct token {
   int type;
   char str[TOKENLEN];
-  int value;
+  uint32_t value;
 } Token;
 
 static Token tokens[TOKENNUM] __attribute__((used)) = {};
@@ -182,7 +183,7 @@ static bool make_token(char *e) {
               z++;
             }
           }
-          tokens[j].value = atoi(tokens[j].str);
+          tokens[j].value = (uint32_t)atoi(tokens[j].str);
           idx_last_token ++;
           j++;
 
@@ -195,7 +196,7 @@ static bool make_token(char *e) {
           }
 
           if(rules[i].token_type == TK_POS_INT){
-            tokens[j].value = atoi(tokens[j].str);
+            tokens[j].value = (uint32_t)atoi(tokens[j].str);
           }
           idx_last_token ++;
           j++;
@@ -274,7 +275,7 @@ static int find_main_op(int p, int q){
   return -1;
 }
 
-static int eval(int p, int q) {
+static uint32_t eval(int p, int q) {
   if (p > q) {
     assert(0);
     return -1;
@@ -287,8 +288,8 @@ static int eval(int p, int q) {
   }
   else {
     int op = find_main_op(p, q);
-    int val1 = eval(p, op - 1);
-    int val2 = eval(op + 1, q);
+    uint32_t val1 = eval(p, op - 1);
+    uint32_t val2 = eval(op + 1, q);
     switch (tokens[op].type) {
       case TK_ADD: printf("%d + %d\n",val1, val2);return val1 + val2;
       case TK_SUB: printf("%d - %d\n",val1, val2);return val1 - val2;
@@ -313,7 +314,7 @@ word_t expr(char *e, bool *success) {
 
     print_tokens();
     int res = eval(0,idx_last_token);
-    printf("res = %d\n", res);
+    printf("res = %u\n", res);
     return 0;
   }
 }
