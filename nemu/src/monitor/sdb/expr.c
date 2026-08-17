@@ -16,9 +16,6 @@
 #include "debug.h"
 #include <isa.h>
 
-/* We use the POSIX regex functions to process regular expressions.
- * Type 'man regex' for more information about POSIX regex functions.
- */
 #include <regex.h>
 #include <stdio.h>
 
@@ -49,8 +46,9 @@ static rule rules[] = {
     
     {"0x[0-9a-fA-F]{1,8}", TK_HEX},
 
+    // TODO TK_ERROR and assert for usr
     {"0[0-9a-zA-Z]+", TK_NOTYPE},
-    {"[0-9]+[a-zA-Z0-9]+", TK_NOTYPE},
+    {"[0-9]+[a-zA-Z]+", TK_NOTYPE},
     
     {"([1-9][0-9]*)", TK_DEC_INT},
     
@@ -72,9 +70,6 @@ static rule rules[] = {
 // var in regex lib
 static regex_t re[NR_REGEX] = {};
 
-/* Rules are used for many times.
- * Therefore we compile them only once before any usage.
- */
 void init_regex() {
   int i;
   char error_msg[128];
@@ -94,18 +89,16 @@ void init_regex() {
 #define TOKENNUM 32
 typedef struct token {
   int type;
-  char str[TOKENLEN]; //TODO what if this container too small??
+  char str[TOKENLEN];
 } Token;
 
-static Token tokens[TOKENNUM] __attribute__((used)) = {}; //TODO what if too small
+static Token tokens[TOKENNUM] __attribute__((used)) = {};
+static int idx_last_token = -1;
 static int nr_token __attribute__((used))  = 0;
 
 static void print_tokens(){
   int i;
-  for(i = 0; i < TOKENNUM; i++){
-    if(tokens[i].type == 0){
-      break;
-    }
+  for(i = 0; i <= idx_last_token; i++){
     printf("%s:\t", type_table[tokens[i].type]);
     printf("%s\n", tokens[i].str);
   }
@@ -114,6 +107,9 @@ static void print_tokens(){
 static void clean_tokens(){
   int i;
   int j;
+
+  idx_last_token = -1;
+
   for(i = 0; i < TOKENNUM; i++){
     tokens[i].type = TK_INIT;
     for(j = 0; j < TOKENLEN; j++){
@@ -174,11 +170,12 @@ static bool make_token(char *e) {
                               for(int k = 0; k < substr_len; k++){
                                   tokens[j].str[k] = e[position + k];
                               }
-                              j++;
+                              idx_last_token ++;
+                              j ++;
                               break;
                           }
 
-          default: ; // TODO do nothing for useless token
+          default: break;
         }
 
         position += substr_len;
