@@ -14,7 +14,9 @@
 ***************************************************************************************/
 
 #include "debug.h"
+#include <assert.h>
 #include <isa.h>
+#include <readline/readline.h>
 #include <regex.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -24,6 +26,12 @@
 #define isop(x) ((tokens[x].type == TK_ADD)||\
                   (tokens[x].type== TK_SUB)||\
                   (tokens[x].type == TK_MUT)||\
+                  (tokens[x].type == TK_DIV))
+
+#define isop_a_s(x) ((tokens[x].type == TK_ADD)||\
+                  (tokens[x].type== TK_SUB))
+
+#define isop_m_d(x) ((tokens[x].type == TK_MUT)||\
                   (tokens[x].type == TK_DIV))
 
 enum {
@@ -236,14 +244,31 @@ static int isInParen(int op, int p, int q){
 // called when everything right
 static int find_main_op(int p, int q){
   int idx;
+
+  // if add or sub
   for(idx = q; idx >= p; idx--){ 
     if(isop(idx)){
       if(!isInParen(idx, p, q)){
-        return idx;
+        if(isop_a_s(idx)){
+          return idx;
+        }
       }
     }
   }
+
+  // if there is no add or sub
+  for(idx = q; idx >= p; idx--){ 
+    if(isop(idx)){
+      if(!isInParen(idx, p, q)){
+        if(isop_m_d(idx)){
+          return idx;
+        }
+      }
+    }
+  }
+
   printf("find_main_op error\n");
+  assert(0);
   return -1;
 }
 
