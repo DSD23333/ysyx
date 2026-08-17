@@ -193,21 +193,19 @@ static bool make_token(char *e) {
         }
         else if (rules[i].token_type == TK_NEG_INT) {
           if(substr_len >= TOKENLEN - 1 || j >= TOKENNUM -2){printf("token length out of range :(\n");return 0;}
-          tokens[j].type = TK_ADD;
-          tokens[j].str[0] = '+';
+          tokens[j].type = TK_SUB;
+          tokens[j].str[0] = '-';
           idx_last_token ++;
           j++;
           
-          tokens[j].type = TK_NEG_INT;
-          tokens[j].str[0] = '-';
-          int k; int z = 1;
+          tokens[j].type = TK_POS_INT;
+          int k; int z = 0;
           for(k = 0; k < substr_len; k++){
             if(e[position + k]!= '-' && e[position + k] != ' '){
               tokens[j].str[z] = e[position + k];
               z++;
             }
           }
-          // we change the abs str into neg value
           tokens[j].value = atoi(tokens[j].str);
           idx_last_token ++;
           j++;
