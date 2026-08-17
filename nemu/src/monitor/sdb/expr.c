@@ -66,11 +66,10 @@ static rule rules[] = {
     {"[+*/\\-] *[+*/]+", TK_ERROR}, // - +
     {"[\\-] *[\\-] *[+*/\\-]+", TK_ERROR}, // ---
     {"\\( *[+*/\\-]+", TK_ERROR}, // (  // ( +
-    {"\\- {2,}[1-9][0-9]*", TK_ERROR}, // -  22
 
     {"[\\-] *\\- *[1-9]{1,}",TK_DOUBLE_NEG}, // - -1
     {"[1-9][0-9]*", TK_POS_INT},
-    {"\\- {0,1}[1-9][0-9]*", TK_NEG_INT},
+    {"\\- {0,}[1-9][0-9]*", TK_NEG_INT},
     
     {"([a-zA-Z][0-9a-zA-Z_]*)", TK_VAR},
     
@@ -166,9 +165,14 @@ static bool make_token(char *e) {
         else if (rules[i].token_type == TK_NOTYPE) {
           // do nothing with space 
         }
-        else if (rules[i].token_type == TK_DOUBLE_NEG) {
+        else if (rules[i].token_type == TK_DOUBLE_NEG || rules[i].token_type == TK_NEG_INT) {
           if(substr_len >= TOKENLEN - 1 || j >= TOKENNUM -2){printf("token length out of range :(\n");return 0;}
-          tokens[j].type = TK_ADD;tokens[j].str[0]='+';idx_last_token++;j++;
+          if(rules[i].token_type == TK_DOUBLE_NEG){
+            tokens[j].type = TK_ADD;tokens[j].str[0]='+';idx_last_token++;j++;
+          }
+          else {
+            tokens[j].type = TK_SUB;tokens[j].str[0]='-';idx_last_token++;j++;
+          }
 
           tokens[j].type = TK_POS_INT;
           int k; int z = 0;
@@ -182,25 +186,6 @@ static bool make_token(char *e) {
           idx_last_token ++;
           j++;
 
-        }
-        else if (rules[i].token_type == TK_NEG_INT) {
-          if(substr_len >= TOKENLEN - 1 || j >= TOKENNUM -2){printf("token length out of range :(\n");return 0;}
-          tokens[j].type = TK_SUB;
-          tokens[j].str[0] = '-';
-          idx_last_token ++;
-          j++;
-          
-          tokens[j].type = TK_POS_INT;
-          int k; int z = 0;
-          for(k = 0; k < substr_len; k++){
-            if(e[position + k]!= '-' && e[position + k] != ' '){
-              tokens[j].str[z] = e[position + k];
-              z++;
-            }
-          }
-          tokens[j].value = atoi(tokens[j].str);
-          idx_last_token ++;
-          j++;
         }
         else {
           if(substr_len >= TOKENLEN - 1){printf("token length out of range :(\n");return 0;}
