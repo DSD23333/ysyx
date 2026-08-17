@@ -54,7 +54,7 @@ static rule rules[] = {
     {"0[0-9a-zA-Z]+", TK_ERROR},
     {"[0-9]+[a-zA-Z]+", TK_ERROR},
     {"[+*/\\-][+*/\\-]+", TK_ERROR},
-    {"\\([+*/\\-]+", TK_ERROR},
+    {"\\( *[+*/\\-]+", TK_ERROR},
 
     {"([1-9][0-9]*)", TK_DEC_INT},
     
@@ -114,9 +114,7 @@ static void print_tokens(){
 static void clean_tokens(){
   int i;
   int j;
-
   idx_last_token = -1;
-
   for(i = 0; i < TOKENNUM; i++){
     tokens[i].type = TK_INIT;
     for(j = 0; j < TOKENLEN; j++){
@@ -124,7 +122,6 @@ static void clean_tokens(){
     }
   }
 }
-
 
 // get token out form str
 static bool make_token(char *e) {
@@ -242,6 +239,16 @@ static int find_main_op(int p, int q){
   return -1;
 }
 
+static void preprocess(int p, int q){
+
+  for(int i = p; i < q; i++){
+
+    if(tokens[i].type == TK_SUB && tokens.[i+1])
+
+  }
+
+
+}
 static int eval(int p, int q) {
   if (p > q) {
     assert(0);
