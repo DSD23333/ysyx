@@ -37,7 +37,7 @@
 enum {
     TK_INIT, TK_NOTYPE, TK_ADD, TK_EQ,  TK_SUB,
     TK_MUT,  TK_DIV,    TK_HEX, TK_REG, TK_VAR,
-    TK_L_PAREN, TK_R_PAREN, TK_POS_INT,TK_NEG_INT,
+    TK_L_PAREN, TK_R_PAREN, TK_POS_INT,TK_SUB_A_NUM,
     TK_ERROR,TK_DOUBLE_NEG,
 };
 static const char* type_table[] = {
@@ -68,8 +68,8 @@ static rule rules[] = {
     {"\\( *[+*/\\-]+", TK_ERROR}, // (  // ( +
 
     {"[\\-] *\\- *[1-9]{1,}",TK_DOUBLE_NEG}, // - -1
+    {"\\- {0,}[1-9][0-9]*", TK_SUB_A_NUM}, // - 1
     {"[1-9][0-9]*", TK_POS_INT},
-    {"\\- {0,}[1-9][0-9]*", TK_NEG_INT},
     
     {"([a-zA-Z][0-9a-zA-Z_]*)", TK_VAR},
     
@@ -165,7 +165,7 @@ static bool make_token(char *e) {
         else if (rules[i].token_type == TK_NOTYPE) {
           // do nothing with space 
         }
-        else if (rules[i].token_type == TK_DOUBLE_NEG || rules[i].token_type == TK_NEG_INT) {
+        else if (rules[i].token_type == TK_DOUBLE_NEG || rules[i].token_type == TK_SUB_A_NUM) {
           if(substr_len >= TOKENLEN - 1 || j >= TOKENNUM -2){printf("token length out of range :(\n");return 0;}
           if(rules[i].token_type == TK_DOUBLE_NEG){
             tokens[j].type = TK_ADD;tokens[j].str[0]='+';idx_last_token++;j++;
