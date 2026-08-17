@@ -15,23 +15,27 @@
 
 #include "debug.h"
 #include <isa.h>
-
 #include <regex.h>
 #include <stdio.h>
+#include <sys/cdefs.h>
+
+#define isop(x) ((tokens[x].type == TK_ADD)||\
+                  (tokens[x].type== TK_SUB)||\
+                  (tokens[x].type == TK_MUT)||\
+                  (tokens[x].type == TK_DIV))
 
 enum {
-    TK_INIT, TK_NOTYPE, TK_ADD, TK_EQ, TK_SUB,
-    TK_MUT, TK_DIV,
-    TK_HEX, TK_REG, TK_VAR,
-    TK_L_PAREN, TK_R_PAREN,
-    TK_DEC_INT,
+    TK_INIT, TK_NOTYPE, TK_ADD, TK_EQ,  TK_SUB,
+    TK_MUT,  TK_DIV,    TK_HEX, TK_REG, TK_VAR,
+    TK_L_PAREN, TK_R_PAREN, TK_DEC_INT,
+    TK_ERROR,
 };
 static const char* type_table[] = {
-  "TK_INIT","TK_NOTYPE", "ADD", "EQ",
-  "SUB", "MUT", "DIV",
-  "HEX", "REG", "VAR",
+  "INIT","NOTYPE", "ADD", "EQ",
+  "SUB", "MUT", "DIV","HEX", "REG", "VAR",
   "L_PAREN", "R_PAREN",
-  "DEC_INT"
+  "DEC_INT",
+  "ERROR"
 };
 
 typedef struct {
@@ -47,14 +51,17 @@ static rule rules[] = {
     {"0x[0-9a-fA-F]{1,8}", TK_HEX},
 
     // TODO TK_ERROR and assert for usr
-    {"0[0-9a-zA-Z]+", TK_NOTYPE},
-    {"[0-9]+[a-zA-Z]+", TK_NOTYPE},
-    
+    {"0[0-9a-zA-Z]+", TK_ERROR},
+    {"[0-9]+[a-zA-Z]+", TK_ERROR},
+    {"[+*/\\-][+*/\\-]+", TK_ERROR},
+    {"\\([+*/\\-]+", TK_ERROR},
+
     {"([1-9][0-9]*)", TK_DEC_INT},
     
     {"([a-zA-Z][0-9a-zA-Z_]*)", TK_VAR},
     
     {"==", TK_EQ},
+
     {"\\+", TK_ADD},
     {"\\-", TK_SUB},
     {"\\*", TK_MUT},
@@ -150,17 +157,18 @@ static bool make_token(char *e) {
          */
 
         switch (rules[i].token_type) {
-            case TK_ADD:
-            case TK_EQ: 
-            case TK_SUB:
-            case TK_MUT: 
-            case TK_DIV: 
-            case TK_HEX: 
-            case TK_REG: 
-            case TK_VAR: 
-            case TK_L_PAREN: 
-            case TK_R_PAREN: 
-            case TK_DEC_INT: 
+          case TK_ERROR:printf("error >_<!\n"); return 0;
+          case TK_ADD:
+          case TK_EQ: 
+          case TK_SUB:
+          case TK_MUT: 
+          case TK_DIV: 
+          case TK_HEX: 
+          case TK_REG: 
+          case TK_VAR: 
+          case TK_L_PAREN: 
+          case TK_R_PAREN: 
+          case TK_DEC_INT: 
                           {
                             if(substr_len >= TOKENLEN - 1){
                               printf("token length out of range :(\n");
@@ -192,8 +200,76 @@ static bool make_token(char *e) {
   return true;
 }
 
+// ======================= handle tokens ===================
+static int check_parentheses(int p, int q){
+    if (tokens[p].type != TK_L_PAREN || tokens[q].type != TK_R_PAREN) return 0;
+    
+    int balance = 0;
+    for (int i = p + 1; i < q; i++) {
+        if (tokens[i].type == TK_L_PAREN) balance++;
+        else if (tokens[i].type == TK_R_PAREN) {
+            balance--;
+            if (balance < 0) return 0;
+        }
+    }
+    return balance == 0;
+}
 
-// the func exposed out
+// if the upper level paren is right
+static int isInParen(int op, int p, int q){
+    int balance = 0;
+    for (int i = op - 1; i >= p; i--) {
+        if (tokens[i].type == TK_R_PAREN) balance++;
+        else if (tokens[i].type == TK_L_PAREN) {
+            balance--;
+            if (balance < 0) return 1;
+        }
+    }
+    return balance > 0;
+}
+
+// called when everything right
+static int find_main_op(int p, int q){
+  int idx;
+  for(idx = p; idx <= q; idx++){ 
+    if(isop(idx)){
+      if(!isInParen(idx, p, q)){
+        return idx;
+      }
+    }
+  }
+  // when sth wrong
+  return -1;
+}
+
+static int eval(int p, int q) {
+  if (p > q) {
+    assert(0);
+    return -1;
+  }
+  else if (p == q) {
+    char *c = tokens[p].str;
+    return atoi(c);
+  }
+  else if (check_parentheses(p, q)) {
+    return eval(p + 1, q - 1);
+  }
+  else {
+    int op = find_main_op(p, q);
+    int val1 = eval(p, op - 1);
+    int val2 = eval(op + 1, q);
+    switch (tokens[op].type) {
+      case TK_ADD: printf("%d + %d\n",val1, val2);return val1 + val2;
+      case TK_SUB: printf("%d - %d\n",val1, val2);return val1 - val2;
+      case TK_MUT: printf("%d * %d\n",val1, val2);return val1 * val2;
+      case TK_DIV: printf("%d / %d\n",val1, val2);return val1 / val2;
+      default: {printf("oops >_<!\n"); assert(0);}
+    }
+  }
+}
+
+
+// the func exposed out =====================================
 word_t expr(char *e, bool *success) {
   clean_tokens();
 
@@ -201,11 +277,12 @@ word_t expr(char *e, bool *success) {
     *success = false;
     return 0;
   }
-  *success = true;
+  else {
+    *success = true;
 
-  /* TODO: Insert codes to evaluate the expression. */
-
-  print_tokens();
-
-  return 0;
+    print_tokens();
+    int res = eval(0,idx_last_token);
+    printf("res = %d\n", res);
+    return 0;
+  }
 }
