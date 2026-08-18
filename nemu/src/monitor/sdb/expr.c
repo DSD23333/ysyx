@@ -106,7 +106,7 @@ void init_regex() {
 }
 
 #define TOKENLEN 32
-#define TOKENNUM 32
+#define TOKENNUM 536
 typedef struct token {
   int type;
   char str[TOKENLEN];
