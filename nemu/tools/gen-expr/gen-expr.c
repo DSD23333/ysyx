@@ -21,8 +21,9 @@
 #include <string.h>
 
 // this should be enough
-static char buf[65536] = {};
-static char code_buf[65536 + 128] = {}; // a little larger than `buf`
+#define BUFSIZE 65536
+// static char buf[BUFSIZE] = {};
+static char code_buf[BUFSIZE + 128] = {}; // a little larger than `buf`
 static char *code_format =
 "#include <stdio.h>\n"
 "int main() { "
@@ -31,9 +32,81 @@ static char *code_format =
 "  return 0; "
 "}";
 
-static void gen_rand_expr() {
-  buf[0] = '\0';
+int choose(int n){
+  return rand() % n;
 }
+
+char *gen_num(){
+  // note: the snprintf will consider neg int which will append a '-' op in str first
+  // this consideration cause warning about size we set
+  // so we need to cliam uint32_t
+  // snprintf ensure \0
+
+  uint32_t num = rand() % 1000; // max = 3 digits
+  char *expr = calloc(3 + 1,sizeof(char)); // 1 is for \0
+  snprintf(expr,4,"%d",num); // 4 is the size of buffer
+
+  return expr;
+}
+
+char *gen_rand_op(){
+  int num = rand() % 4;
+  char *rand_op = calloc(2,sizeof(char));
+  switch (num) {
+    case 0: rand_op[0] = '+';break;
+    case 1: rand_op[0] = '-';break;
+    case 2: rand_op[0] = '*';break;
+    case 3: rand_op[0] = '/';break;
+    default:rand_op[0] = '+';
+  }
+  return rand_op;
+}
+
+char *concat(char *s0, char *s1, char *s2){
+
+  int len0 = 0;
+  int len1 = 0;
+  int len2 = 0;
+
+  for(int i = 0; s0[i] != '\0'; i++){
+    len0 ++;
+  }
+  for(int j = 0; s1[j] != '\0'; j++){
+    len1 ++;
+  }
+  for(int z = 0; s2[z] != '\0'; z++){
+    len2 ++;
+  }
+  
+  char *expr = calloc(len0 + len1 + len2 + 1, sizeof(char));
+
+  int idx = 0;
+  for(int q = 0; q < len0; q ++){
+    expr[idx] = s0[q];
+    idx++;
+  }
+  for(int p = 0; p < len1; p ++){
+    expr[idx] = s1[p];
+    idx++;
+  }
+  for(int w = 0; w < len2; w ++){
+    expr[idx] = s2[w];
+    idx++;
+  }
+
+  return expr;
+}
+
+char *gen_rand_expr(){
+  switch (choose(3)) {
+    case 0: return gen_num();
+    case 1: return concat("(", gen_rand_expr(), ")");
+    default: return concat(gen_rand_expr(), gen_rand_op(), gen_rand_expr());
+  }
+}
+
+
+// mian=================================================================
 
 int main(int argc, char *argv[]) {
   int seed = time(0);
@@ -44,9 +117,10 @@ int main(int argc, char *argv[]) {
   }
   int i;
   for (i = 0; i < loop; i ++) {
-    gen_rand_expr();
+    char *expr;
+    for(expr = gen_rand_expr(); strlen(expr) > BUFSIZE;){} // if too big, gen again
 
-    sprintf(code_buf, code_format, buf);
+    sprintf(code_buf, code_format, expr);
 
     FILE *fp = fopen("/tmp/.code.c", "w");
     assert(fp != NULL);
@@ -63,7 +137,7 @@ int main(int argc, char *argv[]) {
     ret = fscanf(fp, "%d", &result);
     pclose(fp);
 
-    printf("%u %s\n", result, buf);
+    printf("%u %s\n", result, expr);
   }
   return 0;
 }
