@@ -22,7 +22,6 @@
 #include <string.h>
 
 #define BUFSIZE 536
-static char stdout_buf[BUFSIZE];
 static char code_buf[BUFSIZE + 128] = {}; // a little larger than `buf`
 static char *code_format =
 "#include <stdio.h>\n"
@@ -134,22 +133,26 @@ gen:
 
     int ret = system("gcc /tmp/.code.c -o /tmp/.expr");
     if (ret != 0) continue;
-
-    fp = popen("/tmp/.expr 2>&1", "r");
+    //
+    // fp = popen("/tmp/.expr 2>/dev/null", "r");
+    // assert(fp != NULL);
+    //
+    // int has_error = 0;
+    // while (fgets(stdout_buf, sizeof(stdout_buf), fp) != NULL) {
+    //   if (strstr(stdout_buf, "error") || strstr(stdout_buf, "Error") || 
+    //       strstr(stdout_buf, "failed") || strstr(stdout_buf, "FAILED")) {
+    //       has_error = 1;
+    //       break;
+    //   }
+    // }
+    // if(has_error){
+    //   assert(0);
+    //   goto gen;
+    // }
+    //
+    // exec again
+    fp = popen("/tmp/.expr", "r");
     assert(fp != NULL);
-
-    int has_error = 0;
-    while (fgets(stdout_buf, sizeof(stdout_buf), fp) != NULL) {
-      if (strstr(stdout_buf, "error") || strstr(stdout_buf, "Error") || 
-          strstr(stdout_buf, "failed") || strstr(stdout_buf, "FAILED")) {
-          has_error = 1;
-          break;
-      }
-    }
-    if(has_error){
-      goto gen;
-    }
-    fseek(fp, 0, SEEK_SET);
 
     int result;
     ret = fscanf(fp, "%d", &result);
