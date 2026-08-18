@@ -13,6 +13,7 @@
 * See the Mulan PSL v2 for more details.
 ***************************************************************************************/
 
+#include <errno.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -21,7 +22,8 @@
 #include <string.h>
 
 // this should be enough
-#define BUFSIZE 65536
+// #define BUFSIZE 65536
+#define BUFSIZE 536
 // static char buf[BUFSIZE] = {};
 static char code_buf[BUFSIZE + 128] = {}; // a little larger than `buf`
 static char *code_format =
@@ -118,7 +120,12 @@ int main(int argc, char *argv[]) {
   int i;
   for (i = 0; i < loop; i ++) {
     char *expr;
-    for(expr = gen_rand_expr(); strlen(expr) > BUFSIZE;){} // if too big, gen again
+gen:
+    expr = gen_rand_expr();
+    if(strlen(expr) > BUFSIZE){
+      printf("gen again\n");
+      goto gen;
+    }
 
     sprintf(code_buf, code_format, expr);
 
@@ -130,7 +137,7 @@ int main(int argc, char *argv[]) {
     int ret = system("gcc /tmp/.code.c -o /tmp/.expr");
     if (ret != 0) continue;
 
-    fp = popen("/tmp/.expr", "r");
+    fp = popen("/tmp/.expr 2>&1", "r");
     assert(fp != NULL);
 
     int result;
