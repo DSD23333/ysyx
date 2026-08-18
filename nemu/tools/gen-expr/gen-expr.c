@@ -98,11 +98,24 @@ char *concat(char *s0, char *s1, char *s2){
 char *gen_rand_expr(){
   switch (choose(3)) {
     case 0: return gen_num();
-    case 1: return concat("(", gen_rand_expr(), ")");
-    default: return concat(gen_rand_expr(), gen_rand_op(), gen_rand_expr());
+    case 1: {
+      char *inner = gen_rand_expr();
+      char *result = concat("(", inner, ")");
+      free(inner);
+      return result;
+    }
+    default: {
+      char *left = gen_rand_expr();
+      char *op = gen_rand_op();
+      char *right = gen_rand_expr();
+      char *result = concat(left, op, right);
+      free(left);
+      free(op);
+      free(right);
+      return result;
+    }
   }
 }
-
 
 // mian=================================================================
 
