@@ -35,6 +35,8 @@
 #define isop_m_d(x) ((tokens[x].type == TK_MUT)||\
                   (tokens[x].type == TK_DIV))
 
+#define TYPE_MATCH rules[i].token_type
+
 enum {
     TK_INIT, TK_NOTYPE,
     TK_ERROR,
@@ -175,16 +177,16 @@ static bool make_token(char *e) {
         // Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s",
         //     i, rules[i].regex, position, substr_len, substr_len, substr_start);
 
-        if(rules[i].token_type == TK_ERROR){
+        if(TYPE_MATCH == TK_ERROR){
           printf("error >_<!\n"); return 0;
         }
-        else if (rules[i].token_type == TK_NOTYPE) {
+        else if (TYPE_MATCH == TK_NOTYPE) {
           // do nothing with space 
         }
 
-        else if (rules[i].token_type == TK_DOUBLE_NEG || rules[i].token_type == TK_SUB_A_NUM) {
+        else if (TYPE_MATCH == TK_DOUBLE_NEG || TYPE_MATCH == TK_SUB_A_NUM) {
           if(substr_len >= TOKENLEN - 1 || j >= TOKENNUM -2){printf("token length out of range :(\n");return 0;}
-          if(rules[i].token_type == TK_DOUBLE_NEG){
+          if(TYPE_MATCH == TK_DOUBLE_NEG){
             tokens[j].type = TK_ADD;tokens[j].str[0]='+';idx_last_token++;j++;
           }
           else {
@@ -211,20 +213,23 @@ static bool make_token(char *e) {
               tokens[j].str[k] = e[position + k];
           }
 
-          if(rules[i].token_type == TK_POS_INT){
+          if(TYPE_MATCH == TK_POS_INT){
             tokens[j].value = (uint32_t)atoi(tokens[j].str);
           }
-          else if (rules[i].token_type == TK_HEX) {
+          else if (TYPE_MATCH == TK_HEX) {
             char *error;
             tokens[j].value = (uint32_t)strtoul(tokens[j].str, &error, 16);
             if(*error != '\0'){printf("error when hex 2 num\n"); assert(0);}
           }
-          else if (rules[i].token_type == TK_REG) {
+          else if (TYPE_MATCH == TK_REG) {
             bool success = 0;
             tokens[j].value =  isa_reg_str2val((tokens[j].str)+1, &success);
             if(success == 0){printf("error in reg var getting\n"); assert(0);}
           }
 
+
+
+          // update for next token
           idx_last_token ++;
           j++;
         }
