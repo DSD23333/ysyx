@@ -152,7 +152,6 @@ static void clean_tokens(){
   }
 }
 
-// get token out form str
 static bool make_token(char *e) {
   int position = 0;
   int j = 0; // tokens[j]
@@ -166,12 +165,11 @@ static bool make_token(char *e) {
       printf("too much tokens :(\n");
       return 0;
     }
-      // Try all rules one by one.
-      // so the order in rules matters!!
+
     for (i = 0; i < NR_REGEX; i ++) {
       if (regexec(&re[i], e + position, 1, &pmatch, 0) == 0 && pmatch.rm_so == 0) {
-        // char *substr_start = e + position;
         int substr_len = pmatch.rm_eo;
+        // char *substr_start = e + position;
         // Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s",
         //     i, rules[i].regex, position, substr_len, substr_len, substr_start);
 
@@ -181,6 +179,7 @@ static bool make_token(char *e) {
         else if (rules[i].token_type == TK_NOTYPE) {
           // do nothing with space 
         }
+
         else if (rules[i].token_type == TK_DOUBLE_NEG || rules[i].token_type == TK_SUB_A_NUM) {
           if(substr_len >= TOKENLEN - 1 || j >= TOKENNUM -2){printf("token length out of range :(\n");return 0;}
           if(rules[i].token_type == TK_DOUBLE_NEG){
@@ -213,6 +212,12 @@ static bool make_token(char *e) {
           if(rules[i].token_type == TK_POS_INT){
             tokens[j].value = (uint32_t)atoi(tokens[j].str);
           }
+          else if (rules[i].token_type == TK_HEX) {
+            char *error;
+            tokens[j].value = (uint32_t)strtoul(tokens[j].str, &error, 16);
+            if(*error != '\0'){printf("error when hex 2 num\n"); assert(0);}
+          }
+
           idx_last_token ++;
           j++;
         }
