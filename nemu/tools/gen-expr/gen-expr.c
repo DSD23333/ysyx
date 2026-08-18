@@ -41,8 +41,8 @@ char *gen_num(){
   // snprintf ensure \0
 
   uint32_t num = rand() % 1000; // max = 3 digits
-  char *expr = calloc(3 + 1,sizeof(char)); // 1 is for \0
-  snprintf(expr,4,"%d",num); // 4 is the size of buffer
+  char *expr = calloc(3 + 1 + 1,sizeof(char)); // two '1' is for \0 and 'u'
+  snprintf(expr,5,"%du",num); // 4 is the size of buffer
 
   return expr;
 }
