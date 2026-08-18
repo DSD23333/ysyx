@@ -17,6 +17,7 @@
 #include "macro.h"
 #include "utils.h" // color
 
+#include <assert.h>
 #include <isa.h>
 #include <cpu/cpu.h>
 
@@ -26,7 +27,9 @@
 #include <monitor/sdb/arg_handler.h>
 #include <monitor/sdb/expr.h>
 #include "memory/paddr.h"
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 
 
@@ -59,7 +62,6 @@ static int cmd_c(char *args) {
   cpu_exec(-1);
   return 0;
 }
-
 
 static int cmd_q(char *args) {
   return -1;
@@ -148,6 +150,40 @@ static int cmd_p(char *arg){
     return 0;
 }
 
+static int cmd_p_test(char *arg){
+  FILE *fp = fopen("./tools/gen-expr/build/expr.txt", "r");
+  assert(fp != NULL);
+
+  int idx[150]; int idx_idx = 0;
+  int pass = 0;
+  char *str = calloc(536 + 100, sizeof(char));
+  for(int i = 0; i<150;i++){
+
+    int ret = fscanf(fp,"%s", str);
+    assert(ret);
+    uint32_t right_res = (uint32_t)atoi(str);
+
+    str = fgets(str, 536 + 99, fp);
+
+    bool success;
+    printf("now%d pass%d\n",i,pass);
+    uint32_t res = expr(str, &success);
+
+    if(res != right_res){
+      idx[idx_idx] = i;
+      idx_idx++;
+    }
+    else {
+      pass ++;
+    }
+  }
+
+  for (int i = 0; i<150; i++){
+    printf("%d\n",idx[i]);
+  }
+  return 0;
+}
+
 // ================== table & help =========================
 static struct {
   const char *name;
@@ -162,6 +198,7 @@ static struct {
   { "info", "info r -> reg | info w -> watchpoint", cmd_info },
   { "x", "x N expr", cmd_x },
   { "p", "p expr", cmd_p },
+  { "p_test", "test the p inst", cmd_p_test },
 
   /* TODO: Add more commands */
 

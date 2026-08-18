@@ -56,6 +56,8 @@ typedef struct {
 
 static rule rules[] = {
     {" +", TK_NOTYPE},
+    {"\n", TK_NOTYPE},
+
     
     {"\\$(\\$0|ra|sp|gp|tp|t[0-6]|s[0-9]|s1[01]|a[0-7])", TK_REG},
     
@@ -117,7 +119,7 @@ static Token tokens[TOKENNUM] __attribute__((used)) = {};
 static int idx_last_token = -1;
 static int nr_token __attribute__((used))  = 0;
 
-static void print_tokens(){
+void print_tokens(){
   int i;
   for(i = 0; i <= idx_last_token; i++){
     printf("%s:\t", type_table[tokens[i].type]);
@@ -312,9 +314,8 @@ word_t expr(char *e, bool *success) {
   else {
     *success = true;
 
-    print_tokens();
     int res = eval(0,idx_last_token);
     printf("res = %u\n", res);
-    return 0;
+    return res;
   }
 }
