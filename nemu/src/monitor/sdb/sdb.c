@@ -158,16 +158,17 @@ static int cmd_p_test(char *arg){
   int pass = 0;
   char *str = calloc(536 + 100, sizeof(char));
   for(int i = 0; i<150;i++){
+    printf("now%d pass%d======\n",i,pass);
 
     int ret = fscanf(fp,"%s", str);
     assert(ret);
     uint32_t right_res = (uint32_t)atoi(str);
-
+    printf("this turn right res is %u=====\n",right_res);
     str = fgets(str, 536 + 99, fp);
 
     bool success;
-    printf("now%d pass%d\n",i,pass);
     uint32_t res = expr(str, &success);
+    printf("our res is %u=====\n",res);
 
     if(res != right_res){
       idx[idx_idx] = i;

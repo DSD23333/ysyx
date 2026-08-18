@@ -157,10 +157,10 @@ static bool make_token(char *e) {
       // so the order in rules matters!!
     for (i = 0; i < NR_REGEX; i ++) {
       if (regexec(&re[i], e + position, 1, &pmatch, 0) == 0 && pmatch.rm_so == 0) {
-        char *substr_start = e + position;
+        // char *substr_start = e + position;
         int substr_len = pmatch.rm_eo;
-        Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s",
-            i, rules[i].regex, position, substr_len, substr_len, substr_start);
+        // Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s",
+        //     i, rules[i].regex, position, substr_len, substr_len, substr_start);
 
         if(rules[i].token_type == TK_ERROR){
           printf("error >_<!\n"); return 0;
@@ -293,10 +293,10 @@ static uint32_t eval(int p, int q) {
     uint32_t val1 = eval(p, op - 1);
     uint32_t val2 = eval(op + 1, q);
     switch (tokens[op].type) {
-      case TK_ADD: printf("%d + %d\n",val1, val2);return val1 + val2;
-      case TK_SUB: printf("%d - %d\n",val1, val2);return val1 - val2;
-      case TK_MUT: printf("%d * %d\n",val1, val2);return val1 * val2;
-      case TK_DIV: printf("%d / %d\n",val1, val2);return val1 / val2;
+      case TK_ADD: printf("%u + %u\n",val1, val2);return val1 + val2;
+      case TK_SUB: printf("%u - %u\n",val1, val2);return val1 - val2;
+      case TK_MUT: printf("%u * %u\n",val1, val2);return val1 * val2;
+      case TK_DIV: printf("%u / %u\n",val1, val2);return val1 / val2;
       default: {printf("oops >_<!\n"); assert(0);}
     }
   }
