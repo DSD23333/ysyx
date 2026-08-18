@@ -150,37 +150,45 @@ static int cmd_p(char *arg){
     return 0;
 }
 
+#define TEST_NUM 1000
 static int cmd_p_test(char *arg){
   FILE *fp = fopen("./tools/gen-expr/build/expr.txt", "r");
   assert(fp != NULL);
 
-  int idx[150]; int idx_idx = 0;
+  int error_expr[TEST_NUM]; int error_expr_idx = 0;
   int pass = 0;
   char *str = calloc(536 + 100, sizeof(char));
-  for(int i = 0; i<150;i++){
-    printf("now%d pass%d======\n",i,pass);
+  for(int i = 1; i<=TEST_NUM;i++){
+    printf("now%d pass%d\n==================\n",i,pass);
 
     int ret = fscanf(fp,"%s", str);
     assert(ret);
     uint32_t right_res = (uint32_t)atoi(str);
-    printf("this turn right res is %u=====\n",right_res);
+    printf("this turn right res is===== %u =====\n",right_res);
     str = fgets(str, 536 + 99, fp);
 
     bool success;
     uint32_t res = expr(str, &success);
-    printf("our res is %u=====\n",res);
+    printf("our res is %u\n",res);
 
     if(res != right_res){
-      idx[idx_idx] = i;
-      idx_idx++;
+      error_expr[error_expr_idx] = i;
+      error_expr_idx++;
     }
     else {
       pass ++;
     }
   }
 
-  for (int i = 0; i<150; i++){
-    printf("%d\n",idx[i]);
+  if(pass == TEST_NUM){
+    printf("===============\n");
+    printf("all test pass !!\n");
+  }
+  else {
+    printf("the idx of error expr:\n");
+    for(int j = 0; j<error_expr_idx;j++){
+      printf("%d\n",error_expr[j]);
+    }
   }
   return 0;
 }

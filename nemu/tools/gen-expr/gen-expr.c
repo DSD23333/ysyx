@@ -135,7 +135,7 @@ int main(int argc, char *argv[]) {
 gen:
     expr = gen_rand_expr();
     if(strlen(expr) > BUFSIZE){
-      printf("gen again\n");
+      printf("============gen again for tokens too long=====================\n");
       goto gen;
     }
 
@@ -149,13 +149,16 @@ gen:
     int ret = system("gcc /tmp/.code.c -o /tmp/.expr");
     if (ret != 0) continue;
 
-    // TODO why it comes error it gens again
     fp = popen("/tmp/.expr", "r");
     assert(fp != NULL);
 
     int result;
     ret = fscanf(fp, "%d", &result);
-    pclose(fp);
+    int success = pclose(fp);
+    if(success != 0){
+      printf("==============gen again for divison error=====================\n");
+      goto gen;
+    }
 
     printf("%u %s\n", result, expr);
     fprintf(output,"%u %s\n", result, expr);

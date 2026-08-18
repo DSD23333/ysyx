@@ -64,15 +64,17 @@ static rule rules[] = {
     {"0x[0-9a-fA-F]{1,8}", TK_HEX},
 
     // note: + at least one, * at least zero
-    {"0[0-9a-zA-Z]+", TK_ERROR}, // 01 0a
-    {"[0-9]+[a-zA-Z]+", TK_ERROR}, // 1a
+    {"0u",TK_POS_INT}, // for convenient we sort 0u into "POS_INT"
+
+    {"0[0-9a-tvA-Z]+", TK_ERROR}, // 01 0a
+    {"[0-9]+[a-tv-zA-Z]+", TK_ERROR}, // 1a ignore char u
     {"[+*/\\-]+ *[+*/]+", TK_ERROR}, // - +
     {"[\\-] *[\\-] *[+*/\\-]+", TK_ERROR}, // ---
     {"\\( *[+*/\\-]+", TK_ERROR}, // (  // ( +
 
-    {"[\\-] *\\- *[1-9]{1,}",TK_DOUBLE_NEG}, // - -1
-    {"\\- {0,}[1-9][0-9]*", TK_SUB_A_NUM}, // - 1
-    {"[1-9][0-9]*", TK_POS_INT},
+    {"[\\-] *\\- *[1-9][0-9]*u",TK_DOUBLE_NEG}, // - -1
+    {"\\- {0,}[1-9][0-9]*u", TK_SUB_A_NUM}, // - 1
+    {"[1-9][0-9]*u", TK_POS_INT},
     
     {"([a-zA-Z][0-9a-zA-Z_]*)", TK_VAR},
     
