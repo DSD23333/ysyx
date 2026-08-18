@@ -39,7 +39,7 @@ enum {
     TK_INIT, TK_NOTYPE,
     TK_ERROR,
 
-    TK_ADD, TK_SUB, TK_MUT, TK_DIV, TK_EQ,
+    TK_ADD, TK_SUB, TK_MUT, TK_DIV, TK_EQ, TK_NEQ, TK_LOGIC_AND,
     TK_HEX, TK_REG, TK_VAR,
     TK_L_PAREN, TK_R_PAREN,
     TK_POS_INT, TK_SUB_A_NUM,TK_DOUBLE_NEG,
@@ -47,7 +47,7 @@ enum {
 char *type_table[] = {
   "INIT", "NOTYPE",
   "ERROR",
-  "ADD", "SUB", "MUT", "DIV", "EQ",
+  "ADD", "SUB", "MUT", "DIV", "EQ", "NEQ", "LOGIC_AND",
   "HEX", "REG", "VAR",
   "L", "R",
   "POS_INT", "SUB_A_NUM", "DOUBLE_SUB",
@@ -75,13 +75,15 @@ static rule rules[] = {
     {"[\\-] *[\\-] *[+*/\\-]+", TK_ERROR}, // ---
     {"\\( *[+*/\\-]+", TK_ERROR}, // (  // ( +
 
-    {"[\\-] *\\- *[1-9][0-9]*u",TK_DOUBLE_NEG}, // - -1
+    {"[\\-] *\\- *[1-9][0-9]*u",TK_DOUBLE_NEG}, // - -1 only support for int
     {"\\- {0,}[1-9][0-9]*u", TK_SUB_A_NUM}, // - 1
     {"[1-9][0-9]*u", TK_POS_INT},
     
     {"([a-zA-Z][0-9a-zA-Z_]*)", TK_VAR},
     
     {"==", TK_EQ},
+    {"!=", TK_NEQ},
+    {"&&", TK_LOGIC_AND},
 
     {"\\+", TK_ADD},
     {"\\-", TK_SUB},
@@ -217,6 +219,11 @@ static bool make_token(char *e) {
             tokens[j].value = (uint32_t)strtoul(tokens[j].str, &error, 16);
             if(*error != '\0'){printf("error when hex 2 num\n"); assert(0);}
           }
+          else if (rules[i].token_type == TK_REG) {
+            bool success = 0;
+            tokens[j].value =  isa_reg_str2val((tokens[j].str)+1, &success);
+            if(success == 0){printf("error in reg var getting\n"); assert(0);}
+          }
 
           idx_last_token ++;
           j++;
@@ -336,6 +343,5 @@ word_t expr(char *e, bool *success) {
     int res = eval(0,idx_last_token);
     printf("res = %u\n", res);
     return res;
-    // return 0;
   }
 }
