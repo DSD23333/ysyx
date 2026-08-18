@@ -44,6 +44,14 @@ enum {
     TK_L_PAREN, TK_R_PAREN,
     TK_POS_INT, TK_SUB_A_NUM,TK_DOUBLE_NEG,
 };
+char *type_table[] = {
+  "INIT", "NOTYPE",
+  "ERROR",
+  "ADD", "SUB", "MUT", "DIV", "EQ",
+  "HEX", "REG", "VAR",
+  "L", "R",
+  "POS_INT", "SUB_A_NUM", "DOUBLE_SUB",
+};
 
 typedef struct {
   const char *regex;
@@ -74,6 +82,7 @@ static rule rules[] = {
     {"([a-zA-Z][0-9a-zA-Z_]*)", TK_VAR},
     
     {"==", TK_EQ},
+
     {"\\+", TK_ADD},
     {"\\-", TK_SUB},
     {"\\*", TK_MUT},
@@ -114,6 +123,22 @@ typedef struct token {
 static Token tokens[TOKENNUM] __attribute__((used)) = {};
 static int idx_last_token = -1;
 static int nr_token __attribute__((used))  = 0;
+
+static void print_tokens() __attribute_used__;
+static void print_tokens(){
+  int i = 0;
+  int j;
+  while (tokens[i].type != TK_INIT) {
+    j = 0;
+    printf("%s\t\t",type_table[tokens[i].type]);
+    while (tokens[i].str[j] != '\0') {
+      printf("%c",tokens[i].str[j]);
+      j++;
+    }
+    printf("\n");
+    i ++;
+  }
+}
 
 static void clean_tokens(){
   int i;
@@ -265,6 +290,7 @@ static int find_main_op(int p, int q){
   return -1;
 }
 
+static uint32_t eval(int p, int q) __attribute_used__;
 static uint32_t eval(int p, int q) {
   if (p > q) {
     assert(0);
@@ -300,9 +326,11 @@ word_t expr(char *e, bool *success) {
   }
   else {
     *success = true;
+    print_tokens();
 
     int res = eval(0,idx_last_token);
     printf("res = %u\n", res);
     return res;
+    // return 0;
   }
 }
