@@ -13,7 +13,6 @@
 * See the Mulan PSL v2 for more details.
 ***************************************************************************************/
 
-#include <errno.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -108,6 +107,9 @@ char *gen_rand_expr(){
 // mian=================================================================
 
 int main(int argc, char *argv[]) {
+  FILE *output = fopen("expr.txt","w");
+  assert(output != NULL);
+
   int seed = time(0);
   srand(seed);
   int loop = 1;
@@ -133,24 +135,7 @@ gen:
 
     int ret = system("gcc /tmp/.code.c -o /tmp/.expr");
     if (ret != 0) continue;
-    //
-    // fp = popen("/tmp/.expr 2>/dev/null", "r");
-    // assert(fp != NULL);
-    //
-    // int has_error = 0;
-    // while (fgets(stdout_buf, sizeof(stdout_buf), fp) != NULL) {
-    //   if (strstr(stdout_buf, "error") || strstr(stdout_buf, "Error") || 
-    //       strstr(stdout_buf, "failed") || strstr(stdout_buf, "FAILED")) {
-    //       has_error = 1;
-    //       break;
-    //   }
-    // }
-    // if(has_error){
-    //   assert(0);
-    //   goto gen;
-    // }
-    //
-    // exec again
+
     fp = popen("/tmp/.expr", "r");
     assert(fp != NULL);
 
@@ -159,6 +144,9 @@ gen:
     pclose(fp);
 
     printf("%u %s\n", result, expr);
+    fprintf(output,"%u %s\n", result, expr);
   }
+
+  fclose(output);
   return 0;
 }
