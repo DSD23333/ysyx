@@ -35,7 +35,11 @@
 #define isop_m_d(x) ((tokens[x].type == TK_MUT)||\
                   (tokens[x].type == TK_DIV))
 
-#define TYPE_MATCH rules[i].token_type
+#define TYPE_MATCH rules[i].type
+#define TYPE_STORE tokens[j].type
+#define STR_MATCH_CHAR(idx) e[position + idx]
+#define STR_STORE_CAHR(idx) tokens[j].str[idx]
+#define VALUE_STORE tokens[j].value
 
 enum {
     TK_INIT, TK_NOTYPE,
@@ -52,12 +56,12 @@ char *type_table[] = {
   "ADD", "SUB", "MUT", "DIV", "EQ", "NEQ", "LOGIC_AND",
   "HEX", "REG", "VAR",
   "L", "R",
-  "POS_INT", "SUB_A_NUM", "DOUBLE_SUB",
+  "POS_INT", "SUB_A_NUM", "DOUBLE_NEG",
 };
 
 typedef struct {
   const char *regex;
-  int token_type;
+  int type;
 } rule;
 
 static rule rules[] = {
@@ -73,11 +77,12 @@ static rule rules[] = {
 
     {"0[0-9a-tvA-Z]+", TK_ERROR}, // 01 0a
     {"[0-9]+[a-tv-zA-Z]+", TK_ERROR}, // 1a ignore char u
+    {"[+*/]+ *[\\-]+", TK_ERROR}, // *-2u
     {"[+*/\\-]+ *[+*/]+", TK_ERROR}, // - +
     {"[\\-] *[\\-] *[+*/\\-]+", TK_ERROR}, // ---
     {"\\( *[+*/\\-]+", TK_ERROR}, // (  // ( +
 
-    {"[\\-] *\\- *[1-9][0-9]*u",TK_DOUBLE_NEG}, // - -1 only support for int
+    {"\\- *\\- *[1-9][0-9]*u",TK_DOUBLE_NEG}, // - -1 only support for int
     {"\\- {0,}[1-9][0-9]*u", TK_SUB_A_NUM}, // - 1
     {"[1-9][0-9]*u", TK_POS_INT},
     
@@ -96,12 +101,9 @@ static rule rules[] = {
     {"\\)", TK_R_PAREN},
 };
 
-// length of a array
 #define NR_REGEX ARRLEN(rules)
 
-// var in regex lib
 static regex_t re[NR_REGEX] = {};
-
 void init_regex() {
   int i;
   char error_msg[128];
@@ -173,65 +175,66 @@ static bool make_token(char *e) {
     for (i = 0; i < NR_REGEX; i ++) {
       if (regexec(&re[i], e + position, 1, &pmatch, 0) == 0 && pmatch.rm_so == 0) {
         int substr_len = pmatch.rm_eo;
-        // char *substr_start = e + position;
-        // Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s",
-        //     i, rules[i].regex, position, substr_len, substr_len, substr_start);
+        char *substr_start = e + position;
+        Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s",
+            i, rules[i].regex, position, substr_len, substr_len, substr_start);
 
         if(TYPE_MATCH == TK_ERROR){
           printf("error >_<!\n"); return 0;
         }
         else if (TYPE_MATCH == TK_NOTYPE) {
-          // do nothing with space 
-        }
-
-        else if (TYPE_MATCH == TK_DOUBLE_NEG || TYPE_MATCH == TK_SUB_A_NUM) {
-          if(substr_len >= TOKENLEN - 1 || j >= TOKENNUM -2){printf("token length out of range :(\n");return 0;}
-          if(TYPE_MATCH == TK_DOUBLE_NEG){
-            tokens[j].type = TK_ADD;tokens[j].str[0]='+';idx_last_token++;j++;
-          }
-          else {
-            tokens[j].type = TK_SUB;tokens[j].str[0]='-';idx_last_token++;j++;
-          }
-
-          tokens[j].type = TK_POS_INT;
-          int k; int z = 0;
-          for(k = 1; k < substr_len; k++){
-            if(e[position + k]!= '-' && e[position + k] != ' '){
-              tokens[j].str[z] = e[position + k];
-              z++;
-            }
-          }
-          tokens[j].value = (uint32_t)atoi(tokens[j].str);
-          idx_last_token ++;
-          j++;
 
         }
         else {
-          if(substr_len >= TOKENLEN - 1){printf("token length out of range :(\n");return 0;}
-          tokens[j].type = rules[i].token_type;
-          for(int k = 0; k < substr_len; k++){
-              tokens[j].str[k] = e[position + k];
-          }
 
-          if(TYPE_MATCH == TK_POS_INT){
+          if(substr_len >= TOKENLEN - 1 || j >= TOKENNUM -2){printf("token length out of range :(\n");return 0;}
+
+          else if (TYPE_MATCH == TK_DOUBLE_NEG || TYPE_MATCH == TK_SUB_A_NUM) {
+            if(TYPE_MATCH == TK_DOUBLE_NEG){
+              TYPE_STORE = TK_ADD;STR_STORE_CAHR(0)='+';idx_last_token++;j++;
+            }
+            else {
+              TYPE_STORE = TK_SUB;STR_STORE_CAHR(0)='-';idx_last_token++;j++;
+            }
+
+            tokens[j].type = TK_POS_INT;
+            int k; int z = 0;
+            for(k = 1; k < substr_len; k++){
+              if(e[position + k]!= '-' && e[position + k] != ' '){
+                tokens[j].str[z] = e[position + k];
+                z++;
+              }
+            }
             tokens[j].value = (uint32_t)atoi(tokens[j].str);
+            idx_last_token ++;
+            j++;
           }
-          else if (TYPE_MATCH == TK_HEX) {
-            char *error;
-            tokens[j].value = (uint32_t)strtoul(tokens[j].str, &error, 16);
-            if(*error != '\0'){printf("error when hex 2 num\n"); assert(0);}
-          }
-          else if (TYPE_MATCH == TK_REG) {
-            bool success = 0;
-            tokens[j].value =  isa_reg_str2val((tokens[j].str)+1, &success);
-            if(success == 0){printf("error in reg var getting\n"); assert(0);}
-          }
+          else {
+            tokens[j].type = rules[i].type;
+            for(int k = 0; k < substr_len; k++){
+                tokens[j].str[k] = e[position + k];
+            }
+
+            if(TYPE_MATCH == TK_POS_INT){
+              tokens[j].value = (uint32_t)atoi(tokens[j].str);
+            }
+            else if (TYPE_MATCH == TK_HEX) {
+              char *error;
+              tokens[j].value = (uint32_t)strtoul(tokens[j].str, &error, 16);
+              if(*error != '\0'){printf("error when hex 2 num\n"); assert(0);}
+            }
+            else if (TYPE_MATCH == TK_REG) {
+              bool success = 0;
+              tokens[j].value =  isa_reg_str2val((tokens[j].str)+1, &success);
+              if(success == 0){printf("error in reg var getting\n"); assert(0);}
+            }
 
 
 
-          // update for next token
-          idx_last_token ++;
-          j++;
+            // update for next token
+            idx_last_token ++;
+            j++;
+          }
         }
 
         position += substr_len;
