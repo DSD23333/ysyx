@@ -150,6 +150,7 @@ static int cmd_p(char *arg){
     return 0;
 }
 
+// the TEST_NUM need set manually.
 #define TEST_NUM 1000
 static int cmd_p_test(char *arg){
   FILE *fp = fopen("./tools/gen-expr/build/expr.txt", "r");
@@ -159,12 +160,12 @@ static int cmd_p_test(char *arg){
   int pass = 0;
   char *str = calloc(536 + 100, sizeof(char));
   for(int i = 1; i<=TEST_NUM;i++){
-    printf("now%d pass%d\n==================\n",i,pass);
+    printf("============turn now:%d pass:%d\n==================\n",i,pass);
 
     int ret = fscanf(fp,"%s", str);
     assert(ret);
     uint32_t right_res = (uint32_t)atoi(str);
-    printf("this turn right res is===== %u =====\n",right_res);
+    printf("this turn right res is      ===== %u =====\n",right_res);
     str = fgets(str, 536 + 99, fp);
 
     bool success;
@@ -181,11 +182,12 @@ static int cmd_p_test(char *arg){
   }
 
   if(pass == TEST_NUM){
-    printf("===============\n");
-    printf("all test pass !!\n");
+    printf("=======--------------------========\n");
+    printf("=======all test pass !!    ========\n");
+    printf("=======--------------------========\n");
   }
   else {
-    printf("the idx of error expr:\n");
+    printf("=======the idx of error expr:======\n");
     for(int j = 0; j<error_expr_idx;j++){
       printf("%d\n",error_expr[j]);
     }

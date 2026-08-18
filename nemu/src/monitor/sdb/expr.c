@@ -36,17 +36,13 @@
                   (tokens[x].type == TK_DIV))
 
 enum {
-    TK_INIT, TK_NOTYPE, TK_ADD, TK_EQ,  TK_SUB,
-    TK_MUT,  TK_DIV,    TK_HEX, TK_REG, TK_VAR,
-    TK_L_PAREN, TK_R_PAREN, TK_POS_INT,TK_SUB_A_NUM,
-    TK_ERROR,TK_DOUBLE_NEG,
-};
-static const char* type_table[] = {
-  "INIT","NOTYPE", "ADD", "EQ",
-  "SUB", "MUT", "DIV","HEX", "REG", "VAR",
-  "L_PAREN", "R_PAREN",
-  "POS_INT","NEG_INT",
-  "ERROR","ORIGINAL_NEG",
+    TK_INIT, TK_NOTYPE,
+    TK_ERROR,
+
+    TK_ADD, TK_SUB, TK_MUT, TK_DIV, TK_EQ,
+    TK_HEX, TK_REG, TK_VAR,
+    TK_L_PAREN, TK_R_PAREN,
+    TK_POS_INT, TK_SUB_A_NUM,TK_DOUBLE_NEG,
 };
 
 typedef struct {
@@ -55,15 +51,14 @@ typedef struct {
 } rule;
 
 static rule rules[] = {
+    // note: + at least one, * at least zero
     {" +", TK_NOTYPE},
     {"\n", TK_NOTYPE},
-
     
     {"\\$(\\$0|ra|sp|gp|tp|t[0-6]|s[0-9]|s1[01]|a[0-7])", TK_REG},
     
     {"0x[0-9a-fA-F]{1,8}", TK_HEX},
 
-    // note: + at least one, * at least zero
     {"0u",TK_POS_INT}, // for convenient we sort 0u into "POS_INT"
 
     {"0[0-9a-tvA-Z]+", TK_ERROR}, // 01 0a
@@ -79,7 +74,6 @@ static rule rules[] = {
     {"([a-zA-Z][0-9a-zA-Z_]*)", TK_VAR},
     
     {"==", TK_EQ},
-
     {"\\+", TK_ADD},
     {"\\-", TK_SUB},
     {"\\*", TK_MUT},
@@ -120,14 +114,6 @@ typedef struct token {
 static Token tokens[TOKENNUM] __attribute__((used)) = {};
 static int idx_last_token = -1;
 static int nr_token __attribute__((used))  = 0;
-
-void print_tokens(){
-  int i;
-  for(i = 0; i <= idx_last_token; i++){
-    printf("%s:\t", type_table[tokens[i].type]);
-    printf("%s\n", tokens[i].str);
-  }
-}
 
 static void clean_tokens(){
   int i;
@@ -304,11 +290,10 @@ static uint32_t eval(int p, int q) {
   }
 }
 
-
 // the func exposed out =====================================
 word_t expr(char *e, bool *success) {
-  clean_tokens();
 
+  clean_tokens();
   if (!make_token(e)) {
     *success = false;
     return 0;
