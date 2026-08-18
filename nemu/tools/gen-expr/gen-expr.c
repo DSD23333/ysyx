@@ -154,8 +154,8 @@ gen:
 
     int result;
     ret = fscanf(fp, "%d", &result);
-    int success = pclose(fp);
-    if(success != 0){
+    int status = pclose(fp);
+    if(WIFEXITED(status) != 0){
       printf("==============gen again for divison error=====================\n");
       goto gen;
     }
