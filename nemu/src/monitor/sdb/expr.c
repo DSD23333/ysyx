@@ -50,15 +50,15 @@ enum {
     TK_INIT, TK_NOTYPE,
     TK_ERROR,
 
-    TK_ADD, TK_SUB, TK_MUT, TK_DIV, TK_EQ, TK_NEQ, TK_LOGIC_AND,
+    TK_ADD, TK_SUB, TK_MUT, TK_DIV, TK_EQ, TK_NEQ, TK_LOGIC_AND, TK_DEREF,
     TK_HEX, TK_REG, TK_VAR,
-    TK_L_PAREN, TK_R_PAREN,
+    TK_L, TK_R,
     TK_POS_INT, TK_SUB_A_NUM,TK_DOUBLE_NEG,
 };
 char *type_table[] = {
   "INIT", "NOTYPE",
   "ERROR",
-  "ADD", "SUB", "MUT", "DIV", "EQ", "NEQ", "LOGIC_AND",
+  "ADD", "SUB", "MUT", "DIV", "EQ", "NEQ", "LOGIC_AND", "DREF",
   "HEX", "REG", "VAR",
   "L", "R",
   "POS_INT", "SUB_A_NUM", "DOUBLE_NEG",
@@ -72,7 +72,7 @@ typedef struct {
 static rule rules[] = {
     // note: + at least one, * at least zero
     {" +", TK_NOTYPE},
-    {"\n", TK_NOTYPE},
+    {"\n+", TK_NOTYPE}, // note there is \n in test set we gen
     
     {"\\$(\\$0|ra|sp|gp|tp|t[0-6]|s[0-9]|s1[01]|a[0-7])", TK_REG},
     
@@ -82,13 +82,19 @@ static rule rules[] = {
 
     {"0[0-9a-tvA-Z]+", TK_ERROR}, // 01 0a
     {"[0-9]+[a-tv-zA-Z]+", TK_ERROR}, // 1a ignore char u
-    {"[+*/]+ *[\\-]+", TK_ERROR}, // *-2u
-    {"[+*/\\-]+ *[+*/]+", TK_ERROR}, // - +
-    {"[\\-] *[\\-] *[+*/\\-]+", TK_ERROR}, // ---
-    {"\\( *[+*/\\-]+", TK_ERROR}, // (  // ( +
 
-    {"\\- *\\- *[1-9][0-9]*u",TK_DOUBLE_NEG}, // - -1 only support for int
-    {"\\- {0,}[1-9][0-9]*u", TK_SUB_A_NUM}, // - 1
+    {"\\+ *[+/\\-]+", TK_ERROR},
+    {"\\- *[+/]+", TK_ERROR},
+    {"\\* *[+/\\-]+", TK_ERROR},
+    {"\\/ *[+/*\\-]+", TK_ERROR},
+
+    {"\\- *\\- *[+*/\\-]+", TK_ERROR}, // --+
+    {"\\( *[+/\\-]+", TK_ERROR}, // (+-/
+
+    {"\\- *\\- *[1-9][0-9]*u",TK_DOUBLE_NEG}, // --23u only for const num
+    {"\\- *\\- *0u",TK_DOUBLE_NEG}, // --0u
+
+    {"\\- {0,}[1-9][0-9]*u", TK_SUB_A_NUM},
     {"[1-9][0-9]*u", TK_POS_INT},
     
     {"([a-zA-Z][0-9a-zA-Z_]*)", TK_VAR},
@@ -102,8 +108,11 @@ static rule rules[] = {
     {"\\*", TK_MUT},
     {"\\/", TK_DIV},
     
-    {"\\(", TK_L_PAREN},
-    {"\\)", TK_R_PAREN},
+    {"\\(", TK_L},
+    {"\\)", TK_R},
+
+    // if thre is a case I dont consider, it cast error at all.
+    {".",TK_ERROR},
 };
 
 #define NR_REGEX ARRLEN(rules)
@@ -231,6 +240,23 @@ static bool make_token(char *e) {
             if(success == 0){printf("error in reg var getting\n"); assert(0);}
             IDX_UPDATE;
           }
+          else if (TYPE_MATCH == TK_MUT) {
+            STORE_ALL_CAHR;
+            if(j == 0){TYPE_STORE = TK_DEREF;}
+            else if (tokens[j-1].type == TK_L ||
+                tokens[j-1].type == TK_ADD ||
+                tokens[j-1].type == TK_SUB ||
+                tokens[j-1].type == TK_DIV ||
+                tokens[j-1].type == TK_MUT ||
+                tokens[j-1].type == TK_DEREF)
+            {
+              TYPE_STORE = TK_DEREF;
+            }
+            else {
+              TYPE_STORE = TK_MUT;
+            }
+            IDX_UPDATE;
+          }
           else {
             TYPE_STORE = TYPE_MATCH; STORE_ALL_CAHR;
             IDX_UPDATE;
@@ -254,12 +280,12 @@ static bool make_token(char *e) {
 
 // ======================= handle tokens ===================
 static int check_parentheses(int p, int q){
-    if (tokens[p].type != TK_L_PAREN || tokens[q].type != TK_R_PAREN) return 0;
+    if (tokens[p].type != TK_L || tokens[q].type != TK_R) return 0;
     
     int balance = 0;
     for (int i = p + 1; i < q; i++) {
-        if (tokens[i].type == TK_L_PAREN) balance++;
-        else if (tokens[i].type == TK_R_PAREN) {
+        if (tokens[i].type == TK_L) balance++;
+        else if (tokens[i].type == TK_R) {
             balance--;
             if (balance < 0) return 0;
         }
@@ -271,8 +297,8 @@ static int check_parentheses(int p, int q){
 static int isInParen(int op, int p, int q){
     int balance = 0;
     for (int i = op - 1; i >= p; i--) {
-        if (tokens[i].type == TK_R_PAREN) balance++;
-        else if (tokens[i].type == TK_L_PAREN) {
+        if (tokens[i].type == TK_R) balance++;
+        else if (tokens[i].type == TK_L) {
             balance--;
             if (balance < 0) return 1;
         }
@@ -349,8 +375,9 @@ word_t expr(char *e, bool *success) {
     *success = true;
     print_tokens();
 
-    int res = eval(0,idx_last_token);
-    printf("res = %u\n", res);
-    return res;
+    // int res = eval(0,idx_last_token);
+    // printf("res = %u\n", res);
+    // return res;
+    // return 0;
   }
 }
