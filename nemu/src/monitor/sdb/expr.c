@@ -307,7 +307,7 @@ static int isInParen(int op, int p, int q){
 }
 
 // called when everything right
-static int find_main_op(int p, int q){
+static int find_main_op(int p, int q, bool *success){
   int idx;
 
   // if add or sub
@@ -332,27 +332,26 @@ static int find_main_op(int p, int q){
     }
   }
 
-  printf("find_main_op error\n");
-  assert(0);
+  *success = 0;
   return -1;
 }
 
-static uint32_t eval(int p, int q) __attribute_used__;
-static uint32_t eval(int p, int q) {
+static uint32_t eval(int p, int q, bool *success) __attribute_used__;
+static uint32_t eval(int p, int q, bool *success) {
   if (p > q) {
-    assert(0);
+    *success = 0;
     return -1;
   }
   else if (p == q) {
     return tokens[p].value;
   }
   else if (check_parentheses(p, q)) {
-    return eval(p + 1, q - 1);
+    return eval(p + 1, q - 1, success);
   }
   else {
-    int op = find_main_op(p, q);
-    uint32_t val1 = eval(p, op - 1);
-    uint32_t val2 = eval(op + 1, q);
+    int op = find_main_op(p, q, success);    if(*success == 0){return -1;}
+    uint32_t val1 = eval(p, op - 1, success);if(*success == 0){return -1;}
+    uint32_t val2 = eval(op + 1, q, success);if(*success == 0){return -1;}
     switch (tokens[op].type) {
       case TK_ADD: printf("%u + %u\n",val1, val2);return val1 + val2;
       case TK_SUB: printf("%u - %u\n",val1, val2);return val1 - val2;
@@ -375,9 +374,14 @@ word_t expr(char *e, bool *success) {
     *success = true;
     print_tokens();
 
-    // int res = eval(0,idx_last_token);
-    // printf("res = %u\n", res);
-    // return res;
-    // return 0;
+    int res = eval(0,idx_last_token, success);
+    if(*success == 0){
+      printf("bad expr >_<!\n");
+      return -1;
+    }
+    else {
+      printf("res = %u\n", res);
+      return res;
+    }
   }
 }
