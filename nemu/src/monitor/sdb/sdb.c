@@ -26,6 +26,8 @@
 
 #include <monitor/sdb/arg_handler.h>
 #include <monitor/sdb/expr.h>
+#include <monitor/sdb/watchpoint.h>
+
 #include "memory/paddr.h"
 #include <stdint.h>
 #include <stdio.h>
@@ -195,6 +197,21 @@ static int cmd_p_test(char *arg){
   return 0;
 }
 
+static int cmd_w(char *arg){
+
+    return 0;
+}
+static int cmd_d(char *arg){
+  if(isNum(arg)){
+    int idx = atoi(arg);
+    free_wp(idx);
+  }
+  else {
+    printf("i need a num\n");
+  }
+    return 0;
+}
+
 // ================== table & help =========================
 static struct {
   const char *name;
@@ -210,6 +227,8 @@ static struct {
   { "x", "x N expr", cmd_x },
   { "p", "p expr", cmd_p },
   { "p_test", "test the p inst", cmd_p_test },
+  { "w", "w expr", cmd_w },
+  { "d", "d idx", cmd_d },
 
   /* TODO: Add more commands */
 

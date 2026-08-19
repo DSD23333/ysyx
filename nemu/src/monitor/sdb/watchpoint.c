@@ -13,8 +13,9 @@
 * See the Mulan PSL v2 for more details.
 ***************************************************************************************/
 
-#include "sdb.h"
+#include <monitor/sdb/expr.h>
 #include <assert.h>
+#include <stdint.h>
 #include <stdio.h>
 
 #define NR_WP 32
@@ -24,33 +25,41 @@ typedef struct watchpoint {
   int idx; // this is the original identity in pool (a arry);
   struct watchpoint *next;
 
-  /* TODO: Add more members if necessary */
+  bool used;
   bool enable;
   int hit_count;
-  char var_name[VAR_NAME_LEN];
+  char expr[VAR_NAME_LEN];
+  uint32_t old_value;
+  uint32_t last_value;
 
 } WP;
 
+bool init_flag;
 static WP wp_pool[NR_WP] = {};
 static WP *head = NULL, *free_ = NULL; // head for used, free_ for unused
 
 void init_wp_pool() {
+  init_flag = true;
   int i;
   for (i = 0; i < NR_WP; i ++) {
     wp_pool[i].idx = i;
     wp_pool[i].next = (i == NR_WP - 1 ? NULL : &wp_pool[i + 1]); // linear linked list
 
+    wp_pool[i].used = 0;
     wp_pool[i].enable = 0;
     wp_pool[i].hit_count = 0;
-    for(int j=0; j<VAR_NAME_LEN;j++){wp_pool[i].var_name[j] = 0;}
+    for(int j=0; j<VAR_NAME_LEN;j++){wp_pool[i].expr[j] = 0;}
+    wp_pool[i].old_value = 0;
+    wp_pool[i].last_value= 0;
   }
 
   head = NULL;
   free_ = wp_pool; // when init the whole linked list is unused
 }
 
-/* TODO: Implement the functionality of watchpoint */
 WP* new_wp(){
+  if(!init_flag){init_wp_pool();}
+
   WP* unused_wp = NULL;
   if(free_ == NULL){
     printf("there is no watchpoint available or the pool is uninit\n"); assert(0);
@@ -64,8 +73,15 @@ WP* new_wp(){
   }
   return unused_wp;
 }
-void free_wp(WP *wp){
-  
+
+void free_wp(int idx){
+  WP *wp = wp_pool + idx;
+  if(wp->used == 1){
+    head = wp->next;
     wp->next = free_;
     free_ = wp;
+  }
+  else {
+  // do nothing
+  }
 }
