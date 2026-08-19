@@ -317,27 +317,43 @@ static int isInParen(int op, int p, int q){
 // called when everything right
 static int find_main_op(int p, int q, bool *success){
   int idx;
-  int count = 0;
-
-find:
+  int count_l = 0;
+  int count_r = 0;
+// left side prior
+find_l:
   for(idx = q; idx >= p; idx--){ 
     // TODO when adding a new op, remember to update the macro
     if(isop(idx)){
       if(!isInParen(idx, p, q)){
-        switch (count) {
+        switch (count_l) {
           case 0:if(TYPE(idx) == TK_LOGIC_AND){return idx;}else {break;}
           case 1:if(TYPE(idx) == TK_EQ || TYPE(idx) == TK_NEQ){return idx;}else {break;}
           case 2:if(TYPE(idx) == TK_ADD || TYPE(idx) == TK_SUB){return idx;}else {break;}
           case 3:if(TYPE(idx) == TK_MUT || TYPE(idx) == TK_DIV){return idx;}else {break;}
-          case 4:if(TYPE(idx) == TK_DEREF){return idx;}else {break;}
           default:;
         }
       }
     }
   }
-  if(count<5){
-    count ++;
-    goto find;
+  if(count_l<4){
+    count_l ++;
+    goto find_l;
+  }
+find_r:
+  for(idx = p; idx <= q; idx++){ 
+    // TODO when adding a new op, remember to update the macro
+    if(isop(idx)){
+      if(!isInParen(idx, p, q)){
+        switch (count_r) {
+          case 0:if(TYPE(idx) == TK_DEREF){return idx;}else {break;}
+          default:;
+        }
+      }
+    }
+  }
+  if(count_r<1){
+    count_r ++;
+    goto find_r;
   }
 
   *success = 0;
@@ -358,7 +374,8 @@ static uint32_t eval(int p, int q, bool *success) {
     return eval(p + 1, q - 1, success);
   }
   else {
-    int op = find_main_op(p, q, success);    if(*success == 0){return -1;}
+    int op = find_main_op(p, q, success);if(*success == 0){return -1;}
+    printf("%d\n",op);
     uint32_t val1 = 0;
     if(tokens[op].type != TK_DEREF){
       val1 = eval(p, op - 1, success);if(*success == 0){return -1;}
