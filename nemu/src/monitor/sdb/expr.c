@@ -215,24 +215,27 @@ static bool make_token(char *e) {
           else if (TYPE_MATCH == TK_POS_INT) {
             TYPE_STORE = TYPE_MATCH; STORE_ALL_CAHR;
             VALUE_STORE  = (uint32_t)atoi(STR_STORE);
+            IDX_UPDATE;
           }
           else if (TYPE_MATCH == TK_HEX) {
             TYPE_STORE = TYPE_MATCH; STORE_ALL_CAHR;
             char *error;
              VALUE_STORE = (uint32_t)strtoul(STR_STORE, &error, 16);
             if(*error != '\0'){printf("error when hex 2 num\n"); assert(0);}
+            IDX_UPDATE;
           }
           else if (TYPE_MATCH == TK_REG) {
             TYPE_STORE = TYPE_MATCH; STORE_ALL_CAHR;
             bool success = 0;
             VALUE_STORE =  isa_reg_str2val((STR_STORE)+1, &success); // 1 is for '$' leader char in reg
             if(success == 0){printf("error in reg var getting\n"); assert(0);}
+            IDX_UPDATE;
           }
           else {
             TYPE_STORE = TYPE_MATCH; STORE_ALL_CAHR;
+            IDX_UPDATE;
           }
 
-          IDX_UPDATE;
         }
 
         position += substr_len;
