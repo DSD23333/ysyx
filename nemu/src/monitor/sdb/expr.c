@@ -25,6 +25,7 @@
 #include <stdlib.h>
 #include <sys/cdefs.h>
 #include <memory/paddr.h>
+#include <sys/types.h>
 
 #define TYPE(idx) tokens[idx].type
 #define isop(x) ((tokens[x].type == TK_ADD)||\
@@ -33,7 +34,8 @@
                   (tokens[x].type == TK_DIV)||\
                   (tokens[x].type == TK_EQ)||\
                   (tokens[x].type == TK_NEQ)||\
-                  (tokens[x].type == TK_LOGIC_AND))
+                  (tokens[x].type == TK_LOGIC_AND)||\
+                  (tokens[x].type == TK_DEREF))
 
 #define isop_a_s(x) ((tokens[x].type == TK_ADD)||\
                   (tokens[x].type== TK_SUB))
@@ -319,6 +321,7 @@ static int find_main_op(int p, int q, bool *success){
 
 find:
   for(idx = q; idx >= p; idx--){ 
+    // TODO when adding a new op, remember to update the macro
     if(isop(idx)){
       if(!isInParen(idx, p, q)){
         switch (count) {
@@ -356,8 +359,10 @@ static uint32_t eval(int p, int q, bool *success) {
   }
   else {
     int op = find_main_op(p, q, success);    if(*success == 0){return -1;}
-    printf("%d\n",op);
-    uint32_t val1 = eval(p, op - 1, success);if(*success == 0){return -1;}
+    uint32_t val1 = 0;
+    if(tokens[op].type != TK_DEREF){
+      val1 = eval(p, op - 1, success);if(*success == 0){return -1;}
+    }
     uint32_t val2 = eval(op + 1, q, success);if(*success == 0){return -1;}
     switch (tokens[op].type) {
       case TK_ADD: printf("%u + %u\n",val1, val2);return val1 + val2;
