@@ -133,11 +133,22 @@ void free_wp(int idx){
     return;
   }
 
-  WP *wp = wp_pool + idx;
-  if(wp->used == 1){
-    head = wp->next;
-    wp->next = free_;
-    free_ = wp;
+  WP *wp_del = wp_pool + idx;
+  WP *wp_del_pre = head;
+  if(wp_del->used == 1){
+    if(wp_del == head){
+      wp_del->next = free_;
+      free_ = wp_del;
+    }
+    else {
+      while (wp_del_pre->next != wp_del) {
+        wp_del_pre = wp_del_pre->next;
+      }
+      wp_del_pre->next = wp_del->next;
+    }
+
+    wp_del->next = free_;
+    free_ = wp_del;
   }
   else {
     printf("this watchpoint is unused\n");
