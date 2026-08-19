@@ -39,7 +39,12 @@
 #define TYPE_STORE tokens[j].type
 #define STR_MATCH_CHAR(idx) e[position + idx]
 #define STR_STORE_CAHR(idx) tokens[j].str[idx]
+#define STR_STORE tokens[j].str
 #define VALUE_STORE tokens[j].value
+#define IDX_UPDATE idx_last_token ++;j++
+#define STORE_ALL_CAHR for(int k = 0; k < substr_len; k++){STR_STORE_CAHR(k) = STR_MATCH_CHAR(k);}
+
+
 
 enum {
     TK_INIT, TK_NOTYPE,
@@ -174,8 +179,7 @@ static bool make_token(char *e) {
 
     for (i = 0; i < NR_REGEX; i ++) {
       if (regexec(&re[i], e + position, 1, &pmatch, 0) == 0 && pmatch.rm_so == 0) {
-        int substr_len = pmatch.rm_eo;
-        char *substr_start = e + position;
+        int substr_len = pmatch.rm_eo;char *substr_start = e + position;
         Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s",
             i, rules[i].regex, position, substr_len, substr_len, substr_start);
 
@@ -191,50 +195,44 @@ static bool make_token(char *e) {
 
           else if (TYPE_MATCH == TK_DOUBLE_NEG || TYPE_MATCH == TK_SUB_A_NUM) {
             if(TYPE_MATCH == TK_DOUBLE_NEG){
-              TYPE_STORE = TK_ADD;STR_STORE_CAHR(0)='+';idx_last_token++;j++;
+              TYPE_STORE = TK_ADD;STR_STORE_CAHR(0)='+';IDX_UPDATE;
             }
             else {
-              TYPE_STORE = TK_SUB;STR_STORE_CAHR(0)='-';idx_last_token++;j++;
+              TYPE_STORE = TK_SUB;STR_STORE_CAHR(0)='-';IDX_UPDATE;
             }
 
-            tokens[j].type = TK_POS_INT;
+            TYPE_STORE = TK_POS_INT;
             int k; int z = 0;
             for(k = 1; k < substr_len; k++){
-              if(e[position + k]!= '-' && e[position + k] != ' '){
-                tokens[j].str[z] = e[position + k];
+              if(STR_MATCH_CHAR(k) != '-' && STR_MATCH_CHAR(k) != ' '){
+                STR_STORE_CAHR(z) = STR_MATCH_CHAR(k);
                 z++;
               }
             }
-            tokens[j].value = (uint32_t)atoi(tokens[j].str);
-            idx_last_token ++;
-            j++;
+            VALUE_STORE = (uint32_t)atoi(STR_STORE);
+            IDX_UPDATE;
+          }
+          else if (TYPE_MATCH == TK_POS_INT) {
+            TYPE_STORE = TYPE_MATCH; STORE_ALL_CAHR;
+            VALUE_STORE  = (uint32_t)atoi(STR_STORE);
+          }
+          else if (TYPE_MATCH == TK_HEX) {
+            TYPE_STORE = TYPE_MATCH; STORE_ALL_CAHR;
+            char *error;
+             VALUE_STORE = (uint32_t)strtoul(STR_STORE, &error, 16);
+            if(*error != '\0'){printf("error when hex 2 num\n"); assert(0);}
+          }
+          else if (TYPE_MATCH == TK_REG) {
+            TYPE_STORE = TYPE_MATCH; STORE_ALL_CAHR;
+            bool success = 0;
+            VALUE_STORE =  isa_reg_str2val((STR_STORE)+1, &success); // 1 is for '$' leader char in reg
+            if(success == 0){printf("error in reg var getting\n"); assert(0);}
           }
           else {
-            tokens[j].type = rules[i].type;
-            for(int k = 0; k < substr_len; k++){
-                tokens[j].str[k] = e[position + k];
-            }
-
-            if(TYPE_MATCH == TK_POS_INT){
-              tokens[j].value = (uint32_t)atoi(tokens[j].str);
-            }
-            else if (TYPE_MATCH == TK_HEX) {
-              char *error;
-              tokens[j].value = (uint32_t)strtoul(tokens[j].str, &error, 16);
-              if(*error != '\0'){printf("error when hex 2 num\n"); assert(0);}
-            }
-            else if (TYPE_MATCH == TK_REG) {
-              bool success = 0;
-              tokens[j].value =  isa_reg_str2val((tokens[j].str)+1, &success);
-              if(success == 0){printf("error in reg var getting\n"); assert(0);}
-            }
-
-
-
-            // update for next token
-            idx_last_token ++;
-            j++;
+            TYPE_STORE = TYPE_MATCH; STORE_ALL_CAHR;
           }
+
+          IDX_UPDATE;
         }
 
         position += substr_len;
