@@ -24,6 +24,7 @@
 #include <stdlib.h>
 #include <sys/cdefs.h>
 
+#define TYPE(idx) tokens[idx].type
 #define isop(x) ((tokens[x].type == TK_ADD)||\
                   (tokens[x].type== TK_SUB)||\
                   (tokens[x].type == TK_MUT)||\
@@ -310,22 +311,21 @@ static int isInParen(int op, int p, int q){
 static int find_main_op(int p, int q, bool *success){
   int idx;
 
-  // if add or sub
   for(idx = q; idx >= p; idx--){ 
     if(isop(idx)){
       if(!isInParen(idx, p, q)){
-        if(isop_a_s(idx)){
+        if(TYPE(idx) == TK_LOGIC_AND){
           return idx;
         }
-      }
-    }
-  }
 
-  // if there is no add or sub
-  for(idx = q; idx >= p; idx--){ 
-    if(isop(idx)){
-      if(!isInParen(idx, p, q)){
-        if(isop_m_d(idx)){
+        if(TYPE(idx) == TK_EQ || TYPE(idx) == TK_NEQ){
+          return idx;
+        }
+
+        if(TYPE(idx) == TK_ADD || TYPE(idx) == TK_SUB){
+          return idx;
+        }
+        if(TYPE(idx) == TK_MUT || TYPE(idx) == TK_DIV){
           return idx;
         }
       }
@@ -357,6 +357,9 @@ static uint32_t eval(int p, int q, bool *success) {
       case TK_SUB: printf("%u - %u\n",val1, val2);return val1 - val2;
       case TK_MUT: printf("%u * %u\n",val1, val2);return val1 * val2;
       case TK_DIV: printf("%u / %u\n",val1, val2);return val1 / val2;
+
+      case TK_EQ:  printf("%u == %u\n",val1, val2);return (val1 == val2);
+      case TK_NEQ: printf("%u != %u\n",val1, val2);return (val1 != val2);
       default: {printf("oops >_<!\n"); assert(0);}
     }
   }
