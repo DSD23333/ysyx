@@ -28,7 +28,10 @@
 #define isop(x) ((tokens[x].type == TK_ADD)||\
                   (tokens[x].type== TK_SUB)||\
                   (tokens[x].type == TK_MUT)||\
-                  (tokens[x].type == TK_DIV))
+                  (tokens[x].type == TK_DIV)||\
+                  (tokens[x].type == TK_EQ)||\
+                  (tokens[x].type == TK_NEQ)||\
+                  (tokens[x].type == TK_LOGIC_AND))
 
 #define isop_a_s(x) ((tokens[x].type == TK_ADD)||\
                   (tokens[x].type== TK_SUB))
@@ -334,29 +337,6 @@ find:
   *success = 0;
   return -1;
 }
-// static int find_main_op(int p, int q, bool *success){
-//   int idx;
-//   for(idx = q; idx >= p; idx--){ 
-//     if(isop(idx)){
-//       if(!isInParen(idx, p, q)){
-//         if(isop_a_s(idx)){
-//           return idx;
-//         }
-//       }
-//     }
-//   }
-//   for(idx = q; idx >= p; idx--){ 
-//     if(isop(idx)){
-//       if(!isInParen(idx, p, q)){
-//         if(isop_m_d(idx)){
-//           return idx;
-//         }
-//       }
-//     }
-//   }
-//   *success = 0;
-//   return -1;
-// }
 
 static uint32_t eval(int p, int q, bool *success) __attribute_used__;
 static uint32_t eval(int p, int q, bool *success) {
@@ -372,6 +352,7 @@ static uint32_t eval(int p, int q, bool *success) {
   }
   else {
     int op = find_main_op(p, q, success);    if(*success == 0){return -1;}
+    printf("%d\n",op);
     uint32_t val1 = eval(p, op - 1, success);if(*success == 0){return -1;}
     uint32_t val2 = eval(op + 1, q, success);if(*success == 0){return -1;}
     switch (tokens[op].type) {
