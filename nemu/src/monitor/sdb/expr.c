@@ -310,23 +310,18 @@ static int isInParen(int op, int p, int q){
 // called when everything right
 static int find_main_op(int p, int q, bool *success){
   int idx;
+  int count = 0;
 
+find:
   for(idx = q; idx >= p; idx--){ 
     if(isop(idx)){
       if(!isInParen(idx, p, q)){
-        if(TYPE(idx) == TK_LOGIC_AND){
-          return idx;
-        }
-
-        if(TYPE(idx) == TK_EQ || TYPE(idx) == TK_NEQ){
-          return idx;
-        }
-
-        if(TYPE(idx) == TK_ADD || TYPE(idx) == TK_SUB){
-          return idx;
-        }
-        if(TYPE(idx) == TK_MUT || TYPE(idx) == TK_DIV){
-          return idx;
+        switch (count) {
+          case 0:if(TYPE(idx) == TK_LOGIC_AND){return idx;}else {count++;goto find;}
+          case 1:if(TYPE(idx) == TK_EQ || TYPE(idx) == TK_NEQ){return idx;}else {count++;goto find;}
+          case 2:if(TYPE(idx) == TK_ADD || TYPE(idx) == TK_SUB){return idx;}else {count++;goto find;}
+          case 3:if(TYPE(idx) == TK_MUT || TYPE(idx) == TK_DIV){return idx;}else {count++;goto find;}
+          default:;
         }
       }
     }
