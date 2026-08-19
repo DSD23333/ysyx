@@ -317,19 +317,46 @@ find:
     if(isop(idx)){
       if(!isInParen(idx, p, q)){
         switch (count) {
-          case 0:if(TYPE(idx) == TK_LOGIC_AND){return idx;}else {count++;goto find;}
-          case 1:if(TYPE(idx) == TK_EQ || TYPE(idx) == TK_NEQ){return idx;}else {count++;goto find;}
-          case 2:if(TYPE(idx) == TK_ADD || TYPE(idx) == TK_SUB){return idx;}else {count++;goto find;}
-          case 3:if(TYPE(idx) == TK_MUT || TYPE(idx) == TK_DIV){return idx;}else {count++;goto find;}
+          case 0:if(TYPE(idx) == TK_LOGIC_AND){return idx;}else {break;}
+          case 1:if(TYPE(idx) == TK_EQ || TYPE(idx) == TK_NEQ){return idx;}else {break;}
+          case 2:if(TYPE(idx) == TK_ADD || TYPE(idx) == TK_SUB){return idx;}else {break;}
+          case 3:if(TYPE(idx) == TK_MUT || TYPE(idx) == TK_DIV){return idx;}else {break;}
           default:;
         }
       }
     }
   }
+  if(count<4){
+    count ++;
+    goto find;
+  }
 
   *success = 0;
   return -1;
 }
+// static int find_main_op(int p, int q, bool *success){
+//   int idx;
+//   for(idx = q; idx >= p; idx--){ 
+//     if(isop(idx)){
+//       if(!isInParen(idx, p, q)){
+//         if(isop_a_s(idx)){
+//           return idx;
+//         }
+//       }
+//     }
+//   }
+//   for(idx = q; idx >= p; idx--){ 
+//     if(isop(idx)){
+//       if(!isInParen(idx, p, q)){
+//         if(isop_m_d(idx)){
+//           return idx;
+//         }
+//       }
+//     }
+//   }
+//   *success = 0;
+//   return -1;
+// }
 
 static uint32_t eval(int p, int q, bool *success) __attribute_used__;
 static uint32_t eval(int p, int q, bool *success) {
