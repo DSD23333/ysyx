@@ -19,7 +19,7 @@
 #include <stdio.h>
 
 #define NR_WP 32
-#define VAR_NAME_LEN 32
+#define EXPR_LEN 32
 
 typedef struct watchpoint {
   int idx; // this is the original identity in pool (a arry);
@@ -28,7 +28,7 @@ typedef struct watchpoint {
   bool used;
   bool enable;
   int hit_count;
-  char expr[VAR_NAME_LEN];
+  char expr[EXPR_LEN];
   uint32_t old_value;
   uint32_t last_value;
 
@@ -48,7 +48,7 @@ void init_wp_pool() {
     wp_pool[i].used = 0;
     wp_pool[i].enable = 0;
     wp_pool[i].hit_count = 0;
-    for(int j=0; j<VAR_NAME_LEN;j++){wp_pool[i].expr[j] = 0;}
+    for(int j=0; j<EXPR_LEN;j++){wp_pool[i].expr[j] = 0;}
     wp_pool[i].old_value = 0;
     wp_pool[i].last_value= 0;
   }
@@ -57,21 +57,27 @@ void init_wp_pool() {
   free_ = wp_pool; // when init the whole linked list is unused
 }
 
-WP* new_wp(){
+WP* new_wp(char *expr){
   if(!init_flag){init_wp_pool();}
 
-  WP* unused_wp = NULL;
+  WP* new_wp = NULL;
   if(free_ == NULL){
     printf("there is no watchpoint available or the pool is uninit\n"); assert(0);
   }
   else {
-    unused_wp = free_;
+    new_wp = free_;
     free_ = free_->next;
 
-    unused_wp->next = head;
-    head = unused_wp;
+    new_wp->next = head;
+    head = new_wp;
+
+    new_wp->used = 1;
+    new_wp->enable = 1;
+    for(int i=0; i<EXPR_LEN; i++){
+      new_wp->expr[i] = expr[i];
+    }
   }
-  return unused_wp;
+  return new_wp;
 }
 
 void free_wp(int idx){
