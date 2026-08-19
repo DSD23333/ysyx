@@ -196,9 +196,10 @@ static bool make_token(char *e) {
 
     for (i = 0; i < NR_REGEX; i ++) {
       if (regexec(&re[i], e + position, 1, &pmatch, 0) == 0 && pmatch.rm_so == 0) {
-        int substr_len = pmatch.rm_eo;char *substr_start = e + position;
-        Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s",
-            i, rules[i].regex, position, substr_len, substr_len, substr_start);
+        int substr_len = pmatch.rm_eo;
+        // char *substr_start = e + position;
+        // Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s",
+        //     i, rules[i].regex, position, substr_len, substr_len, substr_start);
 
         if(TYPE_MATCH == TK_ERROR){
           printf("error >_<!\n"); return 0;
@@ -414,7 +415,7 @@ word_t expr(char *e, bool *success) {
       return -1;
     }
     else {
-      printf("res = %u\n", res);
+      // printf("res = %u\n", res);
       return res;
     }
   }

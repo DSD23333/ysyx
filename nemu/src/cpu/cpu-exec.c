@@ -13,6 +13,7 @@
 * See the Mulan PSL v2 for more details.
 ***************************************************************************************/
 
+#include "utils.h"
 #include <cpu/cpu.h>
 #include <cpu/decode.h>
 #include <cpu/difftest.h>
@@ -49,7 +50,7 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
 
   int flag = update_wp();
   if(flag){
-    printf("watchpoint trigeer!!\n");
+    nemu_state.state = NEMU_STOP;
   }
 
 #endif
@@ -140,6 +141,7 @@ void cpu_exec(uint64_t n) {
   g_timer += timer_end - timer_start;
 
   switch (nemu_state.state) {
+    case NEMU_STOP: printf("watchpoint may update plz check\n"); break;
     case NEMU_RUNNING: nemu_state.state = NEMU_STOP; break;
 
     case NEMU_END: case NEMU_ABORT:
