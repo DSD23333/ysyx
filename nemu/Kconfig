@@ -126,7 +126,6 @@ endmenu
 
 menu "Testing and Debugging"
 
-
 config TRACE
   bool "Enable tracer"
   default y
@@ -193,6 +192,18 @@ config DIFFTEST_REF_NAME
   default "none"
 endmenu
 
+
+
+
+menu "SDB"
+config CONFIG_WATCHPOINT
+bool "watchpoint checking every turn"
+default n
+endmenu
+
+
+
+# act like "including"
 if MODE_SYSTEM
 source "src/memory/Kconfig"
 source "src/device/Kconfig"
