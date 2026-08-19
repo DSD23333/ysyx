@@ -14,11 +14,13 @@
 ***************************************************************************************/
 
 #include "sdb.h"
+#include <assert.h>
+#include <stdio.h>
 
 #define NR_WP 32
 
 typedef struct watchpoint {
-  int NO;
+  int idx; // this is the original identity in pool (a arry);
   struct watchpoint *next;
 
   /* TODO: Add more members if necessary */
@@ -26,18 +28,33 @@ typedef struct watchpoint {
 } WP;
 
 static WP wp_pool[NR_WP] = {};
-static WP *head = NULL, *free_ = NULL;
+static WP *head = NULL, *free_ = NULL; // head for used, free_ for unused
 
 void init_wp_pool() {
   int i;
   for (i = 0; i < NR_WP; i ++) {
-    wp_pool[i].NO = i;
-    wp_pool[i].next = (i == NR_WP - 1 ? NULL : &wp_pool[i + 1]);
+    wp_pool[i].idx = i;
+    wp_pool[i].next = (i == NR_WP - 1 ? NULL : &wp_pool[i + 1]); // linear linked list
   }
 
   head = NULL;
-  free_ = wp_pool;
+  free_ = wp_pool; // when init the whole linked list is unused
 }
 
 /* TODO: Implement the functionality of watchpoint */
-
+WP* new_wp(){
+  WP* unused_wp = NULL;
+  if(free_ == NULL){
+    printf("there is no watchpoint available or the pool is uninit\n"); assert(0);
+  }
+  else {
+    unused_wp = free_;
+    free_ = free_->next;
+    unused_wp->next = NULL;
+  }
+  return unused_wp;
+}
+void free_wp(WP *wp){
+    wp->next = free_;
+    free_ = wp;
+}
