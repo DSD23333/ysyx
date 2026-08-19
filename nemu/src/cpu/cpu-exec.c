@@ -46,6 +46,12 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
 
   // watch point checking
 #ifdef CONFIG_CONFIG_WATCHPOINT
+
+  int flag = update_wp();
+  if(flag){
+    printf("watchpoint trigeer!!\n");
+  }
+
 #endif
 }
 

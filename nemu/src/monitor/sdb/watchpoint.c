@@ -16,8 +16,10 @@
 #include "utils.h"
 #include <monitor/sdb/expr.h>
 #include <assert.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <sys/types.h>
 #include <time.h>
 
 #define NR_WP 32
@@ -51,8 +53,8 @@ void print_wp(){
         printf("enable \t\t= %d\n",print_ptr->enable);
         printf("hit_count \t= %d\n",print_ptr->hit_count);
         printf("expr \t\t= "ANSI_FG_RED"%s"ANSI_NONE"\n",print_ptr->expr);
-        printf("old_value \t= %d\n",print_ptr->old_value);
-        printf("last_value \t= %d\n",print_ptr->last_value);
+        printf("old_value \t= %u\n",print_ptr->old_value);
+        printf("last_value \t= %u\n",print_ptr->last_value);
         printf("===================================\n");
 
         print_ptr = print_ptr->next;
@@ -61,14 +63,21 @@ void print_wp(){
 }
 
 int update_wp(){
+  int flag = 0;
   if(head != NULL){
     WP *update_ptr = head;
+    bool success = 0;
     while (update_ptr) {
+      uint32_t last_value = expr(update_ptr->expr, &success);
+      if(!success){assert(0);}
+      if(last_value != update_ptr->last_value){flag = 1;}
+      update_ptr->old_value = update_ptr->last_value;
+      update_ptr->last_value = last_value;
     
       update_ptr = update_ptr->next;
     }
   }
-  return 0;
+  return flag;
 }
 
 void init_wp_pool() {
@@ -90,7 +99,7 @@ void init_wp_pool() {
   free_ = wp_pool; // when init the whole linked list is unused
 }
 
-WP* new_wp(char *expr){
+WP* new_wp(char *expr_form_arg){
   if(!init_flag){init_wp_pool();}
 
   WP* new_wp = NULL;
@@ -107,8 +116,13 @@ WP* new_wp(char *expr){
     new_wp->used = 1;
     new_wp->enable = 1;
     for(int i=0; i<EXPR_LEN; i++){
-      new_wp->expr[i] = expr[i];
+      new_wp->expr[i] = expr_form_arg[i];
     }
+    bool success = 0;
+    uint32_t init_value = expr(new_wp->expr, &success);
+    if(!success){assert(0);}
+
+    new_wp->last_value = init_value;
   }
   return new_wp;
 }
