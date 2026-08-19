@@ -14,6 +14,7 @@
 ***************************************************************************************/
 
 #include "debug.h"
+#include "macro.h"
 #include <assert.h>
 #include <isa.h>
 #include <readline/readline.h>
@@ -23,6 +24,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/cdefs.h>
+#include <memory/paddr.h>
 
 #define TYPE(idx) tokens[idx].type
 #define isop(x) ((tokens[x].type == TK_ADD)||\
@@ -324,12 +326,13 @@ find:
           case 1:if(TYPE(idx) == TK_EQ || TYPE(idx) == TK_NEQ){return idx;}else {break;}
           case 2:if(TYPE(idx) == TK_ADD || TYPE(idx) == TK_SUB){return idx;}else {break;}
           case 3:if(TYPE(idx) == TK_MUT || TYPE(idx) == TK_DIV){return idx;}else {break;}
+          case 4:if(TYPE(idx) == TK_DEREF){return idx;}else {break;}
           default:;
         }
       }
     }
   }
-  if(count<4){
+  if(count<5){
     count ++;
     goto find;
   }
@@ -344,7 +347,8 @@ static uint32_t eval(int p, int q, bool *success) {
     *success = 0;
     return -1;
   }
-  else if (p == q) {
+  else if (p == q) { 
+    //TODO if token is a var
     return tokens[p].value;
   }
   else if (check_parentheses(p, q)) {
@@ -363,6 +367,8 @@ static uint32_t eval(int p, int q, bool *success) {
 
       case TK_EQ:  printf("%u == %u\n",val1, val2);return (val1 == val2);
       case TK_NEQ: printf("%u != %u\n",val1, val2);return (val1 != val2);
+      case TK_LOGIC_AND: printf("%u && %u\n",val1, val2);return ((val1 > 0) && (val2 > 0));
+      case TK_DEREF:  printf("*%u\n",val2);return paddr_read(val2,4);
       default: {printf("oops >_<!\n"); assert(0);}
     }
   }
