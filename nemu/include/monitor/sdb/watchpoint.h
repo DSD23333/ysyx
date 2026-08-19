@@ -3,8 +3,10 @@
 
 typedef struct watchpoint {} WP;
 
+void print_wp();
 void init_wp_pool();
 WP* new_wp(char *expr);
 void free_wp(int idx);
+int update_wp();
 
 #endif

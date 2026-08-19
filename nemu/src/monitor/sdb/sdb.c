@@ -90,7 +90,7 @@ static int cmd_info(char *args){
             return 0;
         }
         else if (c == 'w') {
-            printf("watchpoint in building...\n");
+            print_wp();
             return 0;
         }
     }
@@ -198,8 +198,9 @@ static int cmd_p_test(char *arg){
 }
 
 static int cmd_w(char *arg){
+  new_wp(arg);
 
-    return 0;
+  return 0;
 }
 static int cmd_d(char *arg){
   if(isNum(arg)){

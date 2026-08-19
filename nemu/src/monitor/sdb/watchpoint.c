@@ -13,10 +13,12 @@
 * See the Mulan PSL v2 for more details.
 ***************************************************************************************/
 
+#include "utils.h"
 #include <monitor/sdb/expr.h>
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <time.h>
 
 #define NR_WP 32
 #define EXPR_LEN 32
@@ -37,6 +39,37 @@ typedef struct watchpoint {
 bool init_flag;
 static WP wp_pool[NR_WP] = {};
 static WP *head = NULL, *free_ = NULL; // head for used, free_ for unused
+
+void print_wp(){
+  if(head == NULL){
+    printf("no watchpoint was set\n");
+  }
+  else {
+      WP *print_ptr = head;    
+      while (print_ptr) {
+        printf(ANSI_FG_RED"id"ANSI_NONE" \t\t= %d\n",print_ptr->idx);
+        printf("enable \t\t= %d\n",print_ptr->enable);
+        printf("hit_count \t= %d\n",print_ptr->hit_count);
+        printf("expr \t\t= "ANSI_FG_RED"%s"ANSI_NONE"\n",print_ptr->expr);
+        printf("old_value \t= %d\n",print_ptr->old_value);
+        printf("last_value \t= %d\n",print_ptr->last_value);
+        printf("===================================\n");
+
+        print_ptr = print_ptr->next;
+      }
+  }
+}
+
+int update_wp(){
+  if(head != NULL){
+    WP *update_ptr = head;
+    while (update_ptr) {
+    
+      update_ptr = update_ptr->next;
+    }
+  }
+  return 0;
+}
 
 void init_wp_pool() {
   init_flag = true;

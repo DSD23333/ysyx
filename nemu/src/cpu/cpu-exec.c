@@ -16,6 +16,8 @@
 #include <cpu/cpu.h>
 #include <cpu/decode.h>
 #include <cpu/difftest.h>
+#include <monitor/sdb/watchpoint.h>
+#include <monitor/sdb/expr.h>
 #include <locale.h>
 #include <stdio.h>
 
