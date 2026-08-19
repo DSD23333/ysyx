@@ -75,6 +75,11 @@ WP* new_wp(){
 }
 
 void free_wp(int idx){
+  if(init_flag == 0){
+    printf("wp pool not init at all\n");
+    return;
+  }
+
   WP *wp = wp_pool + idx;
   if(wp->used == 1){
     head = wp->next;
@@ -82,6 +87,6 @@ void free_wp(int idx){
     free_ = wp;
   }
   else {
-  // do nothing
+    printf("this watchpoint is unused\n");
   }
 }
