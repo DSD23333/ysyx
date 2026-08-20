@@ -82,7 +82,7 @@ static rule rules[] = {
     {" +", TK_NOTYPE},
     {"\n+", TK_NOTYPE}, // note there is \n in test set we gen
     
-    {"\\$(\\$0|ra|sp|gp|tp|t[0-6]|s[0-9]|s1[01]|a[0-7])", TK_REG},
+    {"\\$(\\$0|ra|sp|gp|tp|t[0-6]|s[0-9]|s1[01]|a[0-7]|pc)", TK_REG},
     
     {"0x[0-9a-fA-F]{1,8}", TK_HEX},
 
@@ -415,7 +415,7 @@ word_t expr(char *e, bool *success) {
       return -1;
     }
     else {
-      // printf("res = %u\n", res);
+      printf("res = %u\n", res);
       return res;
     }
   }

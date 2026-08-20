@@ -14,11 +14,13 @@
 ***************************************************************************************/
 
 #include <isa.h> // this extern the cpu_state var
+#include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
 #include "utils.h"
 
 const char *regs_table_forprint[] = {
+    ANSI_FG_RED "pc" ANSI_NONE,
     ANSI_FG_YELLOW "$0" ANSI_NONE,
     ANSI_FG_GREEN "ra" ANSI_NONE,
     ANSI_FG_CYAN "sp" ANSI_NONE,
@@ -53,6 +55,7 @@ const char *regs_table_forprint[] = {
     ANSI_FG_MAGENTA "t6" ANSI_NONE,
 };
 const char *regs_table[] = {
+    "pc",
     "$0",
     "ra",
     "sp",
@@ -88,25 +91,30 @@ const char *regs_table[] = {
 };
 
 void isa_reg_display() {
-    int i, j;
-    for(i = 0; i < 4; i++){
-        for(j = 0; j < 8; j++){
-            printf("reg[%s] = 0x%08x\n",regs_table_forprint[i*8 + j], cpu.gpr[i*8 + j]);
-        }
+    printf("%s = 0x%08x\n",regs_table_forprint[0], cpu.pc);
+
+    int i;
+    for(i = 0+1; i < 32+1; i++){
+        printf("reg[%s] = 0x%08x\n",regs_table_forprint[i], cpu.gpr[i]);
     }
     printf("\n");
 }
 
 word_t isa_reg_str2val(const char *s, bool *success) {
-  int idx = 0;
-  while(1){
-    if(strcmp(s, regs_table[idx]) == 0){
-      *success = true;
-      return cpu.gpr[idx];
+    if(s[0]=='p'&&s[1]=='c'){
+        *success = true;
+        return cpu.pc;
     }
-    else {
-      idx++;
+
+    int idx = 0;
+    while(1){
+      if(strcmp(s, regs_table[idx]) == 0){
+        *success = true;
+        return cpu.gpr[idx];
+      }
+      else {
+        idx++;
+      }
     }
-  }
-  return 0;
+    return 0;
 }
