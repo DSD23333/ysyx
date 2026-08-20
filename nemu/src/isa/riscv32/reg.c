@@ -93,9 +93,10 @@ const char *regs_table[] = {
 void isa_reg_display() {
     printf("%s = 0x%08x\n",regs_table_forprint[0], cpu.pc);
 
+    // NOTE: count i is the idx of print table not cpu.gpr
     int i;
     for(i = 0+1; i < 32+1; i++){
-        printf("reg[%s] = 0x%08x\n",regs_table_forprint[i], cpu.gpr[i]);
+        printf("reg[%s] = 0x%08x\n",regs_table_forprint[i], cpu.gpr[i-1]);
     }
     printf("\n");
 }
@@ -106,7 +107,7 @@ word_t isa_reg_str2val(const char *s, bool *success) {
         return cpu.pc;
     }
 
-    int idx = 0;
+    int idx = 1;
     while(1){
       if(strcmp(s, regs_table[idx]) == 0){
         *success = true;
