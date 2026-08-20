@@ -198,8 +198,10 @@ static int cmd_p_test(char *arg){
 }
 
 static int cmd_w(char *arg){
-  new_wp(arg);
-
+  WP *wp = new_wp(arg);
+  if(wp==NULL){
+      printf("new a wp error, maybe your expr is wrong or there is no wp unused plz release some\n");
+  }
   return 0;
 }
 static int cmd_d(char *arg){

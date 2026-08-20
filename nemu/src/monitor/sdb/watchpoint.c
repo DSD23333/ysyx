@@ -105,7 +105,8 @@ WP* new_wp(char *expr_form_arg){
 
   WP* new_wp = NULL;
   if(free_ == NULL){
-    printf("there is no watchpoint available or the pool is uninit\n"); assert(0);
+    printf("there is no watchpoint available or the pool is uninit\n");
+    return NULL;
   }
   else {
     new_wp = free_;
@@ -116,13 +117,12 @@ WP* new_wp(char *expr_form_arg){
 
     new_wp->used = 1;
     new_wp->enable = 1;
-    // TODO if the expr is too long pass the error signal back to usr
     for(int i=0; (i<EXPR_LEN && expr_form_arg[i]!='\0'); i++){
       new_wp->expr[i] = expr_form_arg[i];
     }
     bool success = 0;
     uint32_t init_value = expr(new_wp->expr, &success);
-    if(!success){assert(0);}
+    if(!success){return NULL;}
 
     new_wp->last_value = init_value;
   }
