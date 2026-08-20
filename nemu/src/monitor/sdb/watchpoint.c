@@ -42,6 +42,13 @@ bool init_flag;
 static WP wp_pool[NR_WP] = {};
 static WP *head = NULL, *free_ = NULL; // head for used, free_ for unused
 
+static void clean_wp(WP *wp_del){
+    wp_del->used = 0;
+    wp_del->hit_count = 0;
+    for(int i=0;i<EXPR_LEN;i++){wp_del->expr[i]=0;}
+    wp_del->old_value = 0;
+    wp_del->last_value = 0;
+}
 void print_wp(){
   if(head == NULL){
     printf("no watchpoint was set\n");
@@ -139,13 +146,14 @@ void free_wp(int idx){
   WP *wp_del_pre = head;
   if(wp_del->used == 1){
     if(wp_del == head){
-      wp_del->next = free_;
-      free_ = wp_del;
+        clean_wp(wp_del);
+        head = wp_del->next;
     }
     else {
       while (wp_del_pre->next != wp_del) {
         wp_del_pre = wp_del_pre->next;
       }
+        clean_wp(wp_del);
       wp_del_pre->next = wp_del->next;
     }
 
