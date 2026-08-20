@@ -63,20 +63,21 @@ void print_wp(){
 }
 
 int update_wp(){
-  int flag = 0;
-  if(head != NULL){
-    WP *update_ptr = head;
-    bool success = 0;
-    while (update_ptr) {
-      uint32_t last_value = expr(update_ptr->expr, &success);
-      if(!success){assert(0);}
-      if(last_value != update_ptr->last_value){flag = 1;}
-      update_ptr->old_value = update_ptr->last_value;
-      update_ptr->last_value = last_value;
-    
-      update_ptr = update_ptr->next;
+    int flag = 0;
+    if(head != NULL){
+        WP *update_ptr = head;
+        bool success = 0;
+        while (update_ptr) {
+            if(update_ptr->enable){
+                uint32_t last_value = expr(update_ptr->expr, &success);
+                if(!success){assert(0);}
+                if(last_value != update_ptr->last_value){flag = 1;}
+                update_ptr->old_value = update_ptr->last_value;
+                update_ptr->last_value = last_value;
+            }
+            update_ptr = update_ptr->next;
+        }
     }
-  }
   return flag;
 }
 
