@@ -116,20 +116,23 @@ WP* new_wp(char *expr_form_arg){
     return NULL;
   }
   else {
+
+    bool success = 0;
+    uint32_t init_value = expr(expr_form_arg, &success);
+    if(!success){return NULL;}
+
     new_wp = free_;
     free_ = free_->next;
 
     new_wp->next = head;
     head = new_wp;
 
-    new_wp->used = 1;
-    new_wp->enable = 1;
     for(int i=0; (i<EXPR_LEN && expr_form_arg[i]!='\0'); i++){
       new_wp->expr[i] = expr_form_arg[i];
     }
-    bool success = 0;
-    uint32_t init_value = expr(new_wp->expr, &success);
-    if(!success){return NULL;}
+
+    new_wp->used = 1;
+    new_wp->enable = 1;
 
     new_wp->last_value = init_value;
   }
