@@ -1,3 +1,7 @@
+ifeq ($(MAKECMDGOALS),)
+$(error No target specified. Please specify a phony target like "make run" or "make clean")
+endif
+
 TOPNAME = top
 
 NXDC_FILES = constr/top.nxdc
@@ -8,6 +12,7 @@ VERILATOR_CFLAGS += -MMD --build -cc  \
 				-O3 --x-assign fast --x-initial fast --noassert
 
 BUILD_DIR = ./build
+$(shell mkdir -p $(BUILD_DIR))
 OBJ_DIR = $(BUILD_DIR)/obj_dir
 
 # the excuable file
@@ -16,9 +21,7 @@ BIN = $(BUILD_DIR)/$(TOPNAME)
 default: $(BIN)
 	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
 
-$(shell mkdir -p $(BUILD_DIR))
-
-# constraint file
+# gen the bind file
 SRC_AUTO_BIND = $(abspath $(BUILD_DIR)/auto_bind.cpp)
 $(SRC_AUTO_BIND): $(NXDC_FILES)
 	python3 $(NVBOARD_HOME)/scripts/auto_pin_bind.py $^ $@
@@ -37,9 +40,7 @@ INCFLAGS = $(addprefix -I, $(INC_PATH))
 CXXFLAGS += $(INCFLAGS) -DTOP_NAME="\"V$(TOPNAME)\""
 
 $(BIN): $(VSRCS) $(CSRCS) $(NVBOARD_ARCHIVE)
-	@echo "rm obj dir first"
 	@rm -rf $(OBJ_DIR)
-	@echo "======================================="
 	$(VERILATOR) $(VERILATOR_CFLAGS) \
 		--top-module $(TOPNAME) $^ \
 		$(addprefix -CFLAGS , $(CXXFLAGS)) $(addprefix -LDFLAGS , $(LDFLAGS)) \
