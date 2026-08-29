@@ -16,6 +16,7 @@
 #include <isa.h>
 #include <memory/paddr.h>
 
+// TODO there is still no concept of virtural mem now
 word_t vaddr_ifetch(vaddr_t addr, int len) {
   return paddr_read(addr, len);
 }

@@ -47,12 +47,13 @@ static void decode_operand(Decode *s, int *rd, word_t *src1, word_t *src2, word_
   }
 }
 
-static int decode_exec(Decode *s) {
-  s->dnpc = s->snpc;
+// the pc update with dnpc is in exec_once()
+static int decode_exec(Decode *s) { 
+  s->dnpc = s->snpc; // this seems like set a default var to be covered
 
 #define INSTPAT_INST(s) ((s)->isa.inst)
 #define INSTPAT_MATCH(s, name, type, ... /* execute body */ ) { \
-  int rd = 0; \
+    int rd = 0; \
   word_t src1 = 0, src2 = 0, imm = 0; \
   decode_operand(s, &rd, &src1, &src2, &imm, concat(TYPE_, type)); \
   __VA_ARGS__ ; \
@@ -73,6 +74,7 @@ static int decode_exec(Decode *s) {
 }
 
 int isa_exec_once(Decode *s) {
+    // the snpc += 4 is done in inst_fetch()
   s->isa.inst = inst_fetch(&s->snpc, 4);
   return decode_exec(s);
 }

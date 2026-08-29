@@ -48,14 +48,12 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
 
   // watch point checking
 #ifdef CONFIG_CONFIG_WATCHPOINT
-
   int flag = update_wp();
   if(flag){
       if(nemu_state.state != NEMU_END && nemu_state.state != NEMU_ABORT){
             nemu_state.state = NEMU_STOP;
       }
   }
-
 #endif
 }
 
@@ -64,7 +62,7 @@ static void exec_once(Decode *s, vaddr_t pc) {
   s->pc = pc;
   s->snpc = pc;
   isa_exec_once(s); // clk trigeer
-  cpu.pc = s->dnpc; // NextPC
+  cpu.pc = s->dnpc; // always use dnpc to update
 
 #ifdef CONFIG_ITRACE
   char *p = s->logbuf;
