@@ -20,6 +20,7 @@
 #include <monitor/sdb/watchpoint.h>
 #include <monitor/sdb/expr.h>
 #include <locale.h>
+#include <readline/readline.h>
 #include <stdio.h>
 
 /* The assembly code of instructions executed is only output to the screen
@@ -50,7 +51,9 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
 
   int flag = update_wp();
   if(flag){
-    nemu_state.state = NEMU_STOP;
+      if(nemu_state.state != NEMU_END && nemu_state.state != NEMU_ABORT){
+            nemu_state.state = NEMU_STOP;
+      }
   }
 
 #endif

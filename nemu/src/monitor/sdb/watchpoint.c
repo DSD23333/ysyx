@@ -60,8 +60,8 @@ void print_wp(){
         printf("enable \t\t= %d\n",print_ptr->enable);
         printf("hit_count \t= %d\n",print_ptr->hit_count);
         printf("expr \t\t= "ANSI_FG_RED"%s"ANSI_NONE"\n",print_ptr->expr);
-        printf("old_value \t= %u\n",print_ptr->old_value);
-        printf("last_value \t= %u\n",print_ptr->last_value);
+        printf("old_value  \t= %u\n \t\t%08x\n",print_ptr->old_value, print_ptr->old_value);
+        printf("last_value \t= %u\n \t\t%08x\n",print_ptr->last_value, print_ptr->last_value);
         printf("===================================\n");
 
         print_ptr = print_ptr->next;
