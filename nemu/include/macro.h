@@ -86,7 +86,13 @@
 
 #define BITMASK(bits) ((1ull << (bits)) - 1)
 #define BITS(x, hi, lo) (((x) >> (lo)) & BITMASK((hi) - (lo) + 1)) // similar to x[hi:lo] in verilog
-#define SEXT(x, len) ({ struct { int64_t n : len; } __x = { .n = x }; (uint64_t)__x.n; })
+// 1 shift all bit to the lowest place
+// 2 mask with BITMASK (BITMASK need the len of bits range)
+// 3 n : len is "bit field"
+#define SEXT(x, len) ({\
+        struct { int64_t n : len; } __x = { .n = x };\
+        (uint64_t)__x.n;\
+        })
 
 #define ROUNDUP(a, sz)   ((((uintptr_t)a) + (sz) - 1) & ~((sz) - 1))
 #define ROUNDDOWN(a, sz) ((((uintptr_t)a)) & ~((sz) - 1))
