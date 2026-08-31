@@ -26,6 +26,7 @@ typedef struct {
 
 // info of current isa in Decode struct
 // in RV there is only a inst
+// and when read inst into this struct it is little endian
 typedef struct {
   uint32_t inst;
 } MUXDEF(CONFIG_RV64, riscv64_ISADecodeInfo, riscv32_ISADecodeInfo);
