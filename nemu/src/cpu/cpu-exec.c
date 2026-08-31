@@ -54,18 +54,18 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
 
 static void exec_once(Decode *s, vaddr_t pc) {
 
-  s->pc = pc;
-  s->snpc = pc;
-  isa_exec_once(s); // this go to ISA level code to handle, diff isa has diff way
-  cpu.pc = s->dnpc; // always use dnpc to update
+    s->pc = pc;
+    s->snpc = pc;
+    isa_exec_once(s); // this go to ISA level code to handle, diff isa has diff way
+    cpu.pc = s->dnpc; // always use dnpc to update
 
 #ifdef CONFIG_ITRACE
-  char *p = s->logbuf;
-  // snprintf return the char num write-in this num exclude the '\0'
-  p += snprintf(p, sizeof(s->logbuf), FMT_WORD ":", s->pc);
-  int inst_len = s->snpc - s->pc;
-  int i;
-  uint8_t *inst = (uint8_t *)&s->isa.inst;
+    char *p = s->logbuf;
+    // snprintf return strlen(exclude '\0')
+    p += snprintf(p, sizeof(s->logbuf), FMT_WORD ":", s->pc);
+    int inst_len = s->snpc - s->pc;
+    int i;
+    uint8_t *inst = (uint8_t *)&s->isa.inst;
 
 #ifdef CONFIG_ISA_x86
     for (i = 0; i < ilen; i ++) {
@@ -73,19 +73,19 @@ static void exec_once(Decode *s, vaddr_t pc) {
     for (i = inst_len - 1; i >= 0; i --) { // little endian
 #endif
     p += snprintf(p, 4, " %02x", inst[i]);
-  }
+    }
     // in RV this make no sense====================
-  int inst_len_max = MUXDEF(CONFIG_ISA_x86, 8, 4);
-  int space_len = inst_len_max - inst_len;
-  if (space_len < 0) space_len = 0;
-  space_len = space_len * 3 + 1;
-  memset(p, ' ', space_len);
-  p += space_len;
+    int inst_len_max = MUXDEF(CONFIG_ISA_x86, 8, 4);
+    int space_len = inst_len_max - inst_len;
+    if (space_len < 0) space_len = 0;
+    space_len = space_len * 3 + 1;
+    memset(p, ' ', space_len);
+    p += space_len;
     // in RV this make no sense====================
 
-  void disassemble(char *str, int size, uint64_t pc, uint8_t *code, int nbyte);
-  disassemble(p, s->logbuf + sizeof(s->logbuf) - p,
-      MUXDEF(CONFIG_ISA_x86, s->snpc, s->pc), (uint8_t *)&s->isa.inst, inst_len);
+    void disassemble(char *str, int size, uint64_t pc, uint8_t *code, int nbyte);
+    disassemble(p, s->logbuf + sizeof(s->logbuf) - p,
+        MUXDEF(CONFIG_ISA_x86, s->snpc, s->pc), (uint8_t *)&s->isa.inst, inst_len);
 
 #endif
 }
