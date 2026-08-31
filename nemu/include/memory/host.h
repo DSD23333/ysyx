@@ -18,6 +18,7 @@
 
 #include <common.h>
 
+// inline func in h file is the consideration of speed
 static inline word_t host_read(void *addr, int len) {
   switch (len) {
     case 1: return *(uint8_t  *)addr;
