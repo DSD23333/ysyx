@@ -19,15 +19,20 @@
 #include <cpu/cpu.h>
 #include <cpu/ifetch.h>
 #include <cpu/decode.h>
+#include <stdio.h>
 
 #define R(i) gpr(i)
 #define Mr vaddr_read
 #define Mw vaddr_write
 #define BE(op) \
-    if (((s->pc + imm) & 0x3) != 0) { \
-        NEMUABORT(s->pc, R(10)); \
-    } else if (src1 op src2) { \
-        s->dnpc = s->pc + imm; \
+    if (src1 op src2) { \
+        if (((s->pc + imm) & 0x3) != 0) { \
+            printf("for debug: imm = %x, error",imm); \
+            NEMUABORT(s->pc, R(10)); \
+        } \
+        else { \
+            s->dnpc = s->pc + imm; \
+        } \
     }
 #define CMP(src1, op, src2, u_or_s) ((u_or_s)src1 op (u_or_s)src2)
 #define MUX(sel, A, B){ \
@@ -47,12 +52,14 @@ enum {
   TYPE_N, // none
 };
 
+// I U S is fine
+
 #define src1R() do { *src1 = R(rs1); } while (0)
 #define src2R() do { *src2 = R(rs2); } while (0)
 #define immI() do { *imm = SEXT(BITS(i, 31, 20), 12); } while(0)
 
 #define immS() do { *imm = (SEXT(BITS(i, 31, 25), 7) << 5) | BITS(i, 11, 7); } while(0)
-#define immB() do { *imm = (SEXT(BITS(i, 31, 31), 1) << 12)| BITS(i, 7, 7) << 11 | BITS(i, 11, 6) << 1 | BITS(i, 30, 25) << 5;} while(0)
+#define immB() do { *imm = (SEXT(BITS(i, 31, 31), 1) << 12)| BITS(i, 7, 7) << 11 | BITS(i, 11, 8) << 1 | BITS(i, 30, 25) << 5;} while(0)
 
 #define immU() do { *imm = SEXT(BITS(i, 31, 12), 20) << 12; } while(0)
 #define immJ() do { *imm = (SEXT(BITS(i, 31, 31), 1) << 20)| BITS(i, 30, 21) << 1 | BITS(i, 20,20) << 11 | BITS(i, 19, 12) << 12;} while(0)
