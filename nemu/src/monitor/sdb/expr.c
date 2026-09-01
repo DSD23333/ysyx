@@ -84,6 +84,7 @@ static rule rules[] = {
     
     {"\\$(\\$0|ra|sp|gp|tp|t[0-6]|s[0-9]|s1[01]|a[0-7]|pc)", TK_REG},
     
+    {"ox[0-9a-fA-F]{1,8}", TK_ERROR},
     {"0x[0-9a-fA-F]{1,8}", TK_HEX},
 
     {"0u",TK_POS_INT}, // for convenient we sort 0u into "POS_INT"
@@ -407,7 +408,7 @@ word_t expr(char *e, bool *success) {
   }
   else {
     *success = true;
-    print_tokens();
+    // print_tokens();
 
     int res = eval(0,idx_last_token, success);
     if(*success == 0){
