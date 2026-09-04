@@ -41,7 +41,19 @@
     } else{\
         B;\
     }\
-}\
+}
+
+// for M extension
+#define DIV(){ \
+    if((signed)src1 == 0x80000000 && (signed)src1 == -1){ \
+        R(rd) = src1; \
+    } \
+    else if((signed)src2 == 0){ \
+        R(rd) = 0xffffffff; \
+    }else{ \
+        R(rd) = (signed)src1 / (signed)src2; \
+    } \
+} 
 
 
 
@@ -132,6 +144,7 @@ static int decode_exec(Decode *s) {
 //  M extension
     INSTPAT("0000001 ????? ????? 000 ????? 01100 11", mul    , R, R(rd) = src1 * src2);
     // TODO div
+    INSTPAT("0000001 ????? ????? 100 ????? 01100 11", div    , R, DIV());
 
 //  M extension end
 
