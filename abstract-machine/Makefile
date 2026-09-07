@@ -39,6 +39,10 @@ endif
 ### Checks end here
 endif
 
+
+
+
+
 ## 2. General Compilation Targets
 
 ### Create the destination directory (`build/$ARCH`)
@@ -53,8 +57,6 @@ ARCHIVE   = $(WORK_DIR)/build/$(NAME)-$(ARCH).a
 
 ### Collect the files to be linked: object files (`.o`) and libraries (`.a`)
 
-# note: LIBS may originally came from parent level mk or usr input
-# but the code:81 show that all lib comes from AM_HOME 
 OBJS      = $(addprefix $(DST_DIR)/, $(addsuffix .o, $(basename $(SRCS))))
 LIBS     := $(sort $(LIBS) am klib) # lazy evaluation ("=") causes infinite recursions
 LINKAGE   = $(OBJS)  # library archives are added by LIB_TEMPLATE below
@@ -102,16 +104,6 @@ $(DST_DIR)/%.o: %.c
 	@mkdir -p $(dir $@) && echo + CC $<
 	@$(CC) -std=gnu11 $(CFLAGS) -c -o $@ $(realpath $<)
 
-### Rule (compile): a single `.cc` -> `.o` (g++)
-$(DST_DIR)/%.o: %.cc
-	@mkdir -p $(dir $@) && echo + CXX $<
-	@$(CXX) -std=c++17 $(CXXFLAGS) -c -o $@ $(realpath $<)
-
-### Rule (compile): a single `.cpp` -> `.o` (g++) this is the same with cc
-$(DST_DIR)/%.o: %.cpp
-	@mkdir -p $(dir $@) && echo + CXX $<
-	@$(CXX) -std=c++17 $(CXXFLAGS) -c -o $@ $(realpath $<)
-
 ### Rule (compile): a single `.S` -> `.o` (gcc, which preprocesses and calls as)
 $(DST_DIR)/%.o: %.S
 	@mkdir -p $(dir $@) && echo + AS $<
@@ -121,7 +113,6 @@ $(DST_DIR)/%.o: %.S
 
 
 ### Rule (archive): objects (`*.o`) -> `ARCHIVE.a` (ar)
-### note: this build am etc.
 ifeq ($(MAKECMDGOALS),archive)
 
 $(ARCHIVE): $(OBJS)
@@ -134,7 +125,6 @@ define LIB_TEMPLATE =
 $$(AM_HOME)/$(1)/build/$(1)-$$(ARCH).a: force
 	@$$(MAKE) -s -C $$(AM_HOME)/$(1) archive
 LINKAGE += $$(AM_HOME)/$(1)/build/$(1)-$$(ARCH).a
-
 endef
 
 ### !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
