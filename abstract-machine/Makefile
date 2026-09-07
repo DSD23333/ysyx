@@ -3,7 +3,6 @@
 ## 1. Basic Setup and Checks
 
 ### Default to create a bare-metal kernel image
-# if NULL do image task
 ifeq ($(MAKECMDGOALS),)
   MAKECMDGOALS  = image
   .DEFAULT_GOAL = image
@@ -13,7 +12,9 @@ endif
 ifeq ($(findstring $(MAKECMDGOALS),clean|clean-all),)
 
 ### Print build info message, NAME was defined in parent level mk
-$(info # Building $(NAME)-$(MAKECMDGOALS) [$(ARCH)])
+RED := $(shell tput setaf 1)
+RESET := $(shell tput sgr0)
+$(info $(RED)# Building $(NAME)-$(MAKECMDGOALS) [$(ARCH)]$(RESET))
 
 ### Check: environment variable `$AM_HOME` looks sane
 ifeq ($(wildcard $(AM_HOME)/am/include/am.h),)
@@ -64,8 +65,6 @@ LINKAGE   = $(OBJS)  # library archives are added by LIB_TEMPLATE below
 ## 3. General Compilation Flags
 
 ### (Cross) compilers, e.g., mips-linux-gnu-g++
-# CROSS_COMPILE comes from scripts/isa/riscv.mk
-# this mk is included in riscv32-nemu.mk below
 AS        = $(CROSS_COMPILE)gcc
 CC        = $(CROSS_COMPILE)gcc
 CXX       = $(CROSS_COMPILE)g++
@@ -93,8 +92,6 @@ LDFLAGS  += -z noexecstack $(addprefix -T, $(LDSCRIPTS))
 
 ## 4. Arch-Specific Configurations
 
-### Paste in arch-specific configurations (e.g., from `scripts/x86_64-qemu.mk`)
-### this collect ISA relate AM_SRC
 -include $(AM_HOME)/scripts/$(ARCH).mk
 
 ## 5. Compilation Rules
@@ -140,7 +137,7 @@ endif
 
 ### Rule (link): objects (`*.o`) and libraries (`*.a`) -> `IMAGE.elf`, the final ELF binary to be packed into image (ld)
 $(IMAGE).elf: $(LINKAGE) $(LDSCRIPTS)
-	@echo \# Creating image [$(ARCH)]
+	$(info $(RED)# Creating image,linking AM klib C-program [$(ARCH)]$(RESET))
 	@echo + LD "->" $(IMAGE_REL).elf
 ifneq ($(filter $(ARCH),native),)
 	@$(CXX) -o $@ -Wl,--whole-archive $(LINKAGE) -Wl,-no-whole-archive $(LDFLAGS_CXX)
@@ -170,7 +167,7 @@ force:
 
 ### Clean a single project (remove `build/`)
 clean:
-	rm -rf Makefile.html $(WORK_DIR)/build/
+	rm -rf $(WORK_DIR)/build/
 .PHONY: clean
 
 ### Clean all sub-projects within depth 2 (and ignore errors)
