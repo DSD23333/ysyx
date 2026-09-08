@@ -2,6 +2,7 @@
 #include <klib-macros.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <threads.h>
 
 #if !defined(__ISA_NATIVE__) || defined(__NATIVE_USE_KLIB__)
 
@@ -63,16 +64,7 @@ char *strncpy(char *dst, const char *src, size_t n) {
 }
 
 char *strcat(char *dst, const char *src) {
-    char *p = dst;
-    while (*p != '\0') {
-        p++;
-    }
-    while (*src != '\0') {
-        *p = *src;
-        p++;
-        src++;
-    }
-    *p = '\0';
+    strpcpy(dst + strlen(dst), src);
     return dst;
 }
 
