@@ -1,31 +1,43 @@
-module top(clk, rst);
+module top(clk, rst,
+
+    to_cpp_Rd_clk,
+    to_cpp_Rd_addr,
+    from_cpp_Inst
+);
 
     input clk;
     input rst;
+
+    output to_cpp_Rd_clk; assign to_cpp_Rd_clk = ~clk;
+    output [31:0]to_cpp_Rd_addr;
+    input [31:0]from_cpp_Inst; // assignment below
+
+    
+
+// ==============================
     wire [31:0]Addr_rst = 32'd0;
-
-
-    wire [31:0] NextPC;
+    wire [31:0] NextPC; assign to_cpp_Rd_addr = NextPC;
     wire [31:0] PC;
     PC pc(
+        .PC(PC),
+
         .clk(clk),
         .rst(rst),
         .Addr_rst(Addr_rst),
-        .NextPC(NextPC),
-        .PC(PC)
+        .NextPC(NextPC)
     );
 
     /* verilator lint_off UNUSEDSIGNAL */
-    wire [31:0] inst; // since the low 2 bits are useless
+    wire [31:0] inst; assign inst = from_cpp_Inst; // since the low 2 bits are useless
     /* verilator lint_on UNUSEDSIGNAL */
 
-    Rom my_rom(
-        .clk(clk),
-        .rst(rst),
-        .Addr_rst(Addr_rst),
-        .NextPC(NextPC),
-        .inst(inst)
-    );
+    // Rom my_rom(
+    //     .clk(clk),
+    //     .rst(rst),
+    //     .Addr_rst(Addr_rst),
+    //     .NextPC(NextPC),
+    //     .inst(inst)
+    // );
 
 
     wire [2:0] ExtOP;

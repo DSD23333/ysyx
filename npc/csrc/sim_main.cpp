@@ -42,10 +42,11 @@ void cc(int step){
     }
 }
 
-// we set mem like nemu
+// we set mem like nemu, we init with 0
 uint8_t rom[0x8000000] __attribute((aligned(4096))) = {0};
 uint8_t ram[0x8000000] __attribute((aligned(4096))) = {0};
 
+void rom_read()
 
 
 // =================== main =============================
