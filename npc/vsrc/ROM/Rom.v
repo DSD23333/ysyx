@@ -6,7 +6,7 @@ module Rom(clk, rst, Addr_rst, NextPC, inst);
 
     output reg [31:0] inst;
 
-    reg [7:0] rom [262144];
+    reg [7:0] rom [396512];
 
     // little endian
     always @(negedge clk) begin
@@ -18,8 +18,9 @@ module Rom(clk, rst, Addr_rst, NextPC, inst);
         end
     end
 
-    // initial begin
-    //     $readmemh("mem/temp.mem",rom);
-    // end
+    initial begin
+        $readmemh("mem/mem.mem",rom);
+
+    end
 
 endmodule

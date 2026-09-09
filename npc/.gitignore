@@ -12,7 +12,5 @@
 build/
 
 # new setting
-obj_dir
 logs
-old_staff
 !/constr/*

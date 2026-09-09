@@ -1,19 +1,8 @@
-module top(
-    input clk,
-    input rst,
-    input [31:0] Addr_rst,
+module top(clk, rst);
 
-    output [31:0] observe_pc
-    // output [31:0] debug_alu_result,
-    // output [31:0] debug_busW,
-    // output [31:0] debug_ram_data
-);
-
-    assign observe_pc       = PC;
-    // assign debug_alu_result = Result;
-    // assign debug_busW       = busW;
-    // assign debug_ram_data   = ram_data;
-
+    input clk;
+    input rst;
+    wire [31:0]Addr_rst = 32'd0;
 
 
     wire [31:0] NextPC;

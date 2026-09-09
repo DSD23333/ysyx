@@ -1,3 +1,4 @@
+
 ifeq ($(MAKECMDGOALS),)
 $(error No target specified. Please specify a phony target like "make build" or "make clean")
 endif
@@ -97,63 +98,10 @@ nvb: $(NVB)
 nvbrun: $(NVB)
 	./$(NVB)
 
-
-# -=-=-=-=-=-=-= yosys sta -=-=---=-=-=-==-=-=-=-=
-
-# get current path
-PROJ_PATH = $(shell pwd)
-SHELL := /bin/bash
-
-# mk build dir
-O ?= $(PROJ_PATH)/result
-RESULT_DIR = $(O)/$(DESIGN)-$(CLK_FREQ_MHZ)MHz
-
-# DESIGN name: there must be a module in this name
-DESIGN ?= top
-
-# src form original yosys-sta dir
-SDC_FILE ?= $(YOSYS_STA_HOME)/scripts/default.sdc
-SCRIPT_DIR = $(YOSYS_STA_HOME)/scripts
-# verilog src
-# RTL_FILES ?= $(shell find $(PROJ_PATH)/vsrc -name "*.v")
-RTL_FILES = $(shell find $(abspath ./vsrc) -name "*.v" -not -path "*/TOP/*")
-
-# netlist setting
-export CLK_FREQ_MHZ ?= 500
-export CLK_PORT_NAME ?= clk
-PDK = icsprout55
-
-# target netlist
-NETLIST_SYN_V   = $(RESULT_DIR)/$(DESIGN).netlist.v
-# target sta
-TIMING_RPT = $(RESULT_DIR)/$(DESIGN).rpt
-
-# soft link to the pdk files in yosys-sta dir
-# i dont want to download anymore
-link_pdk:
-	@if [ ! -d "pdk" ]; then \
-		ln -s $(YOSYS_STA_HOME)/pdk pdk; \
-	fi
-
-.PHONY: syn
-syn: link_pdk $(NETLIST_SYN_V)
-$(NETLIST_SYN_V): $(RTL_FILES) $(SCRIPT_DIR)/yosys.tcl
-	mkdir -p $(@D)
-	echo tcl $(SCRIPT_DIR)/yosys.tcl $(DESIGN) $(PDK) \"$(RTL_FILES)\" $@ | yosys -g -l $(@D)/yosys.log -s -
-
-.PHONY: sta
-sta: link_pdk $(TIMING_RPT)
-$(TIMING_RPT): $(SCRIPT_DIR)/sta.tcl $(SDC_FILE) $(NETLIST_SYN_V)
-	set -o pipefail && $(YOSYS_STA_HOME)/bin/iEDA -script $^ $(DESIGN) $(PDK) 2>&1 | tee $(RESULT_DIR)/sta.log
-
-
-
-
 .PHONY: clean
 clean:
 	rm -rf .stamp.*;
 	rm -rf dump.fst
 	rm -rf $(VERI_OUTPUT)
 	rm -rf $(NVB_OUTPUT)
-	rm -rf result
 

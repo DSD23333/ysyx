@@ -8,7 +8,7 @@ module Ram (
 );
 
 
-    reg [7:0] ram [262144];
+    reg [7:0] ram [396512];
 
     always @(negedge clk) begin
         if (WrEn) begin
@@ -59,8 +59,8 @@ module Ram (
 
 
 
-    // initial begin
-    //     $readmemh("mem/temp.mem",ram);
-    // end
+    initial begin
+        $readmemh("mem/mem.mem",ram);
+    end
 
 endmodule

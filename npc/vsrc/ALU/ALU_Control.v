@@ -9,7 +9,7 @@ module ALU_Control(ALUctr, AorL, LorR, UorS, SuborAdd);
 
     // latch is OK here :)
     // B XOR AND OR do nothing really
-    always @(*) begin
+    always_latch @(*) begin
         casez(ALUctr)
             4'b0000: SuborAdd = 0;
             4'b1000: SuborAdd = 1;
