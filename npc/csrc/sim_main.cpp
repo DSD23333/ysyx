@@ -1,40 +1,57 @@
-#include <nvboard.h>
-#include <Vtop.h>
-#include <unistd.h>
+#include "verilated.h"
+#include "verilated_fst_c.h"
+#include "Vtop.h"
 
-// static TOP_NAME dut;
-// void nvboard_bind_all_pins(TOP_NAME* top);
+VerilatedContext* contextp = NULL;
+VerilatedFstC* tfp = NULL;
+static Vtop* top;
 
-// look at above, there is no var set as TOP_NAME
-// it is there just for void nvboard_bind_all_pins
-// since there is no h for auto_bind.cpp
-
-// better code here:
-static Vtop top;
-void nvboard_bind_all_pins(Vtop* top);
-
-
-static void single_cycle() {
-  top.clk = 0; top.eval();
-  top.clk = 1; top.eval();
+void step_and_dump_wave() {
+    top->eval();
+    contextp->timeInc(1);
+    tfp->dump(contextp->time());
 }
 
-static void reset(int n) {
-  top.rst = 1;
-  while (n -- > 0) single_cycle();
-  top.rst = 0;
+void sim_init() {
+    contextp = new VerilatedContext;
+    tfp = new VerilatedFstC;
+    top = new Vtop;
+    contextp->traceEverOn(true);
+    top->trace(tfp, 0);
+    tfp->open("dump.fst");
 }
 
-int main() {
-  nvboard_bind_all_pins(&top);
-  nvboard_init();
+void sim_exit() {
+    step_and_dump_wave();
+    tfp->close();
+    delete top;
+    delete tfp;
+    delete contextp;
+}
 
-  reset(10);
+void cc(int step){
+    while (step) {
+        top->clk = 0;
+        step_and_dump_wave();
 
-  while(1) {
-    nvboard_update();
-    single_cycle();
-    
-    // sleep(1);
-  }
+        top->clk = 1;
+        step_and_dump_wave();
+
+        step --;
+    }
+}
+
+
+int main(int argc, char** argv) {
+    Verilated::commandArgs(argc, argv);
+    sim_init();
+
+    top->clk = 1;
+    top->rst = 1;
+    cc(2);
+    top->rst = 0;
+
+    cc(6100);
+
+    sim_exit();
 }

@@ -1,25 +1,167 @@
 module top(
-  input clk,
-  input rst,
-  output reg[15:0] ledr
+    input clk,
+    input rst,
+    input [31:0] Addr_rst,
+
+    output [31:0] observe_pc
+    // output [31:0] debug_alu_result,
+    // output [31:0] debug_busW,
+    // output [31:0] debug_ram_data
 );
 
-reg [31:0] count;
-    
-always @(posedge clk) begin
-    
-    if(rst) begin
-        ledr <= 16'd1;
-        count <= 0;
-    end
-    else begin
-        // ledr <= {ledr[14:0], ledr[15]};
-        if (count == 0) ledr <= {ledr[14:0], ledr[15]};
-        count <= (count >= 2500000 ? 32'b0 : count + 1);
-    end
-end
+    assign observe_pc       = PC;
+    // assign debug_alu_result = Result;
+    // assign debug_busW       = busW;
+    // assign debug_ram_data   = ram_data;
 
 
 
-// we neednt init the ledr, there is reset in sim_main
+    wire [31:0] NextPC;
+    wire [31:0] PC;
+    PC pc(
+        .clk(clk),
+        .rst(rst),
+        .Addr_rst(Addr_rst),
+        .NextPC(NextPC),
+        .PC(PC)
+    );
+
+    /* verilator lint_off UNUSEDSIGNAL */
+    wire [31:0] inst; // since the low 2 bits are useless
+    /* verilator lint_on UNUSEDSIGNAL */
+
+    Rom my_rom(
+        .clk(clk),
+        .rst(rst),
+        .Addr_rst(Addr_rst),
+        .NextPC(NextPC),
+        .inst(inst)
+    );
+
+
+    wire [2:0] ExtOP;
+    wire       RegWr;
+    wire [2:0] Branch;
+    wire       MemtoReg;
+    wire       MemWr;
+    wire [2:0] MemOP;
+    wire       ALUAsrc;
+    wire [1:0] ALUBsrc;
+    wire [3:0] ALUctr;
+
+    Contr_Gen contr_gen(
+        .op(inst[6:2]),  // the low 2 bits is useless
+                         // see in sub module file
+        .func3(inst[14:12]),
+        .func7_5(inst[30]), // the 5th bit of func7
+
+        .ExtOP(ExtOP),
+        .RegWr(RegWr),
+        .Branch(Branch),
+        .MemtoReg(MemtoReg),
+        .MemWr(MemWr),
+        .MemOP(MemOP),
+        .ALUAsrc(ALUAsrc),
+        .ALUBsrc(ALUBsrc),
+        .ALUctr(ALUctr)
+    );
+
+    wire [31:0] imm;
+    Imm_Gen imm_gen(
+        .inst(inst[31:7]),
+        .ExtOP(ExtOP),
+
+        .imm(imm)
+    );
+
+
+    wire [31:0] busW;
+    wire [31:0] rs1;
+    wire [31:0] rs2;
+    Reg_file reg_file(
+        .clk(clk),
+        .rst(rst),
+        .Ra(inst[19:15]),
+        .Rb(inst[24:20]),
+        .Rw(inst[11:7]),
+        .busW(busW),
+        .RegWr(RegWr),
+
+        .busA(rs1),
+        .busB(rs2)
+    );
+
+    wire [31:0] ALU_A;
+    Mux_Alu_A mux_alu_a(
+        .ALUAsrc(ALUAsrc),
+        .pc(PC),
+        .rs1(rs1),
+
+        .ALU_A(ALU_A)
+    );
+
+    wire [31:0] ALU_B;
+    Mux_Alu_B mux_alu_b(
+        .ALUBsrc(ALUBsrc),
+        .rs2(rs2),
+        .imm(imm),
+
+        .ALU_B(ALU_B)
+    );
+
+    wire [0:0] Less;
+    wire [0:0] Zero;
+    wire [31:0] Result;
+    ALU alu(
+        .ALUctr(ALUctr),
+        .A(ALU_A),
+        .B(ALU_B),
+
+        .Less(Less),
+        .Zero(Zero),
+        .ALUout(Result)
+    );
+
+    wire [0:0] PCAsrc;
+    wire [0:0] PCBsrc;
+    Branch_Cond branch_cond(
+        .Branch(Branch),
+        .Zero(Zero),
+        .Less(Less),
+
+        .PCAsrc(PCAsrc),
+        .PCBsrc(PCBsrc)
+    );
+
+    PC_Gen pc_gen(
+        .PCAsrc(PCAsrc),
+        .PCBsrc(PCBsrc),
+        .imm(imm),
+        .rs1(rs1),
+        .PC(PC),
+
+        .NextPC(NextPC)
+    );
+
+    wire [31:0] ram_data;
+    Ram my_ram(
+        .clk(clk),
+        .WrEn(MemWr),
+        .MemOP(MemOP),
+        .Addr(Result),
+        .DataIn(rs2),
+
+        .DataOut(ram_data)
+    );
+
+    Mux_BusW mux_busw(
+        .Alu_res(Result),
+        .ram_data(ram_data),
+        .MemtoReg(MemtoReg),
+
+        .busW(busW)
+    );
+
+
+
 endmodule
