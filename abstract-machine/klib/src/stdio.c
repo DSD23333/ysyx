@@ -43,22 +43,22 @@ int sprintf(char *out, const char *fmt, ...) {
                         idx_out += 1;
                     }
 
-                    idx_fmt += 1;
+                    idx_fmt += 1; // move over the 'd'
                 } break;
                 case 's':{
                     char *str = va_arg(args, char *);
                     int len = strlen(str);
                     for(int i = 0; i < len; i++){
-                        *(out+idx_out) = str[len]; // note: this didnt write \0
+                        *(out+idx_out) = str[i]; // note: this didnt write \0
                         count ++;
                         idx_out ++;
                     }
 
-                    idx_fmt += 1;
+                    idx_fmt += 1; // move over the 's'
                 } break;
 
                 default: panic("this format still in building\n");
-                }
+            }
         }else {
             *(out + idx_out) = *(fmt + idx_fmt);
             count ++;
