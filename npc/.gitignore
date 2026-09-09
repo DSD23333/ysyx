@@ -13,4 +13,5 @@ build/
 
 # new setting
 logs
+*output
 !/constr/*

@@ -1,6 +1,7 @@
 #include "verilated.h"
 #include "verilated_fst_c.h"
 #include "Vtop.h"
+#include <cstdint>
 
 VerilatedContext* contextp = NULL;
 VerilatedFstC* tfp = NULL;
@@ -41,7 +42,13 @@ void cc(int step){
     }
 }
 
+// we set mem like nemu
+uint8_t rom[0x8000000] __attribute((aligned(4096))) = {0};
+uint8_t ram[0x8000000] __attribute((aligned(4096))) = {0};
 
+
+
+// =================== main =============================
 int main(int argc, char** argv) {
     Verilated::commandArgs(argc, argv);
     sim_init();
