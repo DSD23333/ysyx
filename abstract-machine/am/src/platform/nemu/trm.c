@@ -20,5 +20,6 @@ void halt(int code) {
 
 void _trm_init() {
   int ret = main(mainargs);
+  // send main's ret value to ebreak
   halt(ret);
 }
