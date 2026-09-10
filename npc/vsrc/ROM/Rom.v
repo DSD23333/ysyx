@@ -19,7 +19,7 @@ module Rom(clk, rst, Addr_rst, NextPC, inst);
     end
 
     initial begin
-        $readmemh("mem/mem.mem",rom);
+        $readmemh("mem/sum.mem",rom);
 
     end
 

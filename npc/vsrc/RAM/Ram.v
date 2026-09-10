@@ -60,7 +60,7 @@ module Ram (
 
 
     initial begin
-        $readmemh("mem/mem.mem",ram);
+        $readmemh("mem/sum.mem",ram);
     end
 
 endmodule

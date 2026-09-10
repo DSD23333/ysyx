@@ -28,7 +28,7 @@ verilate: .stamp.verilate
 	@echo
 	@echo "### VERILATING ###"
 	mkdir -p $(VERI_OBJ_DIR)
-	verilator --top-module $(TOP)\
+	@verilator --top-module $(TOP)\
 		-Wall --trace-fst --x-assign 0 --x-initial 0\
 		-cc $(VSRCS)\
 		--exe $(SIM_CSRCS)\
@@ -41,7 +41,7 @@ build: $(VERI_OBJ_DIR)/V$(TOP)
 $(VERI_OBJ_DIR)/V$(TOP): .stamp.verilate
 	@echo
 	@echo "### BUILDING SIM ###"
-	bear -- make -C $(VERI_OBJ_DIR) -f V$(TOP).mk V$(TOP)
+	@bear -- make -C $(VERI_OBJ_DIR) -f V$(TOP).mk V$(TOP)
 
 
 .PHONY:sim
