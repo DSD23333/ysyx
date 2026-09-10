@@ -30,6 +30,72 @@ IData rom_read(CData rst,IData to_cpp_Rd_addr){
         }
     return inst;
 }
+IData ram_read(CData MemOp, IData Addr){
+    IData DataOut = 0;
+    uint16_t tmp = 0;
+    // debug: add range statement since this is a comb logic and IN C CODE.
+    if((uint32_t)Addr > 0x8000000){
+        return 0;
+    }
+    switch (MemOp) {
+        case 0b000:{ // lb
+                       DataOut = (int32_t)(int8_t)ram[Addr];
+                       break;
+                   }
+        case 0b001:{ // lh
+                       tmp += (uint8_t)ram[Addr];
+                       tmp += (uint8_t)ram[Addr + 1] << 8;
+                       DataOut = (int32_t)(int16_t)tmp;
+                       break;
+                   }
+        case 0b010:{ // lw
+                       DataOut += (uint32_t)ram[Addr + 0] << 0;
+                       DataOut += (uint32_t)ram[Addr + 1] << 8;
+                       DataOut += (uint32_t)ram[Addr + 2] << 16;
+                       DataOut += (uint32_t)ram[Addr + 3] << 24;
+                       break;
+                   }
+        case 0b100:{ // lbu
+                       DataOut = (uint32_t)(uint8_t)ram[Addr];
+                       break;
+                   }
+        case 0b101:{ // lhu
+                       tmp += (uint8_t)ram[Addr];
+                       tmp += (uint8_t)ram[Addr + 1] << 8;
+                       DataOut = (uint32_t)(uint16_t)tmp;
+                       break;
+                   }
+
+        default: DataOut = 0;
+    }
+    return DataOut;
+}
+void ram_write(CData clk, CData WrEn, CData MemOP, IData DataIn, IData Addr){
+    if(clk){
+        if(WrEn){
+            switch (MemOP) {
+                case 0b000:{
+                               ram[Addr] = (uint8_t)(uint32_t)DataIn;
+                               break;
+                           }
+                case 0b001:{
+                               ram[Addr + 0] = (uint8_t) ((uint32_t)DataIn >> 0);
+                               ram[Addr + 1] = (uint8_t) ((uint32_t)DataIn >> 8);
+                               break;
+                           }
+                case 0b010:{
+                               ram[Addr + 0] = (uint8_t) ((uint32_t)DataIn >> 0);
+                               ram[Addr + 1] = (uint8_t) ((uint32_t)DataIn >> 8);
+                               ram[Addr + 2] = (uint8_t) ((uint32_t)DataIn >> 16);
+                               ram[Addr + 3] = (uint8_t) ((uint32_t)DataIn >> 24);
+                               break;
+                           }
+                default:;
+            }
+            
+        }
+    }
+}
 
 void bin_read(char *filename, uint8_t *mem){
     FILE *f = fopen(filename, "r");
@@ -79,6 +145,9 @@ void cc(int step){
         top->clk = 1;
         top->eval();
         top->from_cpp_Inst = rom_read(top->rst, top->PC);
+        top->eval();
+        top->from_cpp_DataOut = ram_read(top->MemOP, top->Result);
+        ram_write(top->clk, top->MemWr, top->MemOP, top->rs2, top->Result);
         step_and_dump_wave();
 
         top->clk = 0;
@@ -92,8 +161,9 @@ void cc(int step){
 // =================== main =============================
 int main(int argc, char** argv) {
     Verilated::commandArgs(argc, argv);
-    char file_path[] = "mem/cpp/sum.bin";
+    char file_path[] = "mem/cpp/mem.bin";
     bin_read(file_path, rom);
+    bin_read(file_path, ram);
     sim_init();
 
     top->clk = 0; // set 0 for a while

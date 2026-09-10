@@ -30,6 +30,7 @@ verilate: .stamp.verilate
 	mkdir -p $(VERI_OBJ_DIR)
 	@verilator --top-module $(TOP)\
 		-Wall --trace-fst --x-assign 0 --x-initial 0\
+		-CFLAGS "-g" \
 		-cc $(VSRCS)\
 		--exe $(SIM_CSRCS)\
 		--Mdir $(VERI_OBJ_DIR)

@@ -1,20 +1,27 @@
 module top(clk, rst,
 
+    // for rom
     to_cpp_Rd_addr,
     from_cpp_Inst,
     PC,
-    inst
+
+    // for ram
+    MemWr,
+    MemOP,
+    Result,
+    rs2,
+    from_cpp_DataOut
 );
     input clk;
     input rst;
 
     output [31:0]to_cpp_Rd_addr;
-
     /* verilator lint_off UNUSEDSIGNAL */
     input [31:0]from_cpp_Inst;
     /* verilator lint_on UNUSEDSIGNAL */
+    input [31:0] from_cpp_DataOut;
+    assign ram_data = from_cpp_DataOut;
 
-    
 
 // ==============================
     wire [31:0]Addr_rst = 32'd0;
@@ -29,27 +36,18 @@ module top(clk, rst,
         .NextPC(NextPC)
     );
 
-    // since the low 2 bits are useless
     /* verilator lint_off UNUSEDSIGNAL */
-    output wire [31:0] inst;
+    wire [31:0] inst;
     assign inst = from_cpp_Inst;
     /* verilator lint_on UNUSEDSIGNAL */
-
-    // Rom my_rom(
-    //     .clk(clk),
-    //     .rst(rst),
-    //     .Addr_rst(Addr_rst),
-    //     .NextPC(NextPC),
-    //     .inst(inst)
-    // );
 
 
     wire [2:0] ExtOP;
     wire       RegWr;
     wire [2:0] Branch;
     wire       MemtoReg;
-    wire       MemWr;
-    wire [2:0] MemOP;
+    output wire       MemWr;
+    output wire [2:0] MemOP;
     wire       ALUAsrc;
     wire [1:0] ALUBsrc;
     wire [3:0] ALUctr;
@@ -82,7 +80,7 @@ module top(clk, rst,
 
     wire [31:0] busW;
     wire [31:0] rs1;
-    wire [31:0] rs2;
+    output wire [31:0] rs2;
     Reg_file reg_file(
         .clk(clk),
         .rst(rst),
@@ -116,7 +114,7 @@ module top(clk, rst,
 
     wire [0:0] Less;
     wire [0:0] Zero;
-    wire [31:0] Result;
+    output wire [31:0] Result;
     ALU alu(
         .ALUctr(ALUctr),
         .A(ALU_A),
@@ -149,15 +147,15 @@ module top(clk, rst,
     );
 
     wire [31:0] ram_data;
-    Ram my_ram(
-        .clk(clk),
-        .WrEn(MemWr),
-        .MemOP(MemOP),
-        .Addr(Result),
-        .DataIn(rs2),
-
-        .DataOut(ram_data)
-    );
+    // Ram my_ram(
+    //     .clk(clk),
+    //     .WrEn(MemWr),
+    //     .MemOP(MemOP),
+    //     .Addr(Result),
+    //     .DataIn(rs2),
+    //
+    //     .DataOut(ram_data)
+    // );
 
     Mux_BusW mux_busw(
         .Alu_res(Result),
