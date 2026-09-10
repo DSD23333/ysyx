@@ -9,7 +9,7 @@ module Rom(clk, rst, Addr_rst, NextPC, inst);
     reg [7:0] rom [396512];
 
     // little endian
-    always @(negedge clk) begin
+    always @(posedge clk) begin
         if(rst) begin
             inst <= {rom[Addr_rst + 3], rom[Addr_rst + 2], rom[Addr_rst + 1], rom[Addr_rst]};
         end

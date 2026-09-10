@@ -6,7 +6,7 @@ module PC(clk, rst,Addr_rst, NextPC, PC);
 
     output reg [31:0] PC;
 
-    always @(negedge clk) begin
+    always @(posedge clk) begin
         if(rst) begin
             PC <= Addr_rst;
         end

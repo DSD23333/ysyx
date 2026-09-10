@@ -17,7 +17,7 @@ module Reg_file (
     reg [31:0] registers [31:0];
     integer i;
 
-    always @(negedge clk) begin
+    always @(posedge clk) begin
         if(rst) begin
             for (i = 0; i <= 31; i++) begin
                 registers[i] <= 0;

@@ -12,9 +12,8 @@ static Vtop* top;
 uint8_t rom[0x8000000] __attribute((aligned(4096))) = {0};
 uint8_t ram[0x8000000] __attribute((aligned(4096))) = {0};
 
-IData rom_read(CData clk, CData rst,IData to_cpp_Rd_addr){
+IData rom_read(CData rst,IData to_cpp_Rd_addr){
     static IData inst = 0; // init with 0
-    if(!clk){
         if(rst){
             inst = 0;
             inst += (uint32_t)rom[0] << 0;
@@ -29,7 +28,6 @@ IData rom_read(CData clk, CData rst,IData to_cpp_Rd_addr){
             inst += (uint32_t)rom[to_cpp_Rd_addr + 2] << 16;
             inst += (uint32_t)rom[to_cpp_Rd_addr + 3] << 24;
         }
-    }
     return inst;
 }
 
@@ -78,13 +76,13 @@ void sim_exit() {
 
 void cc(int step){
     while (step) {
+        top->clk = 1;
+        top->eval();
+        top->from_cpp_Inst = rom_read(top->rst, top->PC);
+        step_and_dump_wave();
+
         top->clk = 0;
         step_and_dump_wave();
-        top->from_cpp_Inst = rom_read(top->clk, top->rst, top->PC);
-
-        top->clk = 1;
-        step_and_dump_wave();
-        top->from_cpp_Inst = rom_read(top->clk, top->rst, top->PC);
 
         step --;
     }
@@ -98,9 +96,9 @@ int main(int argc, char** argv) {
     bin_read(file_path, rom);
     sim_init();
 
-    top->clk = 1; // set 1 for a while
+    top->clk = 0; // set 0 for a while
     top->rst = 1;
-    cc(3);
+    cc(2);
     top->rst = 0;
 
     cc(6100);

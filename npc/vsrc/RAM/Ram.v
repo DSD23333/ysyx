@@ -10,7 +10,7 @@ module Ram (
 
     reg [7:0] ram [396512];
 
-    always @(negedge clk) begin
+    always @(posedge clk) begin
         if (WrEn) begin
             case (MemOP)
                 3'b000: begin // sb
@@ -31,29 +31,29 @@ module Ram (
         end
     end
 
-    always @(posedge clk)begin
+    always @(*)begin
         case (MemOP)
             3'b000: begin // lb
-                DataOut <= {{24{ram[Addr][7]}}, ram[Addr]};
+                DataOut = {{24{ram[Addr][7]}}, ram[Addr]};
             end
 
             3'b001: begin // lh
-                DataOut <= {{16{ram[Addr + 1][7]}}, ram[Addr + 1], ram[Addr]};
+                DataOut = {{16{ram[Addr + 1][7]}}, ram[Addr + 1], ram[Addr]};
             end
 
             3'b010: begin // lw
-                DataOut <= {ram[Addr + 3], ram[Addr + 2], ram[Addr + 1], ram[Addr]};
+                DataOut = {ram[Addr + 3], ram[Addr + 2], ram[Addr + 1], ram[Addr]};
             end
 
             3'b100: begin // lbu
-                DataOut <= {24'b0, ram[Addr]};
+                DataOut = {24'b0, ram[Addr]};
             end
 
             3'b101: begin // lhu
-                DataOut <= {16'b0, ram[Addr + 1], ram[Addr]};
+                DataOut = {16'b0, ram[Addr + 1], ram[Addr]};
             end
 
-            default: DataOut <= 32'b0;
+            default: DataOut = 32'b0;
         endcase
     end
 
