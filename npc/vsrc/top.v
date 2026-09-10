@@ -1,9 +1,8 @@
 module top(clk, rst,
 
     // for rom
-    to_cpp_Rd_addr,
-    from_cpp_Inst,
     PC,
+    from_cpp_Inst,
 
     // for ram
     MemWr,
@@ -15,7 +14,6 @@ module top(clk, rst,
     input clk;
     input rst;
 
-    output [31:0]to_cpp_Rd_addr;
     /* verilator lint_off UNUSEDSIGNAL */
     input [31:0]from_cpp_Inst;
     /* verilator lint_on UNUSEDSIGNAL */
@@ -25,7 +23,7 @@ module top(clk, rst,
 
 // ==============================
     wire [31:0]Addr_rst = 32'd0;
-    wire [31:0] NextPC; assign to_cpp_Rd_addr = NextPC;
+    wire [31:0] NextPC;
     output wire [31:0] PC;
     PC pc(
         .PC(PC),
@@ -40,6 +38,14 @@ module top(clk, rst,
     wire [31:0] inst;
     assign inst = from_cpp_Inst;
     /* verilator lint_on UNUSEDSIGNAL */
+
+    // Rom my_rom(
+    //     .clk(clk),
+    //     .rst(rst),
+    //     .Addr_rst(Addr_rst),
+    //     .NextPC(NextPC),
+    //     .inst(inst)
+    // );
 
 
     wire [2:0] ExtOP;

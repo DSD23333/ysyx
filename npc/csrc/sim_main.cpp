@@ -12,7 +12,7 @@ static Vtop* top;
 uint8_t rom[0x8000000] __attribute((aligned(4096))) = {0};
 uint8_t ram[0x8000000] __attribute((aligned(4096))) = {0};
 
-IData rom_read(CData rst,IData to_cpp_Rd_addr){
+IData rom_read(CData rst,IData PC){
     static IData inst = 0; // init with 0
         if(rst){
             inst = 0;
@@ -23,10 +23,10 @@ IData rom_read(CData rst,IData to_cpp_Rd_addr){
         }
         else{
             inst = 0;
-            inst += (uint32_t)rom[to_cpp_Rd_addr + 0] << 0;
-            inst += (uint32_t)rom[to_cpp_Rd_addr + 1] << 8;
-            inst += (uint32_t)rom[to_cpp_Rd_addr + 2] << 16;
-            inst += (uint32_t)rom[to_cpp_Rd_addr + 3] << 24;
+            inst += (uint32_t)rom[PC + 0] << 0;
+            inst += (uint32_t)rom[PC + 1] << 8;
+            inst += (uint32_t)rom[PC + 2] << 16;
+            inst += (uint32_t)rom[PC + 3] << 24;
         }
     return inst;
 }
@@ -142,12 +142,17 @@ void sim_exit() {
 
 void cc(int step){
     while (step) {
+        // ============== OLD CLK CC ENDING ==========
         top->clk = 1;
-        top->eval();
-        top->from_cpp_Inst = rom_read(top->rst, top->PC);
-        top->eval();
-        top->from_cpp_DataOut = ram_read(top->MemOP, top->Result);
-        ram_write(top->clk, top->MemWr, top->MemOP, top->rs2, top->Result);
+        top->eval(); // NextPC -> PC, data -> GPR
+
+        // ============== NEW CLK CC =================
+        top->from_cpp_Inst = rom_read(top->rst, top->PC); // fetch inst
+        top->eval(); // decode inst and Contr, ALU gen output
+
+        top->from_cpp_DataOut = ram_read(top->MemOP, top->Result);          // mem read
+        ram_write(top->clk, top->MemWr, top->MemOP, top->rs2, top->Result); // mem write
+
         step_and_dump_wave();
 
         top->clk = 0;
