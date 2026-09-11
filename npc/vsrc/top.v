@@ -1,8 +1,5 @@
 module top(clk, rst,
-
-    // for rom
     PC,
-    from_cpp_Inst,
 
     // for ram
     MemWr,
@@ -14,9 +11,6 @@ module top(clk, rst,
     input clk;
     input rst;
 
-    /* verilator lint_off UNUSEDSIGNAL */
-    input [31:0]from_cpp_Inst;
-    /* verilator lint_on UNUSEDSIGNAL */
     input [31:0] from_cpp_DataOut;
     assign ram_data = from_cpp_DataOut;
 
@@ -36,16 +30,14 @@ module top(clk, rst,
 
     /* verilator lint_off UNUSEDSIGNAL */
     wire [31:0] inst;
-    assign inst = from_cpp_Inst;
     /* verilator lint_on UNUSEDSIGNAL */
 
-    // Rom my_rom(
-    //     .clk(clk),
-    //     .rst(rst),
-    //     .Addr_rst(Addr_rst),
-    //     .NextPC(NextPC),
-    //     .inst(inst)
-    // );
+    Rom my_rom(
+        .rst(rst),
+        .Addr_rst(Addr_rst),
+        .PC(PC),
+        .inst(inst)
+    );
 
 
     wire [2:0] ExtOP;

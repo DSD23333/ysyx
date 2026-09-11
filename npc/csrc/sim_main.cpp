@@ -14,24 +14,15 @@ static Vtop* top;
 uint8_t rom[0x8000000] __attribute((aligned(4096))) = {0};
 uint8_t ram[0x8000000] __attribute((aligned(4096))) = {0};
 
-IData rom_read(CData rst,IData PC){
-    static IData inst = 0; // init with 0
-        if(rst){
-            inst = 0;
-            inst += (uint32_t)rom[0] << 0;
-            inst += (uint32_t)rom[1] << 8;
-            inst += (uint32_t)rom[2] << 16;
-            inst += (uint32_t)rom[3] << 24;
-        }
-        else{
-            inst = 0;
-            inst += (uint32_t)rom[PC + 0] << 0;
-            inst += (uint32_t)rom[PC + 1] << 8;
-            inst += (uint32_t)rom[PC + 2] << 16;
-            inst += (uint32_t)rom[PC + 3] << 24;
-        }
+uint32_t rom_read(uint32_t addr){
+    uint32_t inst = 0;
+        inst += (uint32_t)rom[addr + 0] << 0;
+        inst += (uint32_t)rom[addr + 1] << 8;
+        inst += (uint32_t)rom[addr + 2] << 16;
+        inst += (uint32_t)rom[addr + 3] << 24;
     return inst;
 }
+
 IData ram_read(CData MemOp, IData Addr){
     IData DataOut = 0;
     uint16_t tmp = 0;
@@ -165,11 +156,9 @@ void cc(int step){
     while (step != -1 ? step : 1) {
         // ============== OLD CLK CC ENDING ==========
         top->clk = 1;
-        top->eval(); // NextPC -> PC, data -> GPR
+        top->eval(); // NextPC -> PC data -> GPR RAM  new_inst decode
 
         // ============== NEW CLK CC =================
-        top->from_cpp_Inst = rom_read(top->rst, top->PC); // mem read, fetch inst
-        top->eval(); // decode inst and gen Contr signal, then ALU gen output (ebreak happen in decode)
         if(top->rst == 0 && Esystem_flag != 0) {
             printf("trap happened, cc loop break at %d\n", count);
             break;
@@ -202,7 +191,7 @@ int main(int argc, char** argv) {
     cc(2);
     top->rst = 0;
 
-    cc(-1);
+    cc(6100);
 
     sim_exit();
 }
