@@ -8,7 +8,11 @@ TOP=top
 WORKDIR = $(shell pwd)
 
 VSRCS = $(shell find $(WORKDIR)/vsrc -name "*.v")
-SIM_CSRCS = $(shell find $(WORKDIR)/csrc -name "*.c" -or -name "*.cpp")
+SIM_CSRCS_CPP = $(shell find $(WORKDIR)/csrc -name "*.c" -or -name "*.cpp")
+SIM_CSRCS_H_DIR = $(WORKDIR)/csrc/include
+debug:
+	@echo $(SIM_CSRCS_CPP)
+	@echo $(SIM_CSRCS_H_DIR)
 
 VERI_OUTPUT = $(WORKDIR)/veri_output
 
@@ -24,9 +28,9 @@ verilate: $(VSRCS) $(SIM_CSRCS)
 	@mkdir -p $(VERI_OUTPUT)
 	@verilator --top-module $(TOP)\
 		-Wall --trace-fst --x-assign 0 --x-initial 0\
-		-CFLAGS "-g" \
+		-CFLAGS "-g -I $(SIM_CSRCS_H_DIR)" \
 		-cc $(VSRCS)\
-		--exe $(SIM_CSRCS)\
+		--exe $(SIM_CSRCS_CPP)\
 		--Mdir $(VERI_OUTPUT)
 
 
@@ -41,8 +45,6 @@ sim: build
 	$(info $(RED)running...$(RESET))
 	$(VERI_OUTPUT)/V$(TOP)
 	@gtkwave dump.fst -a gtkwave_setup.gtkw
-
-
 
 .PHONY: clean
 clean:
