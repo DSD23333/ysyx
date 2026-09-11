@@ -17,5 +17,5 @@ module Rom(rst, Addr_rst, PC, inst);
 endmodule
 
 // DPI here
-import "DPI-C" function int unsigned rom_read (input int unsigned addr);
+import "DPI-C" function int unsigned rom_read (input int unsigned Addr);
 

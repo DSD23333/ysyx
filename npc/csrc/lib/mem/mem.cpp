@@ -1,5 +1,3 @@
-
-// note: DPI func cant be static?
 #include <Vtop__Dpi.h>
 #include "svdpi.h"
 
@@ -9,25 +7,34 @@
 
 
 // we set mem like nemu, we init with 0
+// NOTE!!!!! size = 0x8000 000 only 6 zero here
+// NOTE!!!!! size = 0x8000 000 only 6 zero here
+// NOTE!!!!! size = 0x8000 000 only 6 zero here
 static uint8_t rom[0x8000000] __attribute((aligned(4096))) = {0};
 static uint8_t ram[0x8000000] __attribute((aligned(4096))) = {0};
 
-uint32_t rom_read(uint32_t addr){
+uint32_t rom_read(uint32_t Addr){
+    Addr -= 0x80000000; // note: 7 zero here
+    if((uint32_t)Addr > 0x8000000){ // note: 6 zero here
+        return 0;
+    }
+
     uint32_t inst = 0;
-        inst += (uint32_t)rom[addr + 0] << 0;
-        inst += (uint32_t)rom[addr + 1] << 8;
-        inst += (uint32_t)rom[addr + 2] << 16;
-        inst += (uint32_t)rom[addr + 3] << 24;
+        inst += (uint32_t)rom[Addr + 0] << 0;
+        inst += (uint32_t)rom[Addr + 1] << 8;
+        inst += (uint32_t)rom[Addr + 2] << 16;
+        inst += (uint32_t)rom[Addr + 3] << 24;
     return inst;
 }
 
 uint32_t ram_read(char MemOp, uint32_t Addr){
-    uint32_t DataOut = 0;
-    uint16_t tmp = 0;
-    // debug: add range statement since this is a comb logic and IN C CODE.
+    Addr -= 0x80000000;
     if((uint32_t)Addr > 0x8000000){
         return 0;
     }
+
+    uint32_t DataOut = 0;
+    uint16_t tmp = 0;
     switch (MemOp) {
         case 0b000:{ // lb
                        DataOut = (int32_t)(int8_t)ram[Addr];
@@ -62,6 +69,8 @@ uint32_t ram_read(char MemOp, uint32_t Addr){
     return DataOut;
 }
 void ram_write(svBit WrEn, char MemOP, uint32_t DataIn, uint32_t Addr){
+    Addr -= 0x80000000;
+
     if(WrEn){
         switch (MemOP) {
             case 0b000:{

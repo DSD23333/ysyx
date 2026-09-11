@@ -7,7 +7,7 @@ module top(clk, rst,
 
 
 // ==============================
-    wire [31:0]Addr_rst = 32'd0;
+    wire [31:0]Addr_rst = 32'h80000000;
     wire [31:0] NextPC;
     output wire [31:0] PC;
     PC pc(
