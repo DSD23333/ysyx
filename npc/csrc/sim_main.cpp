@@ -23,8 +23,8 @@ uint32_t rom_read(uint32_t addr){
     return inst;
 }
 
-IData ram_read(CData MemOp, IData Addr){
-    IData DataOut = 0;
+uint32_t ram_read(char MemOp, uint32_t Addr){
+    uint32_t DataOut = 0;
     uint16_t tmp = 0;
     // debug: add range statement since this is a comb logic and IN C CODE.
     if((uint32_t)Addr > 0x8000000){
@@ -181,7 +181,7 @@ void cc(int step){
 // =================== main =============================
 int main(int argc, char** argv) {
     Verilated::commandArgs(argc, argv);
-    char file_path[] = "mem/cpp/sum_ebreak.bin";
+    char file_path[] = "mem/cpp/sum.bin";
     bin_read(file_path, rom);
     bin_read(file_path, ram);
     sim_init();

@@ -31,36 +31,16 @@ module Ram (
         end
     end
 
+    wire to_cpp_MemOp = {{5{0}}, MemOP};
     always @(*)begin
-        case (MemOP)
-            3'b000: begin // lb
-                DataOut = {{24{ram[Addr][7]}}, ram[Addr]};
-            end
-
-            3'b001: begin // lh
-                DataOut = {{16{ram[Addr + 1][7]}}, ram[Addr + 1], ram[Addr]};
-            end
-
-            3'b010: begin // lw
-                DataOut = {ram[Addr + 3], ram[Addr + 2], ram[Addr + 1], ram[Addr]};
-            end
-
-            3'b100: begin // lbu
-                DataOut = {24'b0, ram[Addr]};
-            end
-
-            3'b101: begin // lhu
-                DataOut = {16'b0, ram[Addr + 1], ram[Addr]};
-            end
-
-            default: DataOut = 32'b0;
-        endcase
+        DataOut = ram_read(to_cpp_MemOp, Addr);
     end
 
-
-
-    initial begin
-        $readmemh("mem/sum.mem",ram);
-    end
-
+initial begin
+    $readmemh("mem/sum.mem",ram);
+end
 endmodule
+
+
+// DPI here
+import "DPI-C" function int unsigned ram_read (input byte to_cpp_MemOP, input int unsigned Addr);
