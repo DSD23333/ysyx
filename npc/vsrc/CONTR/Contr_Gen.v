@@ -1,12 +1,13 @@
 // code gen by AI
 // thanks :)
 module Contr_Gen (
-    // 输入信号
+    // op code & func
     input  wire [4:0] op,         // 即 op[6:2]
     input  wire [2:0] func3,      // func3
     input  wire       func7_5,    // func7[5]
+    input  wire inst_20,
 
-    // 输出控制信号
+    // contr signal
     output reg  [2:0] ExtOP,
     output reg        RegWr,
     output reg  [2:0] Branch,
@@ -15,11 +16,14 @@ module Contr_Gen (
     output reg  [2:0] MemOP,
     output reg        ALUAsrc,
     output reg  [1:0] ALUBsrc,
-    output reg  [3:0] ALUctr
+    output reg  [3:0] ALUctr,
+    
+    // for ecall and ebreak
+    output reg [7:0] Esystem
 );
 
     always @(*) begin
-        // 默认值设为 0 / 勿care
+        // every time init with 0 to avoid latch
         ExtOP   = 3'b000;
         RegWr   = 1'b0;
         Branch  = 3'b000;
@@ -29,6 +33,8 @@ module Contr_Gen (
         ALUAsrc = 1'b0;
         ALUBsrc = 2'b00;
         ALUctr  = 4'b0000;
+
+        Esystem = 8'h00;
 
         case (op)
             // -------------------------------------------------------------
@@ -202,6 +208,22 @@ module Contr_Gen (
                 endcase
             end
 
+            // -------------------------------------------------------------
+            // ecall & ebreak (11000)
+            // -------------------------------------------------------------
+            5'b11100: begin
+                case(inst_20)
+                    1'b0: begin
+                        Esystem = 8'h01; // ecall
+                        Esystem_handle(Esystem);
+                    end
+                    1'b1: begin
+                        Esystem = 8'h02; // ebreak
+                        Esystem_handle(Esystem);
+                    end
+                endcase
+            end
+
             default: begin
                 ExtOP   = 3'b000;
                 RegWr   = 1'b0;
@@ -212,8 +234,15 @@ module Contr_Gen (
                 ALUAsrc = 1'b0;
                 ALUBsrc = 2'b00;
                 ALUctr  = 4'b0000;
+
+                Esystem = 8'h00;
             end
         endcase
     end
 
 endmodule
+
+
+
+// DPI here
+import "DPI-C" function void Esystem_handle (input byte Esystem);

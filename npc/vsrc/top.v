@@ -57,12 +57,15 @@ module top(clk, rst,
     wire       ALUAsrc;
     wire [1:0] ALUBsrc;
     wire [3:0] ALUctr;
+    /* verilator lint_off UNUSEDSIGNAL */
+    wire [7:0] Esystem;
+    /* verilator lint_on UNUSEDSIGNAL */
 
     Contr_Gen contr_gen(
-        .op(inst[6:2]),  // the low 2 bits is useless
-                         // see in sub module file
+        .op(inst[6:2]),     // the low 2 bits is useless
         .func3(inst[14:12]),
         .func7_5(inst[30]), // the 5th bit of func7
+        .inst_20(inst[20]),
 
         .ExtOP(ExtOP),
         .RegWr(RegWr),
@@ -72,7 +75,8 @@ module top(clk, rst,
         .MemOP(MemOP),
         .ALUAsrc(ALUAsrc),
         .ALUBsrc(ALUBsrc),
-        .ALUctr(ALUctr)
+        .ALUctr(ALUctr),
+        .Esystem(Esystem)
     );
 
     wire [31:0] imm;

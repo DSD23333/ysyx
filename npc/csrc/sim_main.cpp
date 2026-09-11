@@ -1,6 +1,8 @@
 #include "verilated.h"
 #include "verilated_fst_c.h"
 #include "Vtop.h"
+#include "svdpi.h"
+#include "Vtop__Dpi.h"
 #include <cstdint>
 #include <cstdio>
 
@@ -148,7 +150,7 @@ void cc(int step){
 
         // ============== NEW CLK CC =================
         top->from_cpp_Inst = rom_read(top->rst, top->PC); // fetch inst
-        top->eval(); // decode inst and Contr, ALU gen output
+        top->eval(); // decode inst and gen Contr signal, then ALU gen output
 
         top->from_cpp_DataOut = ram_read(top->MemOP, top->Result);          // mem read
         ram_write(top->clk, top->MemWr, top->MemOP, top->rs2, top->Result); // mem write
@@ -162,11 +164,27 @@ void cc(int step){
     }
 }
 
+static int Esystem_flag = 0;
+void Esystem_handle(char Esystem){
+    switch (Esystem) {
+        case 0x01: {
+                       Esystem_flag = 1; // ecall
+                       printf("Esystem_flag = %d\n", Esystem_flag);
+                       break;
+                   }
+        case 0x02: {
+                       Esystem_flag = 2; //ebreak
+                       printf("Esystem_flag = %d\n", Esystem_flag);
+                       break;
+                   }
+        default: ;
+    }
+}
 
 // =================== main =============================
 int main(int argc, char** argv) {
     Verilated::commandArgs(argc, argv);
-    char file_path[] = "mem/cpp/mem.bin";
+    char file_path[] = "mem/cpp/ebreak.bin";
     bin_read(file_path, rom);
     bin_read(file_path, ram);
     sim_init();
@@ -176,7 +194,7 @@ int main(int argc, char** argv) {
     cc(2);
     top->rst = 0;
 
-    cc(6100);
+    cc(2);
 
     sim_exit();
 }
