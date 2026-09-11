@@ -4,6 +4,10 @@ endif
 
 -include ~/script/make/color.mk
 
+# make var from cmd
+BIN :=
+
+
 TOP=top
 WORKDIR = $(shell pwd)
 
@@ -43,7 +47,7 @@ build: verilate
 .PHONY:sim
 sim: build
 	$(info $(RED)running...$(RESET))
-	$(VERI_OUTPUT)/V$(TOP)
+	$(VERI_OUTPUT)/V$(TOP) $(BIN)
 	@gtkwave dump.fst -a gtkwave_setup.gtkw
 
 .PHONY: clean

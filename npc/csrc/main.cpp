@@ -62,8 +62,8 @@ void cc(int step){
 // =================== main =============================
 int main(int argc, char** argv) {
     Verilated::commandArgs(argc, argv);
-    char file_path[] = "mem/cpp/sum_ebreak.bin";
-    init_mem(file_path);
+
+    init_mem(argv[1]);
     sim_init();
 
     top->clk = 0; // set 0 for a while
