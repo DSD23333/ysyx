@@ -48,8 +48,9 @@ $(VERI_OBJ_DIR)/V$(TOP): .stamp.verilate
 .PHONY:sim
 sim: $(VERI_OBJ_DIR)/V$(TOP)
 	@echo
-	@echo "### WAVES ###"
+	@echo "### RUNNING ###"
 	./$(VERI_OBJ_DIR)/V$(TOP)
+	@echo "### WAVES ###"
 	gtkwave dump.fst -a gtkwave_setup.gtkw
 
 

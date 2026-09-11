@@ -142,15 +142,38 @@ void sim_exit() {
     delete contextp;
 }
 
+static int Esystem_flag = 0;
+void Esystem_handle(char Esystem){
+    switch (Esystem) {
+        case 0x01: {
+                       Esystem_flag = 1; // ecall
+                       printf("Esystem_flag = %d, ecall trigers\n", Esystem_flag);
+                       break;
+                   }
+        case 0x02: {
+                       Esystem_flag = 2; //ebreak
+                       printf("Esystem_flag = %d, ebreak trigers\n", Esystem_flag);
+                       break;
+                   }
+        default: Esystem_flag = 0;
+    }
+}
+
+
 void cc(int step){
-    while (step) {
+    static int count = 0;
+    while (step != -1 ? step : 1) {
         // ============== OLD CLK CC ENDING ==========
         top->clk = 1;
         top->eval(); // NextPC -> PC, data -> GPR
 
         // ============== NEW CLK CC =================
-        top->from_cpp_Inst = rom_read(top->rst, top->PC); // fetch inst
-        top->eval(); // decode inst and gen Contr signal, then ALU gen output
+        top->from_cpp_Inst = rom_read(top->rst, top->PC); // mem read, fetch inst
+        top->eval(); // decode inst and gen Contr signal, then ALU gen output (ebreak happen in decode)
+        if(top->rst == 0 && Esystem_flag != 0) {
+            printf("trap happened, cc loop break at %d\n", count);
+            break;
+        }
 
         top->from_cpp_DataOut = ram_read(top->MemOP, top->Result);          // mem read
         ram_write(top->clk, top->MemWr, top->MemOP, top->rs2, top->Result); // mem write
@@ -160,31 +183,16 @@ void cc(int step){
         top->clk = 0;
         step_and_dump_wave();
 
-        step --;
+        count ++;
+        if(step != -1) step --;
     }
 }
 
-static int Esystem_flag = 0;
-void Esystem_handle(char Esystem){
-    switch (Esystem) {
-        case 0x01: {
-                       Esystem_flag = 1; // ecall
-                       printf("Esystem_flag = %d\n", Esystem_flag);
-                       break;
-                   }
-        case 0x02: {
-                       Esystem_flag = 2; //ebreak
-                       printf("Esystem_flag = %d\n", Esystem_flag);
-                       break;
-                   }
-        default: ;
-    }
-}
 
 // =================== main =============================
 int main(int argc, char** argv) {
     Verilated::commandArgs(argc, argv);
-    char file_path[] = "mem/cpp/ebreak.bin";
+    char file_path[] = "mem/cpp/sum_ebreak.bin";
     bin_read(file_path, rom);
     bin_read(file_path, ram);
     sim_init();
@@ -194,7 +202,7 @@ int main(int argc, char** argv) {
     cc(2);
     top->rst = 0;
 
-    cc(2);
+    cc(-1);
 
     sim_exit();
 }
