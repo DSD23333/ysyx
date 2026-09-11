@@ -5,7 +5,7 @@ endif
 -include ~/script/make/color.mk
 
 # make var from cmd
-BIN :=
+IMAGE :=
 
 
 TOP=top
@@ -47,7 +47,7 @@ build: verilate
 .PHONY:sim
 sim: build
 	$(info $(RED)running...$(RESET))
-	$(VERI_OUTPUT)/V$(TOP) $(BIN)
+	$(VERI_OUTPUT)/V$(TOP) $(IMAGE)
 	@gtkwave dump.fst -a gtkwave_setup.gtkw
 
 .PHONY: clean
