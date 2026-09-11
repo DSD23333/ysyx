@@ -63,30 +63,28 @@ uint32_t ram_read(char MemOp, uint32_t Addr){
     }
     return DataOut;
 }
-void ram_write(CData clk, CData WrEn, CData MemOP, IData DataIn, IData Addr){
-    if(clk){
-        if(WrEn){
-            switch (MemOP) {
-                case 0b000:{
-                               ram[Addr] = (uint8_t)(uint32_t)DataIn;
-                               break;
-                           }
-                case 0b001:{
-                               ram[Addr + 0] = (uint8_t) ((uint32_t)DataIn >> 0);
-                               ram[Addr + 1] = (uint8_t) ((uint32_t)DataIn >> 8);
-                               break;
-                           }
-                case 0b010:{
-                               ram[Addr + 0] = (uint8_t) ((uint32_t)DataIn >> 0);
-                               ram[Addr + 1] = (uint8_t) ((uint32_t)DataIn >> 8);
-                               ram[Addr + 2] = (uint8_t) ((uint32_t)DataIn >> 16);
-                               ram[Addr + 3] = (uint8_t) ((uint32_t)DataIn >> 24);
-                               break;
-                           }
-                default:;
-            }
-            
+void ram_write(svBit WrEn, char MemOP, uint32_t DataIn, uint32_t Addr){
+    if(WrEn){
+        switch (MemOP) {
+            case 0b000:{
+                           ram[Addr] = (uint8_t)(uint32_t)DataIn;
+                           break;
+                       }
+            case 0b001:{
+                           ram[Addr + 0] = (uint8_t) ((uint32_t)DataIn >> 0);
+                           ram[Addr + 1] = (uint8_t) ((uint32_t)DataIn >> 8);
+                           break;
+                       }
+            case 0b010:{
+                           ram[Addr + 0] = (uint8_t) ((uint32_t)DataIn >> 0);
+                           ram[Addr + 1] = (uint8_t) ((uint32_t)DataIn >> 8);
+                           ram[Addr + 2] = (uint8_t) ((uint32_t)DataIn >> 16);
+                           ram[Addr + 3] = (uint8_t) ((uint32_t)DataIn >> 24);
+                           break;
+                       }
+            default:;
         }
+        
     }
 }
 
@@ -163,10 +161,6 @@ void cc(int step){
             printf("trap happened, cc loop break at %d\n", count);
             break;
         }
-
-        top->from_cpp_DataOut = ram_read(top->MemOP, top->Result);          // mem read
-        ram_write(top->clk, top->MemWr, top->MemOP, top->rs2, top->Result); // mem write
-
         step_and_dump_wave();
 
         top->clk = 0;

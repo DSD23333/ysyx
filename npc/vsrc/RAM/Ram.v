@@ -8,39 +8,19 @@ module Ram (
 );
 
 
-    reg [7:0] ram [396512];
+    wire [7:0]to_cpp_MemOp = {5'b0, MemOP};
 
     always @(posedge clk) begin
-        if (WrEn) begin
-            case (MemOP)
-                3'b000: begin // sb
-                    ram[Addr] <= DataIn[7:0];
-                end
-                3'b001: begin // sh
-                    ram[Addr]         <= DataIn[7:0];
-                    ram[Addr + 32'd1] <= DataIn[15:8];
-                end
-                3'b010: begin // sw
-                    ram[Addr]         <= DataIn[7:0];
-                    ram[Addr + 32'd1] <= DataIn[15:8];
-                    ram[Addr + 32'd2] <= DataIn[23:16];
-                    ram[Addr + 32'd3] <= DataIn[31:24];
-                end
-                default: ;
-            endcase
-        end
+        ram_write(WrEn, to_cpp_MemOp, DataIn, Addr);
     end
 
-    wire to_cpp_MemOp = {{5{0}}, MemOP};
     always @(*)begin
         DataOut = ram_read(to_cpp_MemOp, Addr);
     end
 
-initial begin
-    $readmemh("mem/sum.mem",ram);
-end
 endmodule
 
 
 // DPI here
 import "DPI-C" function int unsigned ram_read (input byte to_cpp_MemOP, input int unsigned Addr);
+import "DPI-C" function void ram_write (input bit WrEn,input byte to_cpp_MemOP, input int unsigned DataIn, input int unsigned Addr);

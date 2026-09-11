@@ -51,7 +51,7 @@ sim: $(VERI_OBJ_DIR)/V$(TOP)
 	@echo "### RUNNING ###"
 	./$(VERI_OBJ_DIR)/V$(TOP)
 	@echo "### WAVES ###"
-	gtkwave dump.fst -a gtkwave_setup.gtkw
+	@gtkwave dump.fst -a gtkwave_setup.gtkw
 
 
 ##### NVB #####

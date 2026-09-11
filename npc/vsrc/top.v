@@ -1,18 +1,9 @@
 module top(clk, rst,
-    PC,
-
-    // for ram
-    MemWr,
-    MemOP,
-    Result,
-    rs2,
-    from_cpp_DataOut
+    PC
 );
     input clk;
     input rst;
 
-    input [31:0] from_cpp_DataOut;
-    assign ram_data = from_cpp_DataOut;
 
 
 // ==============================
@@ -44,8 +35,8 @@ module top(clk, rst,
     wire       RegWr;
     wire [2:0] Branch;
     wire       MemtoReg;
-    output wire       MemWr;
-    output wire [2:0] MemOP;
+    wire       MemWr;
+    wire [2:0] MemOP;
     wire       ALUAsrc;
     wire [1:0] ALUBsrc;
     wire [3:0] ALUctr;
@@ -82,7 +73,7 @@ module top(clk, rst,
 
     wire [31:0] busW;
     wire [31:0] rs1;
-    output wire [31:0] rs2;
+    wire [31:0] rs2;
     Reg_file reg_file(
         .clk(clk),
         .rst(rst),
@@ -116,7 +107,7 @@ module top(clk, rst,
 
     wire [0:0] Less;
     wire [0:0] Zero;
-    output wire [31:0] Result;
+    wire [31:0] Result;
     ALU alu(
         .ALUctr(ALUctr),
         .A(ALU_A),
@@ -149,15 +140,15 @@ module top(clk, rst,
     );
 
     wire [31:0] ram_data;
-    // Ram my_ram(
-    //     .clk(clk),
-    //     .WrEn(MemWr),
-    //     .MemOP(MemOP),
-    //     .Addr(Result),
-    //     .DataIn(rs2),
-    //
-    //     .DataOut(ram_data)
-    // );
+    Ram my_ram(
+        .clk(clk),
+        .WrEn(MemWr),
+        .MemOP(MemOP),
+        .Addr(Result),
+        .DataIn(rs2),
+
+        .DataOut(ram_data)
+    );
 
     Mux_BusW mux_busw(
         .Alu_res(Result),
