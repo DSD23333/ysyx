@@ -71,4 +71,19 @@ int main(int argc, char** argv) {
     cc(-1);
 
     sim_exit();
+    return is_bad_trap();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+

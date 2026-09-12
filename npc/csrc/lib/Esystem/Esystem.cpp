@@ -20,6 +20,12 @@ void Esystem_set(char Esystem){
     }
 }
 
+
+static int bad_trap = 0;
+int is_bad_trap(){
+    return bad_trap;
+}
+
 int Esystem_check(){
     int need_break = 0;
 
@@ -32,6 +38,7 @@ int Esystem_check(){
         printf("====================================\n" RESET);
 
         if(top->registers[10] != 0){
+            bad_trap = 1;
             printf(RED"HIT BAD TRAP\n" RESET);
         }else {
             printf(GREEN"HIT GOOD TRAP\n" RESET);
