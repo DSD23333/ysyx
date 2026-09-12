@@ -11,10 +11,10 @@ module Reg_file (
     input             RegWr,
 
     output reg [31:0] busA,
-    output reg [31:0] busB
+    output reg [31:0] busB,
+    output reg [31:0] registers [31:0]
 );
 
-    reg [31:0] registers [31:0];
     integer i;
 
     always @(posedge clk) begin

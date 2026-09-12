@@ -1,5 +1,7 @@
-module top(clk, rst,
-    PC
+module top(
+    clk, rst,
+    PC,
+    registers
 );
     input clk;
     input rst;
@@ -74,6 +76,7 @@ module top(clk, rst,
     wire [31:0] busW;
     wire [31:0] rs1;
     wire [31:0] rs2;
+    output wire [31:0] registers [31:0];
     Reg_file reg_file(
         .clk(clk),
         .rst(rst),
@@ -84,7 +87,8 @@ module top(clk, rst,
         .RegWr(RegWr),
 
         .busA(rs1),
-        .busB(rs2)
+        .busB(rs2),
+        .registers(registers)
     );
 
     wire [31:0] ALU_A;
