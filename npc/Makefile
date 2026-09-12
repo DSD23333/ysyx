@@ -12,8 +12,11 @@ TOP=top
 WORKDIR = $(shell pwd)
 
 VSRCS = $(shell find $(WORKDIR)/vsrc -name "*.v")
-SIM_CSRCS_CPP = $(shell find $(WORKDIR)/csrc -name "*.c" -or -name "*.cpp")
-SIM_CSRCS_H_DIR = $(WORKDIR)/csrc/include
+SIM_CSRCS_CPP   += $(shell find $(WORKDIR)/csrc      -name "*.c" -or -name "*.cpp")
+SIM_CSRCS_CPP   += $(shell find $(WORKDIR)/csrc-tool -name "*.c" -or -name "*.cpp")
+SIM_CSRCS_INCLUDE      = $(WORKDIR)/csrc/include
+SIM_CSRCS_TOOL_INCLUDE = $(WORKDIR)/csrc-tool/include
+
 debug:
 	@echo $(SIM_CSRCS_CPP)
 	@echo $(SIM_CSRCS_H_DIR)
@@ -32,7 +35,7 @@ verilate: $(VSRCS) $(SIM_CSRCS)
 	@mkdir -p $(VERI_OUTPUT)
 	@verilator --top-module $(TOP)\
 		-Wall --trace-fst --x-assign 0 --x-initial 0\
-		-CFLAGS "-g -I $(SIM_CSRCS_H_DIR)" \
+		-CFLAGS "-g -I $(SIM_CSRCS_INCLUDE) -I $(SIM_CSRCS_TOOL_INCLUDE)" \
 		-cc $(VSRCS)\
 		--exe $(SIM_CSRCS_CPP)\
 		--Mdir $(VERI_OUTPUT)
