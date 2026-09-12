@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <mem.h>
 #include <Esystem.h>
+#include <color.h>
 
 VerilatedContext* contextp = NULL;
 VerilatedFstC* tfp = NULL;
@@ -45,7 +46,8 @@ void cc(int step){
 
         // ============== NEW CLK CC =================
         if(top->rst == 0 && Esystem_flag != 0) {
-            printf("trap happened, cc loop break at %d\n", count);
+            printf(YELLOW "trap happened, break at %08x\n" RESET, top->PC);
+            printf(YELLOW "====================================\n" RESET);
             break;
         }
         step_and_dump_wave();
