@@ -9,7 +9,7 @@
 
 VerilatedContext* contextp = NULL;
 VerilatedFstC* tfp = NULL;
-static Vtop* top;
+Vtop* top; // make this available to Esystem.cpp
 
 
 void step_and_dump_wave() {
@@ -37,6 +37,7 @@ void sim_exit() {
 
 
 extern int Esystem_flag;
+extern int ret;
 void cc(int step){
     static int count = 0;
     while (step != -1 ? step : 1) {
@@ -48,6 +49,12 @@ void cc(int step){
         if(top->rst == 0 && Esystem_flag != 0) {
             printf(YELLOW "trap happened, break at %08x\n" RESET, top->PC);
             printf(YELLOW "====================================\n" RESET);
+            if(ret != 0) {
+                printf(RED"HIT BAD TRAP\n" RESET);
+
+            }else {
+                printf(GREEN"HIT GOOD TRAP\n" RESET);
+            }
             break;
         }
         step_and_dump_wave();
