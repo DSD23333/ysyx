@@ -68,7 +68,7 @@ int main(int argc, char** argv) {
     cc(2);
     top->rst = 0;
 
-    cc(6100);
+    cc(-1);
 
     sim_exit();
 }
