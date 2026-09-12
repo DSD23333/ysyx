@@ -51,6 +51,9 @@ build: verilate
 sim: build
 	$(info $(RED)running...$(RESET))
 	$(VERI_OUTPUT)/V$(TOP) $(IMAGE)
+
+wave:
+	$(info $(RED)showing wave...$(RESET))
 	@gtkwave dump.fst -a gtkwave_setup.gtkw
 
 .PHONY: clean

@@ -215,11 +215,11 @@ module Contr_Gen (
                 case(inst_20)
                     1'b0: begin
                         Esystem = 8'h01; // ecall
-                        Esystem_handle(Esystem);
+                        Esystem_set(Esystem);
                     end
                     1'b1: begin
                         Esystem = 8'h02; // ebreak
-                        Esystem_handle(Esystem);
+                        Esystem_set(Esystem);
                     end
                 endcase
             end
@@ -245,4 +245,7 @@ endmodule
 
 
 // DPI here
-import "DPI-C" function void Esystem_handle (input byte Esystem);
+import "DPI-C" function void Esystem_set (input byte Esystem);
+
+
+

@@ -36,33 +36,21 @@ void sim_exit() {
 }
 
 
-extern int Esystem_flag;
-extern int ret;
+#define NEED_BREAK 1
 void cc(int step){
-    static int count = 0;
     while (step != -1 ? step : 1) {
         // ============== OLD CLK CC ENDING ==========
         top->clk = 1;
         top->eval(); // NextPC -> PC data -> GPR RAM  new_inst decode
 
         // ============== NEW CLK CC =================
-        if(top->rst == 0 && Esystem_flag != 0) {
-            printf(YELLOW "trap happened, break at %08x\n" RESET, top->PC);
-            printf(YELLOW "====================================\n" RESET);
-            if(ret != 0) {
-                printf(RED"HIT BAD TRAP\n" RESET);
+        if(Esystem_check() == NEED_BREAK){break;}
 
-            }else {
-                printf(GREEN"HIT GOOD TRAP\n" RESET);
-            }
-            break;
-        }
         step_and_dump_wave();
 
         top->clk = 0;
         step_and_dump_wave();
 
-        count ++;
         if(step != -1) step --;
     }
 }
