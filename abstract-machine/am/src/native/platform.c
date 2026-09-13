@@ -171,6 +171,7 @@ static void init_platform() {
   // set stdout unbuffered
   setbuf(stdout, NULL);
 
+  //NOTE: args passing in native
   const char *args = getenv("mainargs");
   halt(main(args ? args : "")); // call main here!
 }

@@ -20,13 +20,13 @@
 
 // note all the size and offset is base on rv32
 // offset = 0
-// base = 2GB
+// base = 2GB 0x8000 0000
 // size = 128 MB
-#define PMEM_LEFT  ((paddr_t)CONFIG_MBASE) // 2GB
-#define PMEM_RIGHT ((paddr_t)CONFIG_MBASE + CONFIG_MSIZE - 1) // 4GB
+#define PMEM_LEFT  ((paddr_t)CONFIG_MBASE) // 0x8000 0000
+#define PMEM_RIGHT ((paddr_t)CONFIG_MBASE + CONFIG_MSIZE - 1) // 0x8000 0000 + 0x8000 000(128MB) -1
 
 // the rst addr and the init mem start point (bios)
-#define RESET_VECTOR (PMEM_LEFT + CONFIG_PC_RESET_OFFSET) // 2GB
+#define RESET_VECTOR (PMEM_LEFT + CONFIG_PC_RESET_OFFSET) // 0x8000 0000
 
 // note: the guest is the computer itself physically
 
@@ -44,3 +44,9 @@ word_t paddr_read(paddr_t addr, int len);
 void paddr_write(paddr_t addr, int len, word_t data);
 
 #endif
+
+
+
+
+
+
