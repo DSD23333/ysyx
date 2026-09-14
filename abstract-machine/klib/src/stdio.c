@@ -16,6 +16,17 @@ int vsnprintf(char *out, size_t n, const char *fmt, va_list args) {
         if(*(fmt+idx_fmt) == '%'){
             idx_fmt += 1;
             switch (*(fmt + idx_fmt)) {
+                case 'c':{
+                    char c = va_arg(args,int);
+                    *(out + idx_out) = c;
+                    count ++;
+                    if(n!=-1){n--; if(n==0) break;}
+
+                    idx_fmt++;
+                    idx_out++;
+
+                    break;
+                }
                 case 'd':{
                     int num = va_arg(args, int);
                     int tmp = 1; // tmp is reversed num with a sentinel '1' in head which will be thrown later
