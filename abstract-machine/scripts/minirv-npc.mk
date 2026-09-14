@@ -9,6 +9,10 @@ CXX = minirv-g++
 COMMON_CFLAGS += -march=rv32e_zicsr -mabi=ilp32e  # overwrite
 LDFLAGS       += -melf32lriscv                    # overwrite
 
+#TODO: the addtional flags below need to be managered better
+#NOTE: these flags is for riscv-test div.S
+ASFLAGS += -DUSE_SOFT_DIV
+
 AM_SRCS += riscv/npc/libgcc/div.S \
            riscv/npc/libgcc/muldi3.S \
            riscv/npc/libgcc/multi3.c \
