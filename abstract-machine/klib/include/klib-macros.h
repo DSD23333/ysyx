@@ -15,7 +15,8 @@
 #define putstr(s) \
   ({ for (const char *p = s; *p; p++) putch(*p); })
 
-// note: this declare a var __io_param which is reg_T type(a struct in amdev.h)
+//NOTE: gcc macro extension
+//the ret value of this paren is the last element
 #define io_read(reg) \
   ({ reg##_T __io_param; \
     ioe_read(reg, &__io_param); \

@@ -19,13 +19,24 @@
 
 static uint32_t *rtc_port_base = NULL;
 
+//FIXME:
+// since in riscv32 every time can only call lw inst which is uint32_t.
+// ok 32bits but once u want to recv one 32bits of 64bits
+// the rtc_port_base[0] and rtc_port_base[1] both update 
+// but we can jsut read 32bits (one reg) at once.
+// so we need to call lw another time to get the other hi/low 32reg.
+// but in second time the hi/low 32reg cant fit the first time low/hi 32reg
+// the combination of them was gen at diff time.
+//FIXME:
 static void rtc_io_handler(uint32_t offset, int len, bool is_write) {
-  assert(offset == 0 || offset == 4);
-  if (!is_write && offset == 4) {
-    uint64_t us = get_time();
-    rtc_port_base[0] = (uint32_t)us;
-    rtc_port_base[1] = us >> 32;
-  }
+    assert(offset == 0 || offset == 4);
+    if (!is_write && offset == 4) {
+        uint64_t us = get_time();
+
+        //NOTE: little endian of 2 32bits reg
+        rtc_port_base[0] = (uint32_t)us;
+        rtc_port_base[1] = us >> 32;
+    }
 }
 
 #ifndef CONFIG_TARGET_AM
