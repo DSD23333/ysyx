@@ -29,17 +29,40 @@ int atoi(const char* nptr) {
   return x;
 }
 
+
+
+static char *hbrk = NULL;
+//TODO: we may need a brk head for saving brk info and some node ptr to make a linked node?
+
+//NOTE: a simple version of malloc, need change in future.
 void *malloc(size_t size) {
   // On native, malloc() will be called during initializaion of C runtime.
   // Therefore do not call panic() here, else it will yield a dead recursion:
   //   panic() -> putchar() -> (glibc) -> malloc() -> panic()
-#if !(defined(__ISA_NATIVE__) && defined(__NATIVE_USE_KLIB__))
-  panic("Not implemented");
-#endif
-  return NULL;
+// #if !(defined(__ISA_NATIVE__) && defined(__NATIVE_USE_KLIB__))
+//   panic("Not implemented");
+// #endif
+
+    if(hbrk == NULL){
+        hbrk = heap.start;
+        hbrk += ROUNDUP(size, 4); //TODO: this may need change
+        assert((uintptr_t)heap.start <= (uintptr_t)hbrk && (uintptr_t)hbrk < (uintptr_t)heap.end);
+        return heap.start;
+    }
+    else {
+        char *old = hbrk;
+        hbrk += ROUNDUP(size, 4); //TODO: this may need change
+        assert((uintptr_t)heap.start <= (uintptr_t)hbrk && (uintptr_t)hbrk < (uintptr_t)heap.end);
+        return old;
+    }
 }
 
+//TODO:
 void free(void *ptr) {
 }
 
 #endif
+
+
+
+
