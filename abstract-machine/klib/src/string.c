@@ -16,6 +16,7 @@ void *memset(void *s, int c, size_t n) {
 }
 
 void *memmove(void *dst, const void *src, size_t n) {
+    panic("no implement\n");
     return dst;
 }
 
@@ -35,6 +36,7 @@ void *mempcpy(void *out, const void *src, size_t n){
 }
 
 int memcmp(const void *s1, const void *s2, size_t n) {
+    panic("no implement\n");
     int res = 0;
     return res;
 }
@@ -60,6 +62,7 @@ char *strcpy(char *dst, const char *src) {
 }
 
 char *strncpy(char *dst, const char *src, size_t n) {
+    panic("no implement\n");
     return dst;
 }
 

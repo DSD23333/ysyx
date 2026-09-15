@@ -7,7 +7,7 @@ void __am_timer_init() {
 void __am_timer_uptime(AM_TIMER_UPTIME_T *uptime) {
     uint64_t time = 0;
     time += inl(RTC_ADDR); // the low 32bits
-    time += ((uint64_t)inl(RTC_ADDR + 4) << 32); // the hi 32bits
+    time += ((uint64_t)inl(RTC_ADDR + 4)) << 32; // the hi 32bits
     uptime->us = time;
 }
 

@@ -27,27 +27,63 @@ int vsnprintf(char *out, size_t n, const char *fmt, va_list args) {
 
                     break;
                 }
+                case 'l':{
+                    uint64_t num = va_arg(args, uint64_t);
+                
+                    char buf[20]; /* uint64_t 最多 20 位十进制 */
+                    int len = 0;
+                
+                    do {
+                        buf[len++] = '0' + (num % 10);
+                        num /= 10;
+                    } while (num);
+                
+                    while (len--) {
+                        *(out + idx_out) = buf[len];
+                        count++;
+                        if(n!=-1){n--; if(n==0) break;}
+                
+                        idx_out++;
+                    }
+                
+                    idx_fmt += 1; /* move over the 'd' */
+                } break;
                 case 'd':{
                     int num = va_arg(args, int);
-                    int tmp = 1; // tmp is reversed num with a sentinel '1' in head which will be thrown later
-                                 // e.g. num == 120, so the tmp == 1021
-                    while(num / 10){
-                        tmp = tmp * 10 + (num % 10);
-                        num /= 10;
+                    unsigned int unum;
+                    int negative = 0;
+                
+                    if (num < 0) {
+                        negative = 1;
+                        unum = (unsigned int)(-(num + 1)) + 1u; /* 避免 -INT_MIN 溢出 */
+                    } else {
+                        unum = (unsigned int)num;
                     }
-                    tmp = tmp * 10 + num;
-
-                    // this loop will not write the sentinel '1' in
-                    while(tmp / 10){
-                        *(out + idx_out) = '0' + (tmp % 10);
-                        count ++;
+                
+                    char buf[12]; /* int 最多 10 位数字，留足够空间 */
+                    int len = 0;
+                
+                    do {
+                        buf[len++] = '0' + (unum % 10);
+                        unum /= 10;
+                    } while (unum);
+                
+                    if (negative) {
+                        *(out + idx_out) = '-';
+                        count++;
                         if(n!=-1){n--; if(n==0) break;}
-
-                        tmp /= 10;
-                        idx_out += 1;
+                        idx_out++;
                     }
-
-                    idx_fmt += 1; // move over the 'd'
+                
+                    while (len--) {
+                        *(out + idx_out) = buf[len];
+                        count++;
+                        if(n!=-1){n--; if(n==0) break;}
+                
+                        idx_out++;
+                    }
+                
+                    idx_fmt += 1; /* move over the 'd' */
                 } break;
                 case 's':{
                     char *str = va_arg(args, char *);
