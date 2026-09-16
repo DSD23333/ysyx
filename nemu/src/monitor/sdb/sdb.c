@@ -27,6 +27,7 @@
 #include <monitor/sdb/arg_handler.h>
 #include <monitor/sdb/expr.h>
 #include <monitor/sdb/watchpoint.h>
+#include <monitor/sdb/trace.h>
 
 #include "memory/paddr.h"
 #include <stdint.h>
@@ -38,8 +39,10 @@
 
 static int is_batch_mode = false;
 
+// for init the sdb
 void init_regex();
 void init_wp_pool();
+void init_iringbuf();
 
 static char* rl_gets() {
   static char *line_read = NULL;
@@ -218,6 +221,11 @@ static int cmd_d(char *arg){
     return 0;
 }
 
+static int cmd_iringbuf(char *arg){
+    print_ring_buf();
+    return 0;
+}
+
 // ================== table & help =========================
 static struct {
   const char *name;
@@ -235,6 +243,7 @@ static struct {
   { "p_test", "test the p inst", cmd_p_test },
   { "w", "w expr", cmd_w },
   { "d", "d idx", cmd_d },
+  { "iringbuf", "print the iring buf", cmd_iringbuf },
 
   /* TODO: Add more commands */
 
@@ -281,6 +290,9 @@ void init_sdb() {
 
   /* Initialize the watchpoint pool. */
   init_wp_pool();
+
+  // init iringbuf
+  init_iringbuf();
 }
 
 void sdb_mainloop() {

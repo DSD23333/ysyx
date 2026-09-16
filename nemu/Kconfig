@@ -150,6 +150,10 @@ config ITRACE_COND
   string "Only trace instructions when the condition is true"
   default "true"
 
+config IRINGBUF
+  depends on ITRACE
+  bool "set a ring buf to store recent inst"
+  default n
 
 config DIFFTEST
   depends on TARGET_NATIVE_ELF
