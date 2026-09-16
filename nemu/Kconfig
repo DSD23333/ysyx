@@ -124,7 +124,7 @@ config CC_ASAN
   default n
 endmenu
 
-menu "Testing and Debugging"
+menu "TRACE and DIFFTEST"
 
 config TRACE
   bool "Enable tracer"
@@ -195,7 +195,7 @@ endmenu
 
 
 
-menu "SDB"
+menu "Watchpoint"
 config CONFIG_WATCHPOINT
 bool "watchpoint checking every turn"
 default n

@@ -17,7 +17,7 @@
 #define __ISA_H__
 
 // Located at src/isa/$(GUEST_ISA)/include/isa-def.h, diff ias has different header
-// this implement the cpu state and inst
+// this implement the cpu state and inst which fit the specific ISA
 #include <isa-def.h>
 
 // The macro `__GUEST_ISA__` is defined in $(CFLAGS).

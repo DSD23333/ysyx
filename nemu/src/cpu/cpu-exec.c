@@ -34,21 +34,22 @@ static bool g_print_step = false;
 
 void device_update();
 
+//NOTE: trace related job is done here.
 static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
-#ifdef CONFIG_ITRACE_COND
-  if (ITRACE_COND) { log_write("%s\n", _this->logbuf); }
-#endif
-  if (g_print_step) { IFDEF(CONFIG_ITRACE, puts(_this->logbuf)); }
-  IFDEF(CONFIG_DIFFTEST, difftest_step(_this->pc, dnpc));
 
-  // watch point checking
+#ifdef CONFIG_ITRACE_COND
+    if (ITRACE_COND) { log_write("%s\n", _this->logbuf); }
+#endif
+    if (g_print_step) { IFDEF(CONFIG_ITRACE, puts(_this->logbuf)); }
+    IFDEF(CONFIG_DIFFTEST, difftest_step(_this->pc, dnpc));
+
 #ifdef CONFIG_CONFIG_WATCHPOINT
-  int flag = update_wp();
-  if(flag){
-      if(nemu_state.state != NEMU_END && nemu_state.state != NEMU_ABORT){
+    int flag = update_wp();
+    if(flag){
+        if(nemu_state.state != NEMU_END && nemu_state.state != NEMU_ABORT){
             nemu_state.state = NEMU_STOP;
-      }
-  }
+        }
+    }
 #endif
 }
 
@@ -91,65 +92,67 @@ static void exec_once(Decode *s, vaddr_t pc) {
 }
 
 static void execute(uint64_t n) {
-  Decode s;
-  for (;n > 0; n --) {
 
-    exec_once(&s, cpu.pc);
-    g_nr_guest_inst ++;
+    //TODO: what is this
+    Decode s;
 
-    trace_and_difftest(&s, cpu.pc);
-    if (nemu_state.state != NEMU_RUNNING) break;
+    for (;n > 0; n --) {
+        exec_once(&s, cpu.pc);
+        g_nr_guest_inst ++;
 
-    IFDEF(CONFIG_DEVICE, device_update()); // every isnt later, check IO
-  }
+        trace_and_difftest(&s, cpu.pc);
+        if (nemu_state.state != NEMU_RUNNING) break;
+
+        IFDEF(CONFIG_DEVICE, device_update()); // every isnt later, call device to handle sth
+    }
 }
 
 static void statistic() {
-  IFNDEF(CONFIG_TARGET_AM, setlocale(LC_NUMERIC, ""));
+      IFNDEF(CONFIG_TARGET_AM, setlocale(LC_NUMERIC, ""));
 #define NUMBERIC_FMT MUXDEF(CONFIG_TARGET_AM, "%", "%'") PRIu64
-  Log("host time spent = " NUMBERIC_FMT " us", g_timer);
-  Log("total guest instructions = " NUMBERIC_FMT, g_nr_guest_inst);
-  if (g_timer > 0) Log("simulation frequency = " NUMBERIC_FMT " inst/s", g_nr_guest_inst * 1000000 / g_timer);
-  else Log("Finish running in less than 1 us and can not calculate the simulation frequency");
+    Log("host time spent = " NUMBERIC_FMT " us", g_timer);
+    Log("total guest instructions = " NUMBERIC_FMT, g_nr_guest_inst);
+    if (g_timer > 0) Log("simulation frequency = " NUMBERIC_FMT " inst/s", g_nr_guest_inst * 1000000 / g_timer);
+    else Log("Finish running in less than 1 us and can not calculate the simulation frequency");
 }
 
 void assert_fail_msg() {
-  isa_reg_display();
-  statistic();
+    isa_reg_display();
+    statistic();
 }
 
 /* Simulate how the CPU works. */
 void cpu_exec(uint64_t n) {
 
-  // when step is not too much it printed
-  g_print_step = (n < MAX_INST_TO_PRINT);
+    // when step is not too much it printed
+    g_print_step = (n < MAX_INST_TO_PRINT);
 
-  switch (nemu_state.state) {
-    case NEMU_END: case NEMU_ABORT: case NEMU_QUIT:
-      printf("Program execution has ended. To restart the program, exit NEMU and run again.\n");
-      return;
-    default: nemu_state.state = NEMU_RUNNING;
-  }
+    switch (nemu_state.state) {
+        case NEMU_END: case NEMU_ABORT: case NEMU_QUIT:
+            printf("Program execution has ended. To restart the program, exit NEMU and run again.\n");
+            return;
+        default: nemu_state.state = NEMU_RUNNING;
+    }
 
-  uint64_t timer_start = get_time();
+    uint64_t timer_start = get_time();
 
-  // n step
-  execute(n);
+    // n step
+    execute(n);
 
-  uint64_t timer_end = get_time();
-  g_timer += timer_end - timer_start;
+    uint64_t timer_end = get_time();
+    g_timer += timer_end - timer_start;
 
-  switch (nemu_state.state) {
-    case NEMU_STOP: printf("watchpoint may update plz check\n"); break;
-    case NEMU_RUNNING: nemu_state.state = NEMU_STOP; break;
+    switch (nemu_state.state) {
+        case NEMU_STOP: Log("watchpoint may update plz check\n"); break;
+        case NEMU_RUNNING: nemu_state.state = NEMU_STOP; break;
 
-    case NEMU_END: case NEMU_ABORT:
-      Log("nemu: %s at pc = " FMT_WORD,
-          (nemu_state.state == NEMU_ABORT ? ANSI_FMT("ABORT", ANSI_FG_RED) :
-           (nemu_state.halt_ret == 0 ? ANSI_FMT("HIT GOOD TRAP", ANSI_FG_GREEN) :
-            ANSI_FMT("HIT BAD TRAP", ANSI_FG_RED))),
-          nemu_state.halt_pc);
-      // fall through
-    case NEMU_QUIT: statistic();
-  }
+        case NEMU_END: case NEMU_ABORT:
+            Log("nemu: %s at pc = " FMT_WORD,
+                (nemu_state.state == NEMU_ABORT ? ANSI_FMT("ABORT", ANSI_FG_RED) :
+                    (nemu_state.halt_ret == 0 ? ANSI_FMT("HIT GOOD TRAP", ANSI_FG_GREEN) :
+                     ANSI_FMT("HIT BAD TRAP", ANSI_FG_RED))),
+                nemu_state.halt_pc);
+            // fall through
+        case NEMU_QUIT: statistic();
+    }
 }

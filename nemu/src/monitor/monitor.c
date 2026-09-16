@@ -42,7 +42,7 @@ static void welcome() {
 #ifndef CONFIG_TARGET_AM
 #include <getopt.h>
 
-void sdb_set_batch_mode(); // flag setting
+void sdb_set_batch_mode(); // just setting a flag var
 
 static char *log_file = NULL;
 static char *diff_so_file = NULL;

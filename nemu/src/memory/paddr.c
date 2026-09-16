@@ -21,8 +21,7 @@
 #if   defined(CONFIG_PMEM_MALLOC)
 static uint8_t *pmem = NULL;
 #else // CONFIG_PMEM_GARRAY
-static uint8_t pmem[CONFIG_MSIZE] PG_ALIGN = {};
-// 4kb page align for a 128MB MSIZE
+static uint8_t pmem[CONFIG_MSIZE] PG_ALIGN = {}; // 4kb page align for a 128MB MSIZE
 #endif
 
 // note: these shift happen on 128MB size space
@@ -50,7 +49,7 @@ void init_mem() {
   pmem = malloc(CONFIG_MSIZE);
   assert(pmem);
 #endif
-  // set pmem arry with rand byte
+  // set pmem with rand byte
   IFDEF(CONFIG_MEM_RANDOM, memset(pmem, rand(), CONFIG_MSIZE));
   Log("physical memory area [" FMT_PADDR ", " FMT_PADDR "]", PMEM_LEFT, PMEM_RIGHT);
 }
