@@ -2,8 +2,8 @@
 #define TRACE_H
 
 void init_iringbuf();
-void push_in_ring_buf(char *str);
-void print_ring_buf();
+void push_in_iringbuf(char *str);
+void print_iringbuf();
 
 
 #endif

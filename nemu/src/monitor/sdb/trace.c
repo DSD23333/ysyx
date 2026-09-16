@@ -17,10 +17,10 @@ void init_iringbuf(){
     buf_end  = ringbuf + (UNIT_NUM - 1) * UNIT_SIZE;
 }
 
-void push_in_ring_buf(char *str){
+void push_in_iringbuf(char *str){
     printf("push\n");
 }
 
-void print_ring_buf(){
+void print_iringbuf(){
     printf("implement me !\n");
 }

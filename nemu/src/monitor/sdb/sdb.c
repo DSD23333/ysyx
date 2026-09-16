@@ -222,7 +222,7 @@ static int cmd_d(char *arg){
 }
 
 static int cmd_iringbuf(char *arg){
-    print_ring_buf();
+    print_iringbuf();
     return 0;
 }
 

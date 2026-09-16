@@ -17,8 +17,11 @@
 #include <cpu/cpu.h>
 #include <cpu/decode.h>
 #include <cpu/difftest.h>
+
 #include <monitor/sdb/watchpoint.h>
 #include <monitor/sdb/expr.h>
+#include <monitor/sdb/trace.h>
+
 #include <locale.h>
 #include <readline/readline.h>
 #include <stdio.h>
@@ -46,15 +49,20 @@ static void check_wp(){
 #endif
 }
 
-//NOTE: trace related job is done here.
+//NOTE: trace & diff-test related job is done here.
 static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
 
-#ifdef CONFIG_ITRACE_COND
-    if (ITRACE_COND) { log_write("%s\n", _this->logbuf); } // Log will also print to stdout, but that's what we dont want
-#endif
+    // stdout
     if (g_print_step) { IFDEF(CONFIG_ITRACE, puts(_this->logbuf)); }
-    IFDEF(CONFIG_DIFFTEST, difftest_step(_this->pc, dnpc));
 
+    // Log
+    IFDEF(CONFIG_ITRACE_COND, log_write("%s\n", _this->logbuf));
+
+    // iringbuf
+    IFDEF(CONFIG_IRINGBUF, push_in_iringbuf(_this->logbuf));
+
+    // NOTE: diff test
+    IFDEF(CONFIG_DIFFTEST, difftest_step(_this->pc, dnpc));
 }
 
 static void exec_once(Decode *s, vaddr_t pc) {
