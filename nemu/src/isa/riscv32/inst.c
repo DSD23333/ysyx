@@ -61,7 +61,7 @@
         R(rd) = src1 / src2; \
     } \
 } 
-// TODO in overflow case, we just set the R(rd), what about the overflow signal?
+// TODO: in overflow case, we just set the R(rd), what about the overflow signal?
 #define REM(){ \
     if(src2 == 0){ \
         R(rd) = src1; \

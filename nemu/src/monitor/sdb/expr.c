@@ -377,23 +377,23 @@ static uint32_t eval(int p, int q, bool *success) {
   }
   else {
     int op = find_main_op(p, q, success);if(*success == 0){return -1;}
-    printf("%d\n",op);
+    // printf("%d\n",op);
     uint32_t val1 = 0;
     if(tokens[op].type != TK_DEREF){
       val1 = eval(p, op - 1, success);if(*success == 0){return -1;}
     }
     uint32_t val2 = eval(op + 1, q, success);if(*success == 0){return -1;}
     switch (tokens[op].type) {
-      case TK_ADD: printf("%u + %u\n",val1, val2);return val1 + val2;
-      case TK_SUB: printf("%u - %u\n",val1, val2);return val1 - val2;
-      case TK_MUT: printf("%u * %u\n",val1, val2);return val1 * val2;
-      case TK_DIV: printf("%u / %u\n",val1, val2);return val1 / val2;
+      case TK_ADD:              return val1 + val2;
+      case TK_SUB:              return val1 - val2;
+      case TK_MUT:              return val1 * val2;
+      case TK_DIV:              return val1 / val2;
 
-      case TK_EQ:  printf("%u == %u\n",val1, val2);return (val1 == val2);
-      case TK_NEQ: printf("%u != %u\n",val1, val2);return (val1 != val2);
-      case TK_LOGIC_AND: printf("%u && %u\n",val1, val2);return ((val1 > 0) && (val2 > 0));
-      case TK_DEREF:  printf("*%u\n",val2);return paddr_read(val2,4);
-      default: {printf("oops >_<!\n"); assert(0);}
+      case TK_EQ:               return (val1 == val2);
+      case TK_NEQ:              return (val1 != val2);
+      case TK_LOGIC_AND:        return ((val1 > 0) && (val2 > 0));
+      case TK_DEREF:            return paddr_read(val2,4);
+      default:                  {printf("oops >_<!\n"); assert(0);}
     }
   }
 }
@@ -416,7 +416,7 @@ word_t expr(char *e, bool *success) {
       return -1;
     }
     else {
-      printf("res = %u\n", res);
+      // printf("res = %u\n", res);
       return res;
     }
   }

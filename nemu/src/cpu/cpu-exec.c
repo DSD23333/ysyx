@@ -34,15 +34,8 @@ static bool g_print_step = false;
 
 void device_update();
 
-//NOTE: trace related job is done here.
-static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
-
-#ifdef CONFIG_ITRACE_COND
-    if (ITRACE_COND) { log_write("%s\n", _this->logbuf); }
-#endif
-    if (g_print_step) { IFDEF(CONFIG_ITRACE, puts(_this->logbuf)); }
-    IFDEF(CONFIG_DIFFTEST, difftest_step(_this->pc, dnpc));
-
+//NOTE: wp related job is done here.
+static void check_wp(){
 #ifdef CONFIG_CONFIG_WATCHPOINT
     int flag = update_wp();
     if(flag){
@@ -51,6 +44,17 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
         }
     }
 #endif
+}
+
+//NOTE: trace related job is done here.
+static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
+
+#ifdef CONFIG_ITRACE_COND
+    if (ITRACE_COND) { log_write("%s\n", _this->logbuf); } // Log will also print to stdout, but that's what we dont want
+#endif
+    if (g_print_step) { IFDEF(CONFIG_ITRACE, puts(_this->logbuf)); }
+    IFDEF(CONFIG_DIFFTEST, difftest_step(_this->pc, dnpc));
+
 }
 
 static void exec_once(Decode *s, vaddr_t pc) {
@@ -62,7 +66,8 @@ static void exec_once(Decode *s, vaddr_t pc) {
 
 #ifdef CONFIG_ITRACE
     char *p = s->logbuf;
-    // snprintf return strlen(exclude '\0')
+
+    // write the pc in
     p += snprintf(p, sizeof(s->logbuf), FMT_WORD ":", s->pc);
     int inst_len = s->snpc - s->pc;
     int i;
@@ -73,18 +78,21 @@ static void exec_once(Decode *s, vaddr_t pc) {
 #else
     for (i = inst_len - 1; i >= 0; i --) { // little endian
 #endif
+    // write the inst in
     p += snprintf(p, 4, " %02x", inst[i]);
     }
-    // in RV this make no sense====================
+
+    // NOTE: in RV this make no sense====================
     int inst_len_max = MUXDEF(CONFIG_ISA_x86, 8, 4);
     int space_len = inst_len_max - inst_len;
     if (space_len < 0) space_len = 0;
     space_len = space_len * 3 + 1;
     memset(p, ' ', space_len);
     p += space_len;
-    // in RV this make no sense====================
+    // NOTE: in RV this make no sense====================
 
     void disassemble(char *str, int size, uint64_t pc, uint8_t *code, int nbyte);
+
     disassemble(p, s->logbuf + sizeof(s->logbuf) - p,
         MUXDEF(CONFIG_ISA_x86, s->snpc, s->pc), (uint8_t *)&s->isa.inst, inst_len);
 
@@ -93,13 +101,13 @@ static void exec_once(Decode *s, vaddr_t pc) {
 
 static void execute(uint64_t n) {
 
-    //TODO: what is this
     Decode s;
 
     for (;n > 0; n --) {
         exec_once(&s, cpu.pc);
         g_nr_guest_inst ++;
 
+        check_wp();
         trace_and_difftest(&s, cpu.pc);
         if (nemu_state.state != NEMU_RUNNING) break;
 
@@ -108,7 +116,7 @@ static void execute(uint64_t n) {
 }
 
 static void statistic() {
-      IFNDEF(CONFIG_TARGET_AM, setlocale(LC_NUMERIC, ""));
+    IFNDEF(CONFIG_TARGET_AM, setlocale(LC_NUMERIC, ""));
 #define NUMBERIC_FMT MUXDEF(CONFIG_TARGET_AM, "%", "%'") PRIu64
     Log("host time spent = " NUMBERIC_FMT " us", g_timer);
     Log("total guest instructions = " NUMBERIC_FMT, g_nr_guest_inst);
@@ -143,7 +151,7 @@ void cpu_exec(uint64_t n) {
     g_timer += timer_end - timer_start;
 
     switch (nemu_state.state) {
-        case NEMU_STOP: Log("watchpoint may update plz check\n"); break;
+        case NEMU_STOP: Log("watchpoint may update plz check"); break;
         case NEMU_RUNNING: nemu_state.state = NEMU_STOP; break;
 
         case NEMU_END: case NEMU_ABORT:
