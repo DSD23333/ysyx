@@ -122,6 +122,7 @@ static int cmd_x(char *arg){
             addr = getHex(token);
         }
         else {
+            printf("i need a addr in HEX\n");
             return 0;
         }
     }
@@ -226,6 +227,15 @@ static int cmd_iringbuf(char *arg){
     return 0;
 }
 
+static int cmd_mtrace_range(char *arg){
+    printf("no implement\n");
+    return 0;
+}
+static int cmd_mringbuf(char *arg){
+    print_mringbuf();
+    return 0;
+}
+
 // ================== table & help =========================
 static struct {
   const char *name;
@@ -244,6 +254,8 @@ static struct {
   { "w", "w expr", cmd_w },
   { "d", "d idx", cmd_d },
   { "iringbuf", "print the iring buf", cmd_iringbuf },
+  { "mtrce_range", "enter hi and low addr for mtrace range", cmd_mtrace_range},
+  { "mringbuf", "print the mring buf", cmd_mringbuf },
 
   /* TODO: Add more commands */
 
@@ -293,6 +305,7 @@ void init_sdb() {
 
   // init iringbuf
   init_iringbuf();
+  init_mringbuf();
 }
 
 void sdb_mainloop() {

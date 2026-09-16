@@ -44,6 +44,7 @@ static void out_of_bound(paddr_t addr) {
       addr, PMEM_LEFT, PMEM_RIGHT, cpu.pc);
 }
 
+// NOTE: lib exposed below
 void init_mem() {
 #if   defined(CONFIG_PMEM_MALLOC)
   pmem = malloc(CONFIG_MSIZE);
@@ -71,3 +72,6 @@ void paddr_write(paddr_t addr, int len, word_t data) {
 
   out_of_bound(addr);
 }
+
+
+

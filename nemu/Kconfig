@@ -155,6 +155,11 @@ config IRINGBUF
   bool "set a ring buf to store recent inst"
   default n
 
+config MRINGBUF
+  depends on ITRACE
+  bool "set a ring buf to store recent inst which contain mem operation"
+  default n
+
 config DIFFTEST
   depends on TARGET_NATIVE_ELF
   bool "Enable differential testing"
