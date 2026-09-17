@@ -16,6 +16,7 @@
 #include <memory/host.h>
 #include <memory/paddr.h>
 #include <device/mmio.h>
+#include <monitor/sdb/trace.h>
 #include <isa.h>
 
 #if   defined(CONFIG_PMEM_MALLOC)
@@ -55,22 +56,39 @@ void init_mem() {
   Log("physical memory area [" FMT_PADDR ", " FMT_PADDR "]", PMEM_LEFT, PMEM_RIGHT);
 }
 
-word_t paddr_read(paddr_t addr, int len) {
+extern paddr_t mtrace_addr_st;
+extern paddr_t mtrace_addr_ed;
+word_t paddr_read(paddr_t addr, int len, Decode *s) {
+#if defined(CONFIG_MRINGBUF)
+    if(s != NULL){
+        if(addr >= mtrace_addr_st && addr <= mtrace_addr_ed){
+            push_in_mringbuf(s->pc, s->isa.inst, addr);
+        }
+    }
+#endif
 
-  if (likely(in_pmem(addr))) return pmem_read(addr, len);
+    if (likely(in_pmem(addr))) return pmem_read(addr, len);
 
-  IFDEF(CONFIG_DEVICE, return mmio_read(addr, len));
+    IFDEF(CONFIG_DEVICE, return mmio_read(addr, len));
 
-  out_of_bound(addr);
-  return 0;
+    out_of_bound(addr);
+    return 0;
 }
 
-void paddr_write(paddr_t addr, int len, word_t data) {
-  if (likely(in_pmem(addr))) { pmem_write(addr, len, data); return; }
+void paddr_write(paddr_t addr, int len, word_t data, Decode *s) {
+#if defined(CONFIG_MRINGBUF)
+    if(s != NULL){
+        if(addr >= mtrace_addr_st && addr <= mtrace_addr_ed){
+            push_in_mringbuf(s->pc, s->isa.inst, addr);
+        }
+    }
+#endif
 
-  IFDEF(CONFIG_DEVICE, mmio_write(addr, len, data); return);
+    if (likely(in_pmem(addr))) { pmem_write(addr, len, data); return; }
 
-  out_of_bound(addr);
+    IFDEF(CONFIG_DEVICE, mmio_write(addr, len, data); return);
+
+    out_of_bound(addr);
 }
 
 

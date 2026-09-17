@@ -392,7 +392,7 @@ static uint32_t eval(int p, int q, bool *success) {
       case TK_EQ:               return (val1 == val2);
       case TK_NEQ:              return (val1 != val2);
       case TK_LOGIC_AND:        return ((val1 > 0) && (val2 > 0));
-      case TK_DEREF:            return paddr_read(val2,4);
+      case TK_DEREF:            return paddr_read(val2,4 ,NULL);
       default:                  {printf("oops >_<!\n"); assert(0);}
     }
   }

@@ -29,7 +29,8 @@
 #include <monitor/sdb/watchpoint.h>
 #include <monitor/sdb/trace.h>
 
-#include "memory/paddr.h"
+#include <memory/paddr.h>
+
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -76,84 +77,49 @@ static int cmd_q(char *args) {
 static int cmd_help(char *args);
 
 static int cmd_si(char *args){
-    if(isNum(args)) {
-        int step = atoi(args);
-        cpu_exec((uint64_t) step);
-    }
-    else {
-        printf("format of N is wrong, try again\n");
+    int step = 0;
+    if(parse(args, "d", &step)==0){
+        cpu_exec(step);
+    }else {
+        printf("error in parsing\n");
     }
     return 0;
 }
 
 static int cmd_info(char *args){
-    char c = isSingleChar(args);
-    if(c)  {
-        if(c == 'r'){
-            isa_reg_display();
-            return 0;
+    char c;
+    if(parse(args, "c", &c) == 0){
+        switch (c) {
+            case 'r': isa_reg_display(); break;
+            case 'w': print_wp(); break;
+            default: printf("no implement display target\n");
         }
-        else if (c == 'w') {
-            print_wp();
-            return 0;
-        }
+    }else {
+        printf("error in parsing\n");
     }
-    printf("error with the arg you pass >_<!\n");
     return 0;
 }
 
 static int cmd_x(char *arg){
-    char *token;
-
-    token = strtok(arg, " ");
     int num;
-    if(isNum(token)){
-        num = atoi(token);
-    }
-    else {
-        printf("i need N!\n");
-        return 0;
-    }
-
     uint32_t addr;
-    token = strtok(NULL, " ");
-    if(token != NULL) {
-        if(isHex(token)){
-            addr = getHex(token);
+    if(parse(arg, "dx", &num, &addr) == 0){
+        for(int i = 0; i < num; i++){
+            word_t data = paddr_read(addr + i*4, 4, NULL);
+            printf(ANSI_FG_CYAN"0x"ANSI_NONE"%08x\n",data);
         }
-        else {
-            printf("i need a addr in HEX\n");
-            return 0;
-        }
-    }
-    else {
-        printf("i need a addr in HEX\n");
-        return 0;
-    }
-
-    // detect if there more arg
-    token = strtok(NULL, " ");
-    if(token != NULL){
-        printf("too much args\n");
-        return 0;
-    }
-
-    // arg format pass, handling
-    for(int i = 0; i < num; i++){
-        word_t data = paddr_read(addr + i*4, 4);
-        printf(ANSI_FG_CYAN"0x"ANSI_NONE"%08x\n",data);
+    }else{
+        printf("error in parsing\n");
     }
     return 0;
 }
 static int cmd_p(char *arg){
-  if(arg == NULL){
-    printf("i need expr\n");
-    return 0;
-  }
-
+    if(arg == NULL){
+        printf("i need expr\n");
+        return 0;
+    }
     bool success = 0;
     expr(arg, &success);
-
     return 0;
 }
 
@@ -205,20 +171,20 @@ static int cmd_p_test(char *arg){
 static int cmd_w(char *arg){
     if(arg == NULL){printf("i need a expr\n"); return 0;}
 
-  WP *wp = new_wp(arg);
-  if(wp==NULL){
-      printf("new a wp error, maybe your expr is wrong or there is no wp unused plz release some\n");
-  }
-  return 0;
+    WP *wp = new_wp(arg);
+    if(wp==NULL){
+        printf("new a wp error, maybe your expr is wrong or there is no wp unused plz release some\n");
+    }
+    return 0;
 }
 static int cmd_d(char *arg){
-  if(isNum(arg)){
-    int idx = atoi(arg);
-    free_wp(idx);
-  }
-  else {
-    printf("i need a num\n");
-  }
+    int idx;
+    if(parse(arg, "d", &idx)==0){
+        free_wp(idx);
+    }
+    else {
+        printf("i need a num\n");
+    }
     return 0;
 }
 
@@ -228,7 +194,14 @@ static int cmd_iringbuf(char *arg){
 }
 
 static int cmd_mtrace_range(char *arg){
-    printf("no implement\n");
+    extern paddr_t mtrace_addr_st;
+    extern paddr_t mtrace_addr_ed;
+    if(parse(arg, "xx", &mtrace_addr_st, &mtrace_addr_ed)==0){
+        printf("st = 0x%08x, ed = 0x%08x\n", mtrace_addr_st, mtrace_addr_ed);
+    }
+    else{
+        printf("paesing error\n");
+    }
     return 0;
 }
 static int cmd_mringbuf(char *arg){
@@ -254,7 +227,7 @@ static struct {
   { "w", "w expr", cmd_w },
   { "d", "d idx", cmd_d },
   { "iringbuf", "print the iring buf", cmd_iringbuf },
-  { "mtrce_range", "enter hi and low addr for mtrace range", cmd_mtrace_range},
+  { "mtrace_range", "enter hi and low addr for mtrace range", cmd_mtrace_range},
   { "mringbuf", "print the mring buf", cmd_mringbuf },
 
   /* TODO: Add more commands */

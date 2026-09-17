@@ -17,11 +17,8 @@
 #define __MEMORY_PADDR_H__
 
 #include <common.h>
+#include <cpu/decode.h>
 
-// note all the size and offset is base on rv32
-// offset = 0
-// base = 2GB 0x8000 0000
-// size = 128 MB
 #define PMEM_LEFT  ((paddr_t)CONFIG_MBASE) // 0x8000 0000
 #define PMEM_RIGHT ((paddr_t)CONFIG_MBASE + CONFIG_MSIZE - 1) // 0x8000 0000 + 0x8000 000(128MB) -1
 
@@ -40,9 +37,9 @@ static inline bool in_pmem(paddr_t addr) {
   return addr - CONFIG_MBASE < CONFIG_MSIZE;
 }
 
-word_t paddr_read(paddr_t addr, int len);
-void paddr_write(paddr_t addr, int len, word_t data);
-
+// NOTE: Decode *s is for mtrace to store the buf, sometimes we need to pass NULL
+word_t paddr_read (paddr_t addr, int len,              Decode *s);
+void   paddr_write(paddr_t addr, int len, word_t data, Decode *s);
 #endif
 
 
