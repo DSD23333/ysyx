@@ -24,8 +24,6 @@ void init_device();
 void init_sdb();
 void init_disasm();
 
-void init_ftrace(char *filename);
-
 
 static void welcome() {
   Log("Trace: %s", MUXDEF(CONFIG_TRACE, ANSI_FMT("ON", ANSI_FG_GREEN), ANSI_FMT("OFF", ANSI_FG_RED)));
@@ -50,7 +48,7 @@ void sdb_set_batch_mode(); // just setting a flag var
 static char *log_file = NULL;
 static char *diff_so_file = NULL;
 static char *img_file = NULL;
-static char *elf_file = NULL;
+       char *elf_file = NULL;
 static int difftest_port = 1234;
 
 static long load_img() {
@@ -122,8 +120,6 @@ void init_monitor(int argc, char *argv[]) {
 
   /* Open the log file. */
   init_log(log_file);
-
-  IFDEF(CONFIG_FTRACE, init_ftrace(elf_file));
 
   /* Initialize memory. */
   init_mem();

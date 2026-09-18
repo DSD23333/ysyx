@@ -38,6 +38,7 @@
 
 
 
+extern char *elf_file;
 static int is_batch_mode = false;
 
 // for init the sdb
@@ -209,6 +210,11 @@ static int cmd_mringbuf(char *arg){
     return 0;
 }
 
+static int cmd_ftrace(char *arg){
+    print_ftrace();
+    return 0;
+}
+
 // ================== table & help =========================
 static struct {
   const char *name;
@@ -229,6 +235,7 @@ static struct {
   { "iringbuf", "print the iring buf", cmd_iringbuf },
   { "mtrace_range", "enter hi and low addr for mtrace range", cmd_mtrace_range},
   { "mringbuf", "print the mring buf", cmd_mringbuf },
+  { "ftrace", "show the func trace", cmd_ftrace},
 
   /* TODO: Add more commands */
 
@@ -276,9 +283,9 @@ void init_sdb() {
   /* Initialize the watchpoint pool. */
   init_wp_pool();
 
-  // init iringbuf
   init_iringbuf();
   init_mringbuf();
+  init_ftrace(elf_file);
 }
 
 void sdb_mainloop() {
