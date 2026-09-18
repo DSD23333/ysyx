@@ -13,4 +13,6 @@ void change_mtrace_range(uint32_t st, uint32_t ed);
 void push_in_mringbuf(uint32_t pc, uint32_t inst, uint32_t mem_op_addr);
 void print_mringbuf();
 
+void init_ftrace(char *filename);
+
 #endif

@@ -33,8 +33,6 @@ typedef struct func_symbol_tab func_symbol_tab;
 
 //NOTE: final output of parsing, set as a global var
 func_symbol_tab func_tab = {0};
-    func_tab.st = NULL;
-    func_tab.ed = NULL;
 
 
 
@@ -144,6 +142,7 @@ static void print_symbols(void) {
     }
 }
 
+static void print_func() __attribute_used__;
 static void print_func(){
     printf("func num: %d\n",func_tab.count);
     func_symbol *print_st = func_tab.st;
@@ -244,8 +243,6 @@ void elf_parse(char *filename){
     section_head_tab_parse();
     get_data_form_shrtab();
     get_data_from_symbol_tab();
-
-    print_func();
 
     fclose(elf_fp);
 }

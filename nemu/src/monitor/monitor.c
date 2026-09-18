@@ -24,7 +24,7 @@ void init_device();
 void init_sdb();
 void init_disasm();
 
-void init_elf(char *filename);
+void init_ftrace(char *filename);
 
 
 static void welcome() {
@@ -123,7 +123,7 @@ void init_monitor(int argc, char *argv[]) {
   /* Open the log file. */
   init_log(log_file);
 
-  IFDEF(CONFIG_FTRACE, init_elf(elf_file));
+  IFDEF(CONFIG_FTRACE, init_ftrace(elf_file));
 
   /* Initialize memory. */
   init_mem();
