@@ -16,6 +16,7 @@
 #include "local-include/reg.h"
 #include "macro.h"
 #include <asm-generic/errno.h>
+#include <generated/autoconf.h>
 
 #include <cpu/cpu.h>
 #include <cpu/ifetch.h>

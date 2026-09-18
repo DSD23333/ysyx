@@ -24,12 +24,10 @@ static unit *buf_end = NULL;
 paddr_t mtrace_addr_st = PMEM_LEFT;
 paddr_t mtrace_addr_ed = PMEM_RIGHT;
 
-void init_mringbuf(){
-#if defined(CONFIG_MRINGBUF)
+void init_mtrace(){
     mringbuf = calloc(UNIT_NUM, UNIT_SIZE);
     cur_head = mringbuf;
     buf_end  = mringbuf + (UNIT_NUM - 1);
-#endif
 }
 
 void change_mtrace_range(uint32_t st, uint32_t ed){
@@ -50,7 +48,7 @@ void push_in_mringbuf(uint32_t PC, uint32_t inst, uint32_t mem_op_addr){
     }
 }
 
-void print_mringbuf(){
+void print_mtrace(){
 #ifndef CONFIG_MRINGBUF
     printf("mtrace opt is closed in menuconfig\n");
     return;

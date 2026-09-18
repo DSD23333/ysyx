@@ -24,7 +24,7 @@
 #include <readline/readline.h>
 #include <readline/history.h>
 
-#include <monitor/sdb/arg_handler.h>
+#include <monitor/sdb/arg_parser.h>
 #include <monitor/sdb/expr.h>
 #include <monitor/sdb/watchpoint.h>
 #include <monitor/sdb/trace.h>
@@ -37,14 +37,7 @@
 #include <sys/types.h>
 
 
-
-extern char *elf_file;
 static int is_batch_mode = false;
-
-// for init the sdb
-void init_regex();
-void init_wp_pool();
-void init_iringbuf();
 
 static char* rl_gets() {
   static char *line_read = NULL;
@@ -189,8 +182,8 @@ static int cmd_d(char *arg){
     return 0;
 }
 
-static int cmd_iringbuf(char *arg){
-    print_iringbuf();
+static int cmd_itrace(char *arg){
+    print_itrace();
     return 0;
 }
 
@@ -205,8 +198,8 @@ static int cmd_mtrace_range(char *arg){
     }
     return 0;
 }
-static int cmd_mringbuf(char *arg){
-    print_mringbuf();
+static int cmd_mtrace(char *arg){
+    print_mtrace();
     return 0;
 }
 
@@ -232,13 +225,10 @@ static struct {
   { "p_test", "test the p inst", cmd_p_test },
   { "w", "w expr", cmd_w },
   { "d", "d idx", cmd_d },
-  { "iringbuf", "print the iring buf", cmd_iringbuf },
+  { "itrace", "print the iring buf", cmd_itrace},
   { "mtrace_range", "enter hi and low addr for mtrace range", cmd_mtrace_range},
-  { "mringbuf", "print the mring buf", cmd_mringbuf },
+  { "mtrace", "print the mring buf", cmd_mtrace},
   { "ftrace", "show the func trace", cmd_ftrace},
-
-  /* TODO: Add more commands */
-
 };
 
 #define NR_CMD ARRLEN(cmd_table)
@@ -277,15 +267,12 @@ void sdb_set_batch_mode() {
 
 // called in monitor init
 void init_sdb() {
-  /* Compile the regular expressions. */
-  init_regex();
+    init_regex();
+    init_wp_pool();
 
-  /* Initialize the watchpoint pool. */
-  init_wp_pool();
-
-  init_iringbuf();
-  init_mringbuf();
-  init_ftrace(elf_file);
+    IFDEF(CONFIG_IRINGBUF, init_itrace());
+    IFDEF(CONFIG_MRINGBUF, init_mtrace());
+    IFDEF(CONFIG_FTRACE,   init_ftrace());
 }
 
 void sdb_mainloop() {

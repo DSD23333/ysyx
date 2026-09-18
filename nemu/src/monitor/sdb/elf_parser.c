@@ -234,15 +234,19 @@ static void get_data_from_symbol_tab(){
     }
 }
 
-void elf_parse(char *filename){
-    elf_fp = fopen(filename, "rb");
+
+extern char *elf_file;
+void elf_parse(){
+    elf_fp = fopen(elf_file, "rb");
     if(elf_fp == NULL){
-        Assert(elf_fp, "Can not open '%s'", filename);
+        Assert(elf_fp, "Can not open '%s'", elf_file);
     }
     elf_head_parse();
     section_head_tab_parse();
     get_data_form_shrtab();
     get_data_from_symbol_tab();
+
+    Log("elf file parsin done!");
 
     fclose(elf_fp);
 }

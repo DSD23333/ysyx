@@ -9,6 +9,7 @@
 #define DELIM " , "
 #define DELIM_LEN 3
 
+//NOTE: gen by AI
 int parse(const char *str, const char *format, ...)
 {
     if (!str || !format) return -1;

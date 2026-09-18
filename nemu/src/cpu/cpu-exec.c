@@ -58,8 +58,12 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
     // Log
     IFDEF(CONFIG_ITRACE_COND, log_write("%s\n", _this->logbuf));
 
-    // iringbuf
-    IFDEF(CONFIG_IRINGBUF, push_in_iringbuf(_this->logbuf));
+    // itrace
+    push_in_iringbuf(_this->logbuf);
+
+    // mtrace is in paddr.c
+
+    // ftrace is in inst.c
 
     // NOTE: diff test
     IFDEF(CONFIG_DIFFTEST, difftest_step(_this->pc, dnpc));

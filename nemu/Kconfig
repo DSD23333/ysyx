@@ -160,6 +160,11 @@ config MRINGBUF
   bool "set a ring buf to store recent inst which contain mem operation"
   default n
 
+config FTRACE
+  depends on TRACE
+  bool "trace the func call & ret"
+  default n
+
 config DIFFTEST
   depends on TARGET_NATIVE_ELF
   bool "Enable differential testing"

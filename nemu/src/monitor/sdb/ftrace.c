@@ -1,6 +1,8 @@
 #include <common.h>
-#include <cpu/decode.h>
 #include <utils.h>
+#include <generated/autoconf.h>
+
+#include <cpu/decode.h>
 
 //NOTE: extern var type def
 struct func_symbol {
@@ -17,7 +19,7 @@ struct func_symbol_tab{
     func_symbol *ed;
 };
 typedef struct func_symbol_tab func_symbol_tab;
-void elf_parse(char *filename);
+void elf_parse();
 extern func_symbol_tab func_tab;
 //NOTE: extern var type def end
 
@@ -33,6 +35,7 @@ static addr_pair *addr_pair_tab;
 static char      **name_tab;
 
 static int func_count = 0;
+static void init_func_data()__attribute_used__;
 static void init_func_data(){
     func_count = func_tab.count;
     name_tab = calloc(func_count, sizeof(char *));
@@ -49,6 +52,8 @@ static void init_func_data(){
     }
 }
 
+
+static void check_parse_res()__attribute_used__;
 static void check_parse_res(){
     for(int i = 0; i < func_count; i++){
         printf("low: 0x%08x hi: 0x%08x\t",addr_pair_tab[i].low, addr_pair_tab[i].hi);
@@ -56,12 +61,9 @@ static void check_parse_res(){
     }
 }
 
-void init_ftrace(char *filename){
-#ifdef CONFIG_FTRACE
-    elf_parse(filename);
+void init_ftrace(){
+    elf_parse();
     init_func_data();
-    check_parse_res();
-#endif
 }
 
 
@@ -83,6 +85,10 @@ trace_node *node_ed = NULL;
 int ftrace_count = 0;
 
 void print_ftrace(){
+#ifndef CONFIG_FTRACE
+    printf("ftrace is close in menuconfig\n");
+    return;
+#endif
     trace_node *print_st = node_st;
     printf("ftrace count: %d\n", ftrace_count);
     int call = 0;
