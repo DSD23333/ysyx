@@ -18,4 +18,10 @@ void init_ftrace();
 void ftrace(Decode *s, word_t rd);
 void print_ftrace();
 
+//TODO: dtrace
+void init_dtrace();
+void dtrace();
+void print_dtrace();
+
+
 #endif

@@ -63,14 +63,14 @@ void print_mtrace(){
     if(cur_head->PC == 0){ // in early stage
         print_start_ptr = mringbuf;
         while (print_start_ptr != cur_head) {
-            printf("PC 0x%08x  inst 0x%08x  addr  0x08%x\n", print_start_ptr->PC, print_start_ptr->inst, print_start_ptr->mem_op_addr);
+            printf("PC 0x%08x  inst 0x%08x  addr  0x%08x\n", print_start_ptr->PC, print_start_ptr->inst, print_start_ptr->mem_op_addr);
             print_start_ptr += 1;
         }
 
     }else { // when covering happen
         print_start_ptr = cur_head;
         do{
-            printf("PC 0x%08x  inst 0x%08x  addr  0x08%x\n", print_start_ptr->PC, print_start_ptr->inst, print_start_ptr->mem_op_addr);
+            printf("PC 0x%08x  inst 0x%08x  addr  0x%08x\n", print_start_ptr->PC, print_start_ptr->inst, print_start_ptr->mem_op_addr);
 
             if(print_start_ptr == buf_end){
                 print_start_ptr = mringbuf;

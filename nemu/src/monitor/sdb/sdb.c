@@ -273,6 +273,7 @@ void init_sdb() {
     IFDEF(CONFIG_IRINGBUF, init_itrace());
     IFDEF(CONFIG_MRINGBUF, init_mtrace());
     IFDEF(CONFIG_FTRACE,   init_ftrace());
+    IFDEF(CONFIG_DTRACE,   init_dtrace());
 }
 
 void sdb_mainloop() {
