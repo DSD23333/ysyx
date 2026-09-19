@@ -51,6 +51,7 @@ static void check_wp(){
 
 //NOTE: trace & diff-test related job is done here.
 int is_mem_op = 0;
+int is_device = 0;
 static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
 
     // stdout
@@ -66,6 +67,12 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
     if(is_mem_op == 1) {
         mtrace(_this->logbuf);
         is_mem_op = 0; // reset!
+    }
+
+    // dtrace
+    if(is_device){
+        dtrace(NULL, _this->logbuf);
+        is_device = 0;
     }
 
     // ftrace is in inst.c

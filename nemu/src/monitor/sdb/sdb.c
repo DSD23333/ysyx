@@ -202,6 +202,10 @@ static int cmd_mtrace(char *arg){
     print_mtrace();
     return 0;
 }
+static int cmd_dtrace(char *arg){
+    print_dtrace();
+    return 0;
+}
 
 static int cmd_ftrace(char *arg){
     print_ftrace();
@@ -228,6 +232,7 @@ static struct {
   { "itrace", "print the iring buf", cmd_itrace},
   { "set_mtrace", "enter hi and low addr for mtrace range", cmd_set_mtrace},
   { "mtrace", "print the mring buf", cmd_mtrace},
+  { "dtrace", "print the dring buf", cmd_dtrace},
   { "ftrace", "show the func trace", cmd_ftrace},
 };
 

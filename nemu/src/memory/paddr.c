@@ -61,6 +61,8 @@ void init_mem() {
 extern paddr_t mtrace_addr_st;
 extern paddr_t mtrace_addr_ed;
 extern int is_mem_op;
+extern int is_device;
+
 word_t paddr_read(paddr_t addr, int len, int is_inst_mem_op) {
 #if defined(CONFIG_MRINGBUF)
         if(addr >= mtrace_addr_st && addr <= mtrace_addr_ed && is_inst_mem_op == IS_INST_MEM_OP){
@@ -70,7 +72,10 @@ word_t paddr_read(paddr_t addr, int len, int is_inst_mem_op) {
 
     if (likely(in_pmem(addr))) return pmem_read(addr, len);
 
-    IFDEF(CONFIG_DEVICE, return mmio_read(addr, len));
+#if defined (CONFIG_DEVICE)
+    is_device = 1;
+    return mmio_read(addr, len);
+#endif
 
     out_of_bound(addr);
     return 0;
@@ -85,7 +90,11 @@ void paddr_write(paddr_t addr, int len, word_t data) {
 
     if (likely(in_pmem(addr))) { pmem_write(addr, len, data); return; }
 
-    IFDEF(CONFIG_DEVICE, mmio_write(addr, len, data); return);
+#if defined (CONFIG_DEVICE)
+    is_device = 1;
+    mmio_write(addr, len, data);
+    return;
+#endif
 
     out_of_bound(addr);
 }

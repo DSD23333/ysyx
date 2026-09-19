@@ -6,7 +6,7 @@
 #include <memory/paddr.h>
 
 #define UNIT_NUM 16
-#define UNIT_SIZE 128
+#define UNIT_SIZE 64
 
 static char *mringbuf = NULL;
 static char *cur_head = NULL;

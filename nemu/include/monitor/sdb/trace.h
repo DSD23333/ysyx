@@ -20,7 +20,7 @@ void print_ftrace();
 
 //TODO: dtrace
 void init_dtrace();
-void dtrace();
+void dtrace(const char *name, char *logbuf);
 void print_dtrace();
 
 

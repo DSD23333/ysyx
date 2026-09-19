@@ -5,10 +5,10 @@
 #include <common.h>
 #include <memory/paddr.h>
 
+#define BUF_SIZE 64
 struct unit{
-    uint32_t PC;
-    uint32_t inst;
-    uint32_t mem_op_addr;
+    const char *name;
+    char disasm_inst[BUF_SIZE];
 };
 
 typedef struct unit unit ;
@@ -26,10 +26,16 @@ void init_dtrace(){
     buf_end  = dringbuf + (UNIT_NUM - 1);
 }
 
-void push_in_dringbuf(uint32_t PC, uint32_t inst, uint32_t mem_op_addr){
-    cur_head->PC          = PC;
-    cur_head->inst        = inst;
-    cur_head->mem_op_addr = mem_op_addr;
+//NOTE: in a complete trace operation this func will be call twice.
+// one is in map.c for map->name 
+// other is in cpu-exec.c for logbuf
+void dtrace(const char *name, char *logbuf){
+#if defined(CONFIG_DTRACE)
+    if(name != NULL){
+        cur_head->name = name;
+        return;
+    }
+    if(logbuf != NULL) snprintf(cur_head->disasm_inst, UNIT_SIZE, "%s", logbuf);
 
     if(cur_head == buf_end){
         cur_head = dringbuf; // set to start
@@ -37,10 +43,11 @@ void push_in_dringbuf(uint32_t PC, uint32_t inst, uint32_t mem_op_addr){
     else {
         cur_head += 1;
     }
+#endif
 }
 
 void print_dtrace(){
-#ifndef CONFIG_DRINGBUF
+#ifndef CONFIG_DTRACE
     printf("dtrace opt is closed in menuconfig\n");
     return;
 #endif
@@ -49,17 +56,17 @@ void print_dtrace(){
     if(dringbuf == NULL){printf("dringbuf no init!\n");}
 
     unit *print_start_ptr = NULL;
-    if(cur_head->PC == 0){ // in early stage
+    if(cur_head->name == NULL){ // in early stage
         print_start_ptr = dringbuf;
         while (print_start_ptr != cur_head) {
-            printf("PC 0x%08x  inst 0x%08x  addr  0x08%x\n", print_start_ptr->PC, print_start_ptr->inst, print_start_ptr->mem_op_addr);
+            printf("device: %10s @%s\n", print_start_ptr->name, print_start_ptr->disasm_inst );
             print_start_ptr += 1;
         }
 
     }else { // when covering happen
         print_start_ptr = cur_head;
         do{
-            printf("PC 0x%08x  inst 0x%08x  addr  0x08%x\n", print_start_ptr->PC, print_start_ptr->inst, print_start_ptr->mem_op_addr);
+            printf("device: %10s @%s\n", print_start_ptr->name, print_start_ptr->disasm_inst );
 
             if(print_start_ptr == buf_end){
                 print_start_ptr = dringbuf;
