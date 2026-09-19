@@ -63,10 +63,13 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
     itrace(_this->logbuf);
 
     // mtrace
-    if(is_mem_op == 1) mtrace(_this->logbuf);
-    is_mem_op = 0; // reset!
+    if(is_mem_op == 1) {
+        mtrace(_this->logbuf);
+        is_mem_op = 0; // reset!
+    }
 
     // ftrace is in inst.c
+    ftrace(_this);
 
     // diff test
     IFDEF(CONFIG_DIFFTEST, difftest_step(_this->pc, dnpc));

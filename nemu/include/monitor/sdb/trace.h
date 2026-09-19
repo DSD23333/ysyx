@@ -15,7 +15,7 @@ void mtrace(char *str);
 void print_mtrace();
 
 void init_ftrace();
-void ftrace(Decode *s, word_t rd);
+void ftrace(Decode *s);
 void print_ftrace();
 
 //TODO: dtrace

@@ -108,27 +108,29 @@ void print_ftrace(){
     }
 }
 
-void ftrace(Decode *s, word_t rd){
+void ftrace(Decode *s){
 #if defined CONFIG_FTRACE
-    ftrace_count ++;
-    trace_node *new = calloc(1, sizeof(trace_node));
-        new->is_ret = 0;
-        new->next   = NULL;
-    new->inst_addr  = s->pc;
-    new->func_addr  = s->dnpc;
-    if(rd == 0) new->is_ret = 1;
-    for(int i = 0; i < func_count; i++){
-        if(new->func_addr >= addr_pair_tab[i].low && new->func_addr <= addr_pair_tab[i].hi){
-            new->name_idx = i;
+    if(BITS(s->isa.inst, 6, 0) == 0b1101111 || BITS(s->isa.inst, 6, 0) == 0b1100111){
+        ftrace_count ++;
+        trace_node *new = calloc(1, sizeof(trace_node));
+            new->is_ret = 0;
+            new->next   = NULL;
+        new->inst_addr  = s->pc;
+        new->func_addr  = s->dnpc;
+        if(BITS(s->isa.inst, 11, 7) == 0) new->is_ret = 1;
+        for(int i = 0; i < func_count; i++){
+            if(new->func_addr >= addr_pair_tab[i].low && new->func_addr <= addr_pair_tab[i].hi){
+                new->name_idx = i;
+            }
         }
-    }
 
-    if(node_st ==  NULL){
-        node_st = new;
-        node_ed = new;
-    }else {
-        node_ed->next = new;
-        node_ed = new;
+        if(node_st ==  NULL){
+            node_st = new;
+            node_ed = new;
+        }else {
+            node_ed->next = new;
+            node_ed = new;
+        }
     }
 #endif
 }
