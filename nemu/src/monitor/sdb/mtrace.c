@@ -1,82 +1,73 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-
+#include <generated/autoconf.h>
 #include <common.h>
 #include <memory/paddr.h>
 
-struct unit{
-    uint32_t PC;
-    uint32_t inst;
-    uint32_t mem_op_addr;
-};
-
-typedef struct unit unit ;
-
 #define UNIT_NUM 16
-#define UNIT_SIZE sizeof(unit)
+#define UNIT_SIZE 128
 
-static unit *mringbuf = NULL;
-static unit *cur_head = NULL;
-static unit *buf_end = NULL;
+static char *mringbuf = NULL;
+static char *cur_head = NULL;
+static char *buf_end = NULL;
 
-// NOTE: default value
 paddr_t mtrace_addr_st = PMEM_LEFT;
 paddr_t mtrace_addr_ed = PMEM_RIGHT;
 
 void init_mtrace(){
-    mringbuf = calloc(UNIT_NUM, UNIT_SIZE);
+    mringbuf = calloc(UNIT_NUM * UNIT_SIZE, sizeof(char));
     cur_head = mringbuf;
-    buf_end  = mringbuf + (UNIT_NUM - 1);
+    buf_end  = mringbuf + (UNIT_NUM - 1) * UNIT_SIZE;
 }
 
-void change_mtrace_range(uint32_t st, uint32_t ed){
+void set_mtrace(uint32_t st, uint32_t ed){
     mtrace_addr_st = st;
     mtrace_addr_ed = ed;
 }
 
-void push_in_mringbuf(uint32_t PC, uint32_t inst, uint32_t mem_op_addr){
-    cur_head->PC          = PC;
-    cur_head->inst        = inst;
-    cur_head->mem_op_addr = mem_op_addr;
+void mtrace(char *str){
+#ifndef CONFIG_MRINGBUF
+    return;
+#endif
+    snprintf(cur_head, UNIT_SIZE, "%s", str);
 
     if(cur_head == buf_end){
         cur_head = mringbuf; // set to start
     }
     else {
-        cur_head += 1;
+        cur_head += UNIT_SIZE;
     }
 }
 
 void print_mtrace(){
 #ifndef CONFIG_MRINGBUF
-    printf("mtrace opt is closed in menuconfig\n");
+    printf("this opt is closed in nemuconfig\n");
     return;
 #endif
-
-    printf("mtrace range : 0x%08x 0x%08x\n",mtrace_addr_st, mtrace_addr_ed);
-
     // this will not happen
     if(mringbuf == NULL){printf("mringbuf no init!\n");}
 
-    unit *print_start_ptr = NULL;
-    if(cur_head->PC == 0){ // in early stage
+    printf("0x%08x 0x%08x\n",mtrace_addr_st, mtrace_addr_ed);
+
+    char *print_start_ptr = NULL;
+    if(*(cur_head+1) == 0){ // in early stage
         print_start_ptr = mringbuf;
         while (print_start_ptr != cur_head) {
-            printf("PC 0x%08x  inst 0x%08x  addr  0x%08x\n", print_start_ptr->PC, print_start_ptr->inst, print_start_ptr->mem_op_addr);
-            print_start_ptr += 1;
+            printf("%s\n", print_start_ptr);
+            print_start_ptr += UNIT_SIZE;
         }
 
     }else { // when covering happen
         print_start_ptr = cur_head;
         do{
-            printf("PC 0x%08x  inst 0x%08x  addr  0x%08x\n", print_start_ptr->PC, print_start_ptr->inst, print_start_ptr->mem_op_addr);
+            printf("%s\n", print_start_ptr);
 
             if(print_start_ptr == buf_end){
                 print_start_ptr = mringbuf;
             }
             else {
-                print_start_ptr += 1;
+                print_start_ptr += UNIT_SIZE;
             }
         } while(print_start_ptr != cur_head);
     }

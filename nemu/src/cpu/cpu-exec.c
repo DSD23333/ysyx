@@ -50,6 +50,7 @@ static void check_wp(){
 }
 
 //NOTE: trace & diff-test related job is done here.
+int is_mem_op = 0;
 static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
 
     // stdout
@@ -59,13 +60,15 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
     IFDEF(CONFIG_ITRACE_COND, log_write("%s\n", _this->logbuf));
 
     // itrace
-    push_in_iringbuf(_this->logbuf);
+    itrace(_this->logbuf);
 
-    // mtrace is in paddr.c
+    // mtrace
+    if(is_mem_op == 1) mtrace(_this->logbuf);
+    is_mem_op = 0; // reset!
 
     // ftrace is in inst.c
 
-    // NOTE: diff test
+    // diff test
     IFDEF(CONFIG_DIFFTEST, difftest_step(_this->pc, dnpc));
 }
 

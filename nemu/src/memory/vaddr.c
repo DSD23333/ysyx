@@ -17,15 +17,14 @@
 #include <memory/paddr.h>
 #include <cpu/decode.h>
 
-// TODO there is still no concept of virtural mem now
 word_t vaddr_ifetch(vaddr_t addr, int len) {
-  return paddr_read(addr, len, NULL);
+    return paddr_read(addr, len, NOT_INST_MEM_OP);
 }
 
 word_t vaddr_read(vaddr_t addr, int len, Decode *s) {
-  return paddr_read(addr, len, s);
+    return paddr_read(addr, len, IS_INST_MEM_OP);
 }
 
 void vaddr_write(vaddr_t addr, int len, word_t data, Decode *s) {
-  paddr_write(addr, len, data, s);
+    paddr_write(addr, len, data);
 }

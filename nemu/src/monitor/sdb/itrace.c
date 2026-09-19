@@ -16,14 +16,10 @@ void init_itrace(){
     buf_end  = iringbuf + (UNIT_NUM - 1) * UNIT_SIZE;
 }
 
-void push_in_iringbuf(char *str){
+void itrace(char *str){
 #ifndef CONFIG_IRINGBUF
     return;
 #endif
-    //NOTE: we may need to memset the UNIT to 0 before write in NEW inst-log
-    // memset(cur_head, 0, UNIT_SIZE);
-    // no we dont need
-
     snprintf(cur_head, UNIT_SIZE, "%s", str);
 
     if(cur_head == buf_end){

@@ -99,7 +99,7 @@ static int cmd_x(char *arg){
     uint32_t addr;
     if(parse(arg, "dx", &num, &addr) == 0){
         for(int i = 0; i < num; i++){
-            word_t data = paddr_read(addr + i*4, 4, NULL);
+            word_t data = paddr_read(addr + i*4, 4, NOT_INST_MEM_OP);
             printf(ANSI_FG_CYAN"0x"ANSI_NONE"%08x\n",data);
         }
     }else{
@@ -187,7 +187,7 @@ static int cmd_itrace(char *arg){
     return 0;
 }
 
-static int cmd_mtrace_range(char *arg){
+static int cmd_set_mtrace(char *arg){
     extern paddr_t mtrace_addr_st;
     extern paddr_t mtrace_addr_ed;
     if(parse(arg, "xx", &mtrace_addr_st, &mtrace_addr_ed)==0){
@@ -226,7 +226,7 @@ static struct {
   { "w", "w expr", cmd_w },
   { "d", "d idx", cmd_d },
   { "itrace", "print the iring buf", cmd_itrace},
-  { "mtrace_range", "enter hi and low addr for mtrace range", cmd_mtrace_range},
+  { "set_mtrace", "enter hi and low addr for mtrace range", cmd_set_mtrace},
   { "mtrace", "print the mring buf", cmd_mtrace},
   { "ftrace", "show the func trace", cmd_ftrace},
 };

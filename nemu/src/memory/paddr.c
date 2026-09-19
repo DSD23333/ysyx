@@ -60,13 +60,12 @@ void init_mem() {
 
 extern paddr_t mtrace_addr_st;
 extern paddr_t mtrace_addr_ed;
-word_t paddr_read(paddr_t addr, int len, Decode *s) {
+extern int is_mem_op;
+word_t paddr_read(paddr_t addr, int len, int is_inst_mem_op) {
 #if defined(CONFIG_MRINGBUF)
-    if(s != NULL){
-        if(addr >= mtrace_addr_st && addr <= mtrace_addr_ed){
-            push_in_mringbuf(s->pc, s->isa.inst, addr);
+        if(addr >= mtrace_addr_st && addr <= mtrace_addr_ed && is_inst_mem_op == IS_INST_MEM_OP){
+            is_mem_op = 1;
         }
-    }
 #endif
 
     if (likely(in_pmem(addr))) return pmem_read(addr, len);
@@ -77,13 +76,11 @@ word_t paddr_read(paddr_t addr, int len, Decode *s) {
     return 0;
 }
 
-void paddr_write(paddr_t addr, int len, word_t data, Decode *s) {
+void paddr_write(paddr_t addr, int len, word_t data) {
 #if defined(CONFIG_MRINGBUF)
-    if(s != NULL){
         if(addr >= mtrace_addr_st && addr <= mtrace_addr_ed){
-            push_in_mringbuf(s->pc, s->isa.inst, addr);
+            is_mem_op = 1;
         }
-    }
 #endif
 
     if (likely(in_pmem(addr))) { pmem_write(addr, len, data); return; }

@@ -38,8 +38,10 @@ static inline bool in_pmem(paddr_t addr) {
 }
 
 // NOTE: Decode *s is for mtrace to store the buf, sometimes we need to pass NULL
-word_t paddr_read (paddr_t addr, int len,              Decode *s);
-void   paddr_write(paddr_t addr, int len, word_t data, Decode *s);
+#define IS_INST_MEM_OP 1
+#define NOT_INST_MEM_OP 0
+word_t paddr_read (paddr_t addr, int len, int is_inst_mem_op);
+void   paddr_write(paddr_t addr, int len, word_t data);
 #endif
 
 
