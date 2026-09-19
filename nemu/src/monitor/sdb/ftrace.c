@@ -95,6 +95,7 @@ void print_ftrace(){
 
     while (print_st != NULL) {
         print_st->is_ret == 1 ? call-- : call++;
+        if(call < 0) call = 0;
 
         printf("0x%08x ",           print_st->inst_addr);
 
