@@ -6,14 +6,15 @@
 static int win_size_w;
 static int win_size_h;
 void __am_gpu_init() {
-    int i;
-    uint32_t size_data = inl(VGACTL_ADDR);
-    win_size_w = (int32_t)(         size_data >> 16);
-    win_size_h = (int32_t)(uint16_t)size_data;
-
-    uint32_t *fb = (uint32_t *)(uintptr_t)FB_ADDR;
-    for (i = 0; i < win_size_w * win_size_h; i ++) fb[i] = 0x00ff00ff;
-    outl(SYNC_ADDR, 1); // this write the other 32B reg in vgactr
+    // NOTE: when GPU is undef in nemu this casue read mem problem
+    // int i;
+    // uint32_t size_data = inl(VGACTL_ADDR);
+    // win_size_w = (int32_t)(         size_data >> 16);
+    // win_size_h = (int32_t)(uint16_t)size_data;
+    //
+    // uint32_t *fb = (uint32_t *)(uintptr_t)FB_ADDR;
+    // for (i = 0; i < win_size_w * win_size_h; i ++) fb[i] = 0x00ff00ff;
+    // outl(SYNC_ADDR, 1); // this write the other 32B reg in vgactr
 }
 
 void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {

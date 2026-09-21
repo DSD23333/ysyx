@@ -215,7 +215,7 @@ endmenu
 
 
 menu "Watchpoint"
-config CONFIG_WATCHPOINT
+config WATCHPOINT
 bool "watchpoint checking every turn"
 default n
 endmenu

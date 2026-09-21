@@ -38,21 +38,21 @@ static bool g_print_step = false;
 void device_update();
 
 //NOTE: wp related job is done here.
+static void check_wp()__attribute_used__;
 static void check_wp(){
-#ifdef CONFIG_CONFIG_WATCHPOINT
     int flag = update_wp();
     if(flag){
         if(nemu_state.state != NEMU_END && nemu_state.state != NEMU_ABORT){
             nemu_state.state = NEMU_STOP;
         }
     }
-#endif
 }
 
 //NOTE: trace & diff-test related job is done here.
 int is_mem_op = 0;
 int is_device = 0;
-static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
+static void trace(Decode *_this, vaddr_t dnpc)__attribute_used__;
+static void trace(Decode *_this, vaddr_t dnpc) {
 
     // stdout
     if (g_print_step) { IFDEF(CONFIG_ITRACE, puts(_this->logbuf)); }
@@ -61,25 +61,29 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
     IFDEF(CONFIG_ITRACE_COND, log_write("%s\n", _this->logbuf));
 
     // itrace
-    itrace(_this->logbuf);
+    IFDEF(CONFIG_ITRACE, itrace(_this->logbuf));
 
-    // mtrace
+#if defined CONFIG_MTRACE
     if(is_mem_op == 1) {
         mtrace(_this->logbuf);
         is_mem_op = 0; // reset!
     }
+#endif
 
+#if defined CONFIG_DTRACE
     // dtrace
     if(is_device){
         dtrace(NULL, _this->logbuf);
         is_device = 0;
     }
+#endif
 
-    // ftrace is in inst.c
-    ftrace(_this);
+    IFDEF(CONFIG_FTRACE, ftrace(_this));
+}
 
-    // diff test
-    IFDEF(CONFIG_DIFFTEST, difftest_step(_this->pc, dnpc));
+static void diff_test(Decode *_this, vaddr_t dnpc)__attribute_used__;
+static void diff_test(Decode *_this, vaddr_t dnpc){
+    difftest_step(_this->pc, dnpc);
 }
 
 static void exec_once(Decode *s, vaddr_t pc) {
@@ -132,8 +136,9 @@ static void execute(uint64_t n) {
         exec_once(&s, cpu.pc);
         g_nr_guest_inst ++;
 
-        check_wp();
-        trace_and_difftest(&s, cpu.pc);
+        IFDEF(CONFIG_WATCHPOINT, check_wp());
+        IFDEF(CONFIG_TRACE, trace(&s, cpu.pc));
+        IFDEF(CONFIG_DIFFTEST, diff_test(&s, cpu.pc));
         if (nemu_state.state != NEMU_RUNNING) break;
 
         IFDEF(CONFIG_DEVICE, device_update()); // every isnt later, call device to handle sth
