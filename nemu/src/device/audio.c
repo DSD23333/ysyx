@@ -44,9 +44,17 @@ static int32_t can_write_count = CONFIG_SB_SIZE;
 static int32_t can_read_count  = 0;
 
 static void update_count(){
-    if(read_head == write_head) can_write_count = CONFIG_SB_SIZE;
-    if(read_head >  write_head) can_write_count = read_head - write_head;
-    if(read_head <  write_head) can_write_count = read_head + CONFIG_SB_SIZE - write_head;
+    if(read_head == write_head){
+        can_write_count = CONFIG_SB_SIZE;
+    }
+    if(read_head >  write_head){
+        can_write_count = read_head - write_head;
+    }
+    if(read_head <  write_head){
+        //FIXME: if set ring to 0x1000 it always go into this.
+        
+        can_write_count = read_head + CONFIG_SB_SIZE - write_head;
+    }
 
     audio_base[reg_can_write_count] = can_write_count;
 
@@ -57,14 +65,16 @@ static void update_count(){
 
 static size_t sbuf_read(unsigned char* dest, size_t len){
 
-    size_t bytes_to_read = (len < can_read_count) ? len : can_read_count;
+    size_t bytes_to_read = (len < can_read_count) ? len : can_read_count;//NOTE: this if statement is got from AI
     size_t bytes_after_read_ptr = CONFIG_SB_SIZE - read_head;
-    if (bytes_to_read <= bytes_after_read_ptr) {
 
+    if (bytes_to_read <= bytes_after_read_ptr) {
+        //NOTE: do not need to turn to ring buf head.
         memcpy(dest, sbuf + read_head, bytes_to_read);
         read_head = (read_head + bytes_to_read) % CONFIG_SB_SIZE;
+        printf("%x\n", read_head);
     } else {
-
+        //NOTE: need to turn to ring buf head.
         memcpy(dest, sbuf + read_head, bytes_after_read_ptr);
         memcpy(dest + bytes_after_read_ptr, sbuf, bytes_to_read - bytes_after_read_ptr);
         read_head = bytes_to_read - bytes_after_read_ptr;
@@ -75,7 +85,6 @@ static size_t sbuf_read(unsigned char* dest, size_t len){
     return bytes_to_read;
 }
 static void sdl_callback(void *userdata, uint8_t *stream, int len) {
-    printf("call once\n");
     unsigned char *dest = stream;
     size_t bytes_read = sbuf_read(dest, len);
     if(bytes_read < len){
@@ -87,7 +96,6 @@ static void init_sdl_audio(){
   SDL_AudioSpec s = {};
   s.format = AUDIO_S16SYS;
   s.userdata = NULL;
-
   s.freq = freq;
   s.channels = channels;
   s.samples = samples;
@@ -104,12 +112,12 @@ static void init_sdl_audio(){
 static void audio_io_handler(uint32_t offset, int len, bool is_write) {
     if(is_write){
         switch (offset / 4) {
-            case reg_freq:        freq     = audio_base[reg_freq];     break;
-            case reg_channels:    channels = audio_base[reg_channels]; break;
-            case reg_samples:     samples  = audio_base[reg_samples];  break;
-            case reg_can_write_count: can_write_count = audio_base[reg_can_write_count]; break;
-            case reg_write_head:  write_head  = audio_base[reg_write_head]; break;
-            case reg_init:     init_sdl_audio();                    break;
+            case reg_freq:            freq            = audio_base[reg_freq];     break;
+            case reg_channels:        channels        = audio_base[reg_channels]; break;
+            case reg_samples:         samples         = audio_base[reg_samples];  break;
+            case reg_can_write_count: can_write_count = audio_base[reg_can_write_count]; update_count(); break;
+            case reg_write_head:      write_head      = audio_base[reg_write_head]; break;
+            case reg_init:            init_sdl_audio();                    break;
             default: printf("default in write now offset / 4 = %d\n", offset / 4);
         }
     }
@@ -118,7 +126,7 @@ static void audio_io_handler(uint32_t offset, int len, bool is_write) {
             case reg_sbuf_size:  audio_base[reg_sbuf_size]  = CONFIG_SB_SIZE; break;
             case reg_write_head: audio_base[reg_write_head] = write_head; break;
             case reg_can_write_count: update_count(); break;
-            case reg_can_read_count: update_count(); break;
+            case reg_can_read_count:  update_count(); break;
             default: printf("default in read now offset / 4 = %d\n", offset /4);
         }
     }
@@ -128,10 +136,10 @@ void init_audio() {
 
     uint32_t space_size = sizeof(uint32_t) * nr_reg;
     audio_base = (uint32_t *)new_space(space_size);
-    audio_base[reg_sbuf_size]  = CONFIG_SB_SIZE;
+    audio_base[reg_sbuf_size]            = CONFIG_SB_SIZE;
     audio_base[reg_can_write_count]      = CONFIG_SB_SIZE;
     audio_base[reg_can_read_count]       = 0;
-    audio_base[reg_write_head] = 0;
+    audio_base[reg_write_head]           = 0;
 
 #ifdef CONFIG_HAS_PORT_IO
     add_pio_map ("audio", CONFIG_AUDIO_CTL_PORT, audio_base, space_size, audio_io_handler);
