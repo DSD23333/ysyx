@@ -4,7 +4,6 @@
 #define AUDIO_FREQ_ADDR      (AUDIO_ADDR + 0x00)
 #define AUDIO_CHANNELS_ADDR  (AUDIO_ADDR + 0x04)
 #define AUDIO_SAMPLES_ADDR   (AUDIO_ADDR + 0x08)
-
 #define AUDIO_SBUF_SIZE_ADDR (AUDIO_ADDR + 0x0c)
 #define AUDIO_INIT_ADDR      (AUDIO_ADDR + 0x10)
 #define AUDIO_COUNT_ADDR     (AUDIO_ADDR + 0x14)
@@ -39,8 +38,11 @@ void __am_audio_status(AM_AUDIO_STATUS_T *stat) {
 }
 
 void __am_audio_play(AM_AUDIO_PLAY_T *ctl) {
+
     int len = ctl->buf.end - ctl->buf.start;
+    uint8_t *data = ctl->buf.end;
+    while (inl(AUDIO_COUNT_ADDR) < len){}; //TODO: set count update in nemu side
     for(int i = 0; i < len; i++){
-        outb()
+        outb(AUDIO_SBUF_ADDR, data[i]); //TODO: this can be opt
     }
 }

@@ -24,7 +24,7 @@ enum {
   reg_freq,
   reg_channels,
   reg_samples,
-  reg_sbuf_size, //NOTE: this need to init in nemu side code
+  reg_sbuf_size,
   reg_init,
   reg_count,
   nr_reg
@@ -36,41 +36,11 @@ static int32_t freq     = 0;
 static int32_t channels = 0;
 static int32_t samples  = 0;
 
-static int rfd = -1, wfd = -1;
 static volatile int count = 0; //TODO: update to reg.
 
-void __am_audio_init() {
-  int fds[2];
-  int ret = pipe2(fds, O_NONBLOCK);
-  assert(ret == 0);
-  rfd = fds[0];
-  wfd = fds[1];
+static void sdl_get_data_form_sbuf(void *userdata, uint8_t *stream, int len) {
 }
 
-static void audio_play(void *userdata, uint8_t *stream, int len) {
-  int nread = len;
-  if (count < len) nread = count;
-  int b = 0;
-  while (b < nread) {
-    int n = read(rfd, stream, nread);
-    if (n > 0) b += n;
-  }
-
-  count -= nread;
-  if (len > nread) {
-    memset(stream + nread, 0, len - nread);
-  }
-}
-
-static void audio_write(uint8_t *buf, int len) {
-  int nwrite = 0;
-  while (nwrite < len) {
-    int n = write(wfd, buf, len);
-    if (n == -1) n = 0;
-    count += n;
-    nwrite += n;
-  }
-}
 static void init_sdl_audio(){
   SDL_AudioSpec s = {};
   s.format = AUDIO_S16SYS;
@@ -79,7 +49,7 @@ static void init_sdl_audio(){
   s.freq = freq;
   s.channels = channels;
   s.samples = samples;
-  s.callback = audio_play;
+  s.callback = sdl_get_data_form_sbuf;
 
   count = 0;
   int ret = SDL_InitSubSystem(SDL_INIT_AUDIO);
@@ -96,6 +66,7 @@ static void audio_io_handler(uint32_t offset, int len, bool is_write) {
             case reg_channels: channels = audio_base[reg_channels]; break;
             case reg_samples:  samples  = audio_base[reg_samples];  break;
             case reg_init:     init_sdl_audio();                    break;
+            default: break;
         }
     }
 }
