@@ -42,14 +42,16 @@ static void audio_write(uint8_t *buf, int len) {
 
 void __am_audio_ctrl(AM_AUDIO_CTRL_T *ctrl) {
   SDL_AudioSpec s = {};
-  s.freq = ctrl->freq;
   s.format = AUDIO_S16SYS;
+  s.userdata = NULL;
+
+  s.freq = ctrl->freq;
   s.channels = ctrl->channels;
   s.samples = ctrl->samples;
   s.callback = audio_play;
-  s.userdata = NULL;
 
-  count = 0;
+
+  // count = 0;
   int ret = SDL_InitSubSystem(SDL_INIT_AUDIO);
   if (ret == 0) {
     SDL_OpenAudio(&s, NULL);
