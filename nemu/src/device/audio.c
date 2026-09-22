@@ -26,7 +26,8 @@ enum {
   reg_samples,
   reg_sbuf_size,
   reg_init,
-  reg_count,
+  reg_can_write_count,
+  reg_can_read_count,
   reg_write_head, // idx of cur free byte, sbuf[write_head] can be write
   nr_reg
 };
@@ -43,11 +44,15 @@ static int32_t can_write_count = CONFIG_SB_SIZE;
 static int32_t can_read_count  = 0;
 
 static void update_count(){
-    if(read_head >= write_head) can_write_count = read_head - write_head;
+    if(read_head == write_head) can_write_count = CONFIG_SB_SIZE;
+    if(read_head >  write_head) can_write_count = read_head - write_head;
     if(read_head <  write_head) can_write_count = read_head + CONFIG_SB_SIZE - write_head;
-    audio_base[reg_count] = can_write_count;
-    
+
+    audio_base[reg_can_write_count] = can_write_count;
+
     can_read_count = CONFIG_SB_SIZE - can_write_count;
+    audio_base[reg_can_read_count] = can_read_count;
+
 }
 
 static size_t sbuf_read(unsigned char* dest, size_t len){
@@ -70,6 +75,7 @@ static size_t sbuf_read(unsigned char* dest, size_t len){
     return bytes_to_read;
 }
 static void sdl_callback(void *userdata, uint8_t *stream, int len) {
+    printf("call once\n");
     unsigned char *dest = stream;
     size_t bytes_read = sbuf_read(dest, len);
     if(bytes_read < len){
@@ -97,19 +103,23 @@ static void init_sdl_audio(){
 
 static void audio_io_handler(uint32_t offset, int len, bool is_write) {
     if(is_write){
-        switch (offset) {
-            case reg_freq:     freq     = audio_base[reg_freq];     break;
-            case reg_channels: channels = audio_base[reg_channels]; break;
-            case reg_samples:  samples  = audio_base[reg_samples];  break;
+        switch (offset / 4) {
+            case reg_freq:        freq     = audio_base[reg_freq];     break;
+            case reg_channels:    channels = audio_base[reg_channels]; break;
+            case reg_samples:     samples  = audio_base[reg_samples];  break;
+            case reg_can_write_count: can_write_count = audio_base[reg_can_write_count]; break;
             case reg_write_head:  write_head  = audio_base[reg_write_head]; break;
-            case reg_init:     init_sdl_audio();                    break; //TODO: can i init here??
-            default: break;
+            case reg_init:     init_sdl_audio();                    break;
+            default: printf("default in write now offset / 4 = %d\n", offset / 4);
         }
     }
     else {
-        switch (offset) {
-            case reg_count: update_count(); break;
-            default: ;
+        switch (offset / 4) {
+            case reg_sbuf_size:  audio_base[reg_sbuf_size]  = CONFIG_SB_SIZE; break;
+            case reg_write_head: audio_base[reg_write_head] = write_head; break;
+            case reg_can_write_count: update_count(); break;
+            case reg_can_read_count: update_count(); break;
+            default: printf("default in read now offset / 4 = %d\n", offset /4);
         }
     }
 }
@@ -119,7 +129,8 @@ void init_audio() {
     uint32_t space_size = sizeof(uint32_t) * nr_reg;
     audio_base = (uint32_t *)new_space(space_size);
     audio_base[reg_sbuf_size]  = CONFIG_SB_SIZE;
-    audio_base[reg_count]      = CONFIG_SB_SIZE;
+    audio_base[reg_can_write_count]      = CONFIG_SB_SIZE;
+    audio_base[reg_can_read_count]       = 0;
     audio_base[reg_write_head] = 0;
 
 #ifdef CONFIG_HAS_PORT_IO
