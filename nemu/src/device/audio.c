@@ -27,6 +27,7 @@ enum {
   reg_sbuf_size,
   reg_init,
   reg_count,
+  reg_write_head, // idx of cur free byte, sbuf[write_head] can be write
   nr_reg
 };
 
@@ -36,9 +37,44 @@ static int32_t freq     = 0;
 static int32_t channels = 0;
 static int32_t samples  = 0;
 
-static volatile int count = 0; //TODO: update to reg.
+static int32_t write_head = 0;
+static int32_t read_head  = 0; // sbuf[read_head] will be the first byte which is read next callback turn
+static int32_t can_write_count = CONFIG_SB_SIZE;
+static int32_t can_read_count  = 0;
 
-static void sdl_get_data_form_sbuf(void *userdata, uint8_t *stream, int len) {
+static void update_count(){
+    if(read_head >= write_head) can_write_count = read_head - write_head;
+    if(read_head <  write_head) can_write_count = read_head + CONFIG_SB_SIZE - write_head;
+    audio_base[reg_count] = can_write_count;
+    
+    can_read_count = CONFIG_SB_SIZE - can_write_count;
+}
+
+static size_t sbuf_read(unsigned char* dest, size_t len){
+
+    size_t bytes_to_read = (len < can_read_count) ? len : can_read_count;
+    size_t bytes_after_read_ptr = CONFIG_SB_SIZE - read_head;
+    if (bytes_to_read <= bytes_after_read_ptr) {
+
+        memcpy(dest, sbuf + read_head, bytes_to_read);
+        read_head = (read_head + bytes_to_read) % CONFIG_SB_SIZE;
+    } else {
+
+        memcpy(dest, sbuf + read_head, bytes_after_read_ptr);
+        memcpy(dest + bytes_after_read_ptr, sbuf, bytes_to_read - bytes_after_read_ptr);
+        read_head = bytes_to_read - bytes_after_read_ptr;
+    }
+
+    can_read_count -= bytes_to_read;
+
+    return bytes_to_read;
+}
+static void sdl_callback(void *userdata, uint8_t *stream, int len) {
+    unsigned char *dest = stream;
+    size_t bytes_read = sbuf_read(dest, len);
+    if(bytes_read < len){
+        memset(stream + bytes_read, 0, len - bytes_read);
+    }
 }
 
 static void init_sdl_audio(){
@@ -49,9 +85,9 @@ static void init_sdl_audio(){
   s.freq = freq;
   s.channels = channels;
   s.samples = samples;
-  s.callback = sdl_get_data_form_sbuf;
+  s.callback = sdl_callback;
 
-  count = 0;
+  can_write_count = 0;
   int ret = SDL_InitSubSystem(SDL_INIT_AUDIO);
   if (ret == 0) {
     SDL_OpenAudio(&s, NULL);
@@ -65,18 +101,26 @@ static void audio_io_handler(uint32_t offset, int len, bool is_write) {
             case reg_freq:     freq     = audio_base[reg_freq];     break;
             case reg_channels: channels = audio_base[reg_channels]; break;
             case reg_samples:  samples  = audio_base[reg_samples];  break;
-            case reg_init:     init_sdl_audio();                    break;
+            case reg_write_head:  write_head  = audio_base[reg_write_head]; break;
+            case reg_init:     init_sdl_audio();                    break; //TODO: can i init here??
             default: break;
+        }
+    }
+    else {
+        switch (offset) {
+            case reg_count: update_count(); break;
+            default: ;
         }
     }
 }
 
 void init_audio() {
 
-    // 6 * 4bytes reg space
     uint32_t space_size = sizeof(uint32_t) * nr_reg;
     audio_base = (uint32_t *)new_space(space_size);
-    audio_base[reg_sbuf_size] = CONFIG_SB_SIZE;
+    audio_base[reg_sbuf_size]  = CONFIG_SB_SIZE;
+    audio_base[reg_count]      = CONFIG_SB_SIZE;
+    audio_base[reg_write_head] = 0;
 
 #ifdef CONFIG_HAS_PORT_IO
     add_pio_map ("audio", CONFIG_AUDIO_CTL_PORT, audio_base, space_size, audio_io_handler);
