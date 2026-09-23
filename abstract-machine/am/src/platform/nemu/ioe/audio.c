@@ -47,5 +47,9 @@ void __am_audio_play(AM_AUDIO_PLAY_T *ctl) {
     sbuf_write_head = (sbuf_write_head + 1) % sbuf_size;
   }
 
+  // NOTE: the count just need to add len in AM side.
+  // and while writing, in NEMU side code, sdl can read and sub the count
+  // but once our writing is done, we just add len.
+  // NOTE: there are locks in NEMU side code
   outl(AUDIO_COUNT_ADDR, inl(AUDIO_COUNT_ADDR) + len);
 }

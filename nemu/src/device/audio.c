@@ -1,3 +1,6 @@
+// NOTE: this C code module is debug by gemini, i fail to debug with sdl
+// NOTE: this C code module is debug by gemini, i fail to debug with sdl
+// NOTE: this C code module is debug by gemini, i fail to debug with sdl
 #include <common.h>
 #include <device/map.h>
 #include <SDL2/SDL.h>
@@ -61,6 +64,7 @@ static void init_sdl_audio() {
 }
 
 // NOTE: this will be call in main thread.
+// when shared var in need, it will lock the sdl call back func
 static void audio_io_handler(uint32_t offset, int len, bool is_write) {
   int reg = offset / 4;
   if (is_write) {
