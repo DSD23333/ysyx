@@ -20,7 +20,6 @@ static uint32_t count = 0;
 
 // NOTE: this will be call in sdl-sub thread.
 static void sdl_callback(void *userdata, uint8_t *stream, int len) {
-  SDL_LockAudio();
 
   int bytes_to_read = (len < count) ? len : count;
   int bytes_first_part = CONFIG_SB_SIZE - sbuf_read_ptr;
@@ -44,7 +43,6 @@ static void sdl_callback(void *userdata, uint8_t *stream, int len) {
     memset(stream + bytes_to_read, 0, len - bytes_to_read);
   }
 
-  SDL_UnlockAudio();
 }
 
 static void init_sdl_audio() {
