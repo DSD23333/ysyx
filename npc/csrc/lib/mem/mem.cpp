@@ -80,33 +80,33 @@ uint32_t ram_read(char MemOp, uint32_t Addr){
     return DataOut;
 }
 void ram_write(svBit WrEn, char MemOP, uint32_t DataIn, uint32_t Addr){
-    if(Addr == SERIAL_PORT){
-        putc((char)DataIn, stdout);
-        return;
-    }
-
-    Addr -= 0x80000000; //NOTE: conv to cpp array[idx]
-
     if(WrEn){
-        switch (MemOP) {
-            case 0b000:{
-                           ram[Addr] = (uint8_t)(uint32_t)DataIn;
-                           break;
-                       }
-            case 0b001:{
-                           ram[Addr + 0] = (uint8_t) ((uint32_t)DataIn >> 0);
-                           ram[Addr + 1] = (uint8_t) ((uint32_t)DataIn >> 8);
-                           break;
-                       }
-            case 0b010:{
-                           ram[Addr + 0] = (uint8_t) ((uint32_t)DataIn >> 0);
-                           ram[Addr + 1] = (uint8_t) ((uint32_t)DataIn >> 8);
-                           ram[Addr + 2] = (uint8_t) ((uint32_t)DataIn >> 16);
-                           ram[Addr + 3] = (uint8_t) ((uint32_t)DataIn >> 24);
-                           break;
-                       }
-            default:;
+        if(Addr == SERIAL_PORT){
+            putc((char)DataIn, stdout);
+            return;
         }
+
+        Addr -= 0x80000000; //NOTE: conv to cpp array[idx]
+
+            switch (MemOP) {
+                case 0b000:{
+                               ram[Addr] = (uint8_t)(uint32_t)DataIn;
+                               break;
+                           }
+                case 0b001:{
+                               ram[Addr + 0] = (uint8_t) ((uint32_t)DataIn >> 0);
+                               ram[Addr + 1] = (uint8_t) ((uint32_t)DataIn >> 8);
+                               break;
+                           }
+                case 0b010:{
+                               ram[Addr + 0] = (uint8_t) ((uint32_t)DataIn >> 0);
+                               ram[Addr + 1] = (uint8_t) ((uint32_t)DataIn >> 8);
+                               ram[Addr + 2] = (uint8_t) ((uint32_t)DataIn >> 16);
+                               ram[Addr + 3] = (uint8_t) ((uint32_t)DataIn >> 24);
+                               break;
+                           }
+                default:;
+            }
         
     }
 }
