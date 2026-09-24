@@ -5,6 +5,8 @@
 #include <cstdio>
 #include <assert.h>
 
+#include <color.h>
+
 
 // we set mem like nemu, we init with 0
 // NOTE!!!!! size = 0x8000 000 only 6 zero here
@@ -115,7 +117,8 @@ static void bin_read(char *filename, uint8_t *mem){
     fclose(f);
 }
 
-void init_mem(char *filename){
+void load_img(char *filename){
+    printf(GREEN "load img [%s]\n" RESET, filename);
     bin_read(filename, rom);
     bin_read(filename, ram);
 }

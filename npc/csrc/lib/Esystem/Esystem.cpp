@@ -34,7 +34,7 @@ int Esystem_check(){
 
         printf(YELLOW "====================================\n");
         printf("Esystem_flag = %d,\n" ,Esystem_flag);
-        printf("trap happened, break at %08x\n", top->PC);
+        printf("trap happened, break at [0x%08x]\n", top->PC);
         printf("====================================\n" RESET);
 
         if(top->registers[10] != 0){

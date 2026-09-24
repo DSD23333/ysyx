@@ -60,7 +60,7 @@ void cc(int step){
 int main(int argc, char** argv) {
     Verilated::commandArgs(argc, argv);
 
-    init_mem(argv[1]);
+    load_img(argv[1]);
     sim_init();
 
     top->clk = 0; // set 0 for a while
