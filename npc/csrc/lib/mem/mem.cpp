@@ -6,13 +6,14 @@
 #include <assert.h>
 
 #include <color.h>
+#include <device.h>
 
 
 // we set mem like nemu, we init with 0
 // NOTE!!!!! size = 0x8000 000 only 6 zero here
 // NOTE!!!!! size = 0x8000 000 only 6 zero here
 // NOTE!!!!! size = 0x8000 000 only 6 zero here
-static uint8_t rom[0x8000000] __attribute((aligned(4096))) = {0};
+// static uint8_t rom[0x8000000] __attribute((aligned(4096))) = {0};
 static uint8_t ram[0x8000000] __attribute((aligned(4096))) = {0};
 
 uint32_t rom_read(uint32_t Addr){
@@ -22,14 +23,22 @@ uint32_t rom_read(uint32_t Addr){
     }
 
     uint32_t inst = 0;
-        inst += (uint32_t)rom[Addr + 0] << 0;
-        inst += (uint32_t)rom[Addr + 1] << 8;
-        inst += (uint32_t)rom[Addr + 2] << 16;
-        inst += (uint32_t)rom[Addr + 3] << 24;
+        inst += (uint32_t)ram[Addr + 0] << 0;
+        inst += (uint32_t)ram[Addr + 1] << 8;
+        inst += (uint32_t)ram[Addr + 2] << 16;
+        inst += (uint32_t)ram[Addr + 3] << 24;
     return inst;
 }
 
 uint32_t ram_read(char MemOp, uint32_t Addr){
+    if(Addr == RTC_ADDR){
+        return get_time(0);
+
+    }else if (Addr == RTC_ADDR + 4) {
+        return get_time(1);
+    }
+
+
     Addr -= 0x80000000;
     if((uint32_t)Addr > 0x8000000){
         return 0;
@@ -71,12 +80,12 @@ uint32_t ram_read(char MemOp, uint32_t Addr){
     return DataOut;
 }
 void ram_write(svBit WrEn, char MemOP, uint32_t DataIn, uint32_t Addr){
-        if(Addr == 0x10000000){
-            putchar(DataIn);
-            return;
-        }
+    if(Addr == SERIAL_PORT){
+        putc((char)DataIn, stdout);
+        return;
+    }
 
-    Addr -= 0x80000000;
+    Addr -= 0x80000000; //NOTE: conv to cpp array[idx]
 
     if(WrEn){
         switch (MemOP) {
@@ -124,6 +133,7 @@ static void bin_read(char *filename, uint8_t *mem){
 
 void load_img(char *filename){
     printf(GREEN "load img [%s]\n" RESET, filename);
-    bin_read(filename, rom);
+    // bin_read(filename, rom);
     bin_read(filename, ram);
+    printf(GREEN "load img done!\n" RESET);
 }

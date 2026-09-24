@@ -2,6 +2,8 @@ AM_SRCS := platform/npc/trm.c \
            platform/npc/ioe.c \
            platform/npc/timer.c \
            platform/npc/input.c \
+           platform/npc/audio.c
+
 #NOTE: mpe.c is += in riscv32e-npc.mk
 
 CFLAGS    += -fdata-sections -ffunction-sections

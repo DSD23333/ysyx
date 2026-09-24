@@ -15,7 +15,10 @@ Vtop* top; // make this available to Esystem.cpp
 void step_and_dump_wave() {
     top->eval();
     contextp->timeInc(1);
-    tfp->dump(contextp->time());
+
+
+    //TODO: use macro to open this
+    // tfp->dump(contextp->time());
 }
 
 void sim_init() {
@@ -68,6 +71,7 @@ int main(int argc, char** argv) {
     cc(2);
     top->rst = 0;
 
+    printf(GREEN "start to run the program\n" RESET);
     cc(-1);
 
     sim_exit();

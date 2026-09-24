@@ -4,9 +4,9 @@
 #include ISA_H
 
 
-#define SERIAL_PORT     0x1000000
+#define SERIAL_PORT     0x10000000
 // #define KBD_ADDR        
-// #define RTC_ADDR        
+#define RTC_ADDR        0xa0000048
 // #define VGACTL_ADDR     
 // #define AUDIO_ADDR      
 // #define DISK_ADDR       
