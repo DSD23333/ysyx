@@ -41,7 +41,7 @@ void cc(int step){
     while (step != -1 ? step : 1) {
         // ============== OLD CLK CC ENDING ==========
         top->clk = 1;
-        top->eval(); // NextPC -> PC data -> GPR RAM  new_inst decode
+        top->eval(); // NextPC -> PC data -> GPR RAM  new_inst decoding
 
         // ============== NEW CLK CC =================
         if(Esystem_check() == NEED_BREAK){break;}

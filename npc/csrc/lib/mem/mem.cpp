@@ -71,6 +71,11 @@ uint32_t ram_read(char MemOp, uint32_t Addr){
     return DataOut;
 }
 void ram_write(svBit WrEn, char MemOP, uint32_t DataIn, uint32_t Addr){
+        if(Addr == 0x10000000){
+            putchar(DataIn);
+            return;
+        }
+
     Addr -= 0x80000000;
 
     if(WrEn){

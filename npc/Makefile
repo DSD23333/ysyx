@@ -6,6 +6,11 @@ endif
 
 # make var from cmd
 IMAGE :=
+VALGRIND :=
+ifeq ($(VALGRIND), y)
+is_valgrind = valgrind --
+endif
+
 
 
 TOP=top
@@ -17,9 +22,6 @@ SIM_CSRCS_CPP   += $(shell find $(WORKDIR)/csrc-tool -name "*.c" -or -name "*.cp
 SIM_CSRCS_INCLUDE      = $(WORKDIR)/csrc/include
 SIM_CSRCS_TOOL_INCLUDE = $(WORKDIR)/csrc-tool/include
 
-debug:
-	@echo $(SIM_CSRCS_CPP)
-	@echo $(SIM_CSRCS_H_DIR)
 
 VERI_OUTPUT = $(WORKDIR)/veri_output
 
@@ -50,7 +52,8 @@ build: verilate
 .PHONY:sim
 sim: build
 	$(info $(RED)running...$(RESET))
-	$(VERI_OUTPUT)/V$(TOP) $(IMAGE)
+
+	$(is_valgrind) $(VERI_OUTPUT)/V$(TOP) $(IMAGE)
 
 wave:
 	$(info $(RED)showing wave...$(RESET))
