@@ -1,4 +1,5 @@
 #include <am.h>
+#include <npc.h>
 #include <klib-macros.h>
 
 extern char _heap_start;
