@@ -7,13 +7,10 @@ AS = minirv-gcc
 CXX = minirv-g++
 
 CFLAGS  += -DISA_H=\"riscv/riscv.h\"
+CFLAGS  += -I$(AM_HOME)/am/src/riscv/npc/libgcc
 
 COMMON_CFLAGS += -march=rv32e_zicsr -mabi=ilp32e  # overwrite
 LDFLAGS       += -melf32lriscv                    # overwrite
-
-#TODO: the addtional flags below need to be managered better
-#NOTE: these flags is for riscv-test div.S
-ASFLAGS += -DUSE_SOFT_DIV
 
 AM_SRCS += riscv/npc/libgcc/div.S \
            riscv/npc/libgcc/muldi3.S \

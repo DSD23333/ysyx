@@ -13,7 +13,7 @@
 // NOTE!!!!! size = 0x8000 000 only 6 zero here
 // NOTE!!!!! size = 0x8000 000 only 6 zero here
 // NOTE!!!!! size = 0x8000 000 only 6 zero here
-// static uint8_t rom[0x8000000] __attribute((aligned(4096))) = {0};
+static uint8_t rom[0x8000000] __attribute((aligned(4096))) = {0};
 static uint8_t ram[0x8000000] __attribute((aligned(4096))) = {0};
 
 uint32_t rom_read(uint32_t Addr){
@@ -23,10 +23,10 @@ uint32_t rom_read(uint32_t Addr){
     }
 
     uint32_t inst = 0;
-        inst += (uint32_t)ram[Addr + 0] << 0;
-        inst += (uint32_t)ram[Addr + 1] << 8;
-        inst += (uint32_t)ram[Addr + 2] << 16;
-        inst += (uint32_t)ram[Addr + 3] << 24;
+        inst += (uint32_t)rom[Addr + 0] << 0;
+        inst += (uint32_t)rom[Addr + 1] << 8;
+        inst += (uint32_t)rom[Addr + 2] << 16;
+        inst += (uint32_t)rom[Addr + 3] << 24;
     return inst;
 }
 
@@ -133,7 +133,7 @@ static void bin_read(char *filename, uint8_t *mem){
 
 void load_img(char *filename){
     printf(GREEN "load img [%s]\n" RESET, filename);
-    // bin_read(filename, rom);
+    bin_read(filename, rom);
     bin_read(filename, ram);
     printf(GREEN "load img done!\n" RESET);
 }
