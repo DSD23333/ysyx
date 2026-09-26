@@ -99,6 +99,7 @@ static void checkregs(CPU_state *ref, vaddr_t pc) {
   }
 }
 
+//NOTE: in parent level code, they will pass dut's PC and dut's next pc
 void difftest_step(vaddr_t pc, vaddr_t npc) {
   CPU_state ref_r;
 
