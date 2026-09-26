@@ -7,7 +7,7 @@
 
 //NOTE: mem func start
 void *memset(void *s, int c, size_t n) {
-    unsigned char fill = (unsigned char) c;
+    unsigned char fill = (unsigned char)c;
     unsigned char *p = (unsigned char *)s;
     for(size_t i = 0; i < n; i++){
         *(p+i) = fill;
@@ -15,17 +15,20 @@ void *memset(void *s, int c, size_t n) {
     return s;
 }
 
-void *memcpy(void *out, const void *in, size_t n) {
-    unsigned char * p1 = (unsigned char *)out;
-    unsigned char * p2 = (unsigned char *)in;
+void *memcpy(void *dst, const void *src, size_t n) {
+    unsigned char * p1 = (unsigned char *)dst;
+    unsigned char * p2 = (unsigned char *)src;
     for(size_t i = 0; i < n; i++){
         *(p1+i) = *(p2+i);
     }
-    return out;
+    return dst;
 }
 
 // 222111      --src
-//    222111   --dest
+//    222111   --dst
+//
+//      222111 --src
+// 222111      --dst
 void *memmove(void *dst, const void *src, size_t n) {
     unsigned char *d = (unsigned char *)dst;
     const unsigned char *s = (const unsigned char *)src;
@@ -42,9 +45,8 @@ void *memmove(void *dst, const void *src, size_t n) {
     return dst;
 }
 
-void *mempcpy(void *out, const void *src, size_t n){
-    out = memcpy(out, src, n);
-    return (char *)out + n;
+void *mempcpy(void *dst, const void *src, size_t n){
+    return memcpy(dst, src, n) + n;
 }
 
 int memcmp(const void *s1, const void *s2, size_t n) {
@@ -59,6 +61,9 @@ int memcmp(const void *s1, const void *s2, size_t n) {
     return 0;
 }
 //NOTE: mem func end
+
+
+
 
 //NOTE: str func start
 size_t strlen(const char *s) {
