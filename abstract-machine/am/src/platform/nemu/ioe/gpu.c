@@ -7,9 +7,9 @@ static int win_size_w;
 static int win_size_h;
 void __am_gpu_init() {
     // NOTE: when GPU is undef in nemu this casue read mem problem
-    uint32_t size_data = inl(VGACTL_ADDR);
-    win_size_w = (int32_t)(         size_data >> 16);
-    win_size_h = (int32_t)(uint16_t)size_data;
+    // uint32_t size_data = inl(VGACTL_ADDR);
+    // win_size_w = (int32_t)(         size_data >> 16);
+    // win_size_h = (int32_t)(uint16_t)size_data;
 }
 
 void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {
@@ -23,6 +23,10 @@ void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {
 // AM_DEVREG(11, GPU_FBDRAW,   WR, int x, y; void *pixels; int w, h; bool sync);
 // x y is start point, w h is block size 
 void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
+
+    uint32_t size_data = inl(VGACTL_ADDR);
+    win_size_w = (int32_t)(         size_data >> 16);
+    win_size_h = (int32_t)(uint16_t)size_data;
 
     if(ctl->pixels != NULL){
         uint32_t *pixels = ctl->pixels;
