@@ -36,10 +36,6 @@ NEMU_EXEC := $(BINARY) $(ARGS) $(IMG)
 #NOTE: plz call run-env in kernel side Makefile to avoid threads problem
 run-env: $(BINARY) $(DIFF_REF_SO)
 
-# run: run-env
-# 	$(call git_commit, "run NEMU")
-# 	$(NEMU_EXEC)
-
 run:
 	$(call git_commit, "run NEMU")
 	$(NEMU_EXEC)
