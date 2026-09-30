@@ -6,67 +6,52 @@
 //NOTE: these code is RISCV ISA depend maybe we need to fix this
 //NOTE: these code is RISCV ISA depend maybe we need to fix this
 
-#define gpr_cpunt MUXDEF(CONFIG_RVE, 16, 32)
+#define gpr_count MUXDEF(CONFIG_RVE, 16, 32)
 
 struct state_node {
     vaddr_t jb_addr;
-    word_t gpr[gpr_cpunt];
+    word_t gpr[gpr_count];
     struct state_node *next;
 };
 typedef struct state_node state_node;
 
 static state_node *head_node = NULL;
-static state_node *end_node = NULL;
-static state_node *end_sentinel = NULL; //TODO: we need to set end_sentinel->next = NULL
 
 void init_dead_loop(){
 }
 
 extern CPU_state cpu;
+//NOTE: this is not my first verison, but i want to make my linked list better
+// and AI said we can just insert the new node to head since we just need a pool and we dont care the inner order
+// so we only need to maintain the *head_node
 static void check_or_add(Decode *s){
-    if(head_node == NULL){
-        state_node *new = calloc(1, sizeof(state_node));
-        new->jb_addr = s -> pc;
-        for(int i = 0; i < gpr_cpunt; i++){
-            new->gpr[i] = cpu.gpr[i];
-        }
-
-        head_node = new;
-        end_node  = new;
-        new -> next = end_sentinel;
-        return;
-    }
-
-    state_node *check_head = head_node;
-    while (check_head -> next != NULL){
-        if(s->pc == check_head->jb_addr){
-            bool diff = 0;
-            for(int i = 0; i < gpr_cpunt; i++){
-                if(cpu.gpr[i] != check_head->gpr[i]){
-                    diff = 1;
+state_node *curr = head_node;
+    while (curr != NULL) {
+        if (curr->jb_addr == s->pc) {
+            bool diff = false;
+            for (int i = 0; i < gpr_count; i++) {
+                if (cpu.gpr[i] != curr->gpr[i]) {
+                    diff = true;
+                    break;
                 }
             }
-            if(diff == 1){
-                check_head = check_head ->next;
-                continue;
-            }else{
+
+            if (!diff) {
                 set_nemu_state(NEMU_STOP, s->pc, 1);
                 return;
             }
-        }else {
-            check_head = check_head ->next;
-            continue;
         }
+        curr = curr->next;
     }
 
     state_node *new = calloc(1, sizeof(state_node));
     new->jb_addr = s -> pc;
-    for(int i = 0; i < gpr_cpunt; i++){
+    for(int i = 0; i < gpr_count; i++){
         new->gpr[i] = cpu.gpr[i];
     }
-    end_node -> next = new;
-    end_node = new;
-    new->next = end_sentinel;
+
+    new->next = head_node;
+    head_node = new;
 }
 
 //NOTE: when we run this func in parent level code, we have already execu the jump or branch inst
