@@ -67,7 +67,7 @@ typedef struct {
 
 
 
-// decode
+// decode info
 typedef struct {
   uint8_t inst[16];
   uint8_t *p_inst;

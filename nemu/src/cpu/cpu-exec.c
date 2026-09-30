@@ -188,7 +188,7 @@ void cpu_exec(uint64_t n) {
     g_timer += timer_end - timer_start;
 
     switch (nemu_state.state) {
-        case NEMU_STOP: Log("watchpoint may update plz check"); break;
+        case NEMU_STOP: printf("watchpoint may update, or we enter a dead loop, plz check\n"); break;
         case NEMU_RUNNING: nemu_state.state = NEMU_STOP; break;
 
         case NEMU_END: case NEMU_ABORT:
