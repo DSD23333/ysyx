@@ -275,10 +275,11 @@ void init_sdb() {
     init_regex();
     init_wp_pool();
 
-    IFDEF(CONFIG_IRINGBUF, init_itrace());
-    IFDEF(CONFIG_MRINGBUF, init_mtrace());
-    IFDEF(CONFIG_FTRACE,   init_ftrace());
-    IFDEF(CONFIG_DTRACE,   init_dtrace());
+    IFDEF(CONFIG_IRINGBUF,      init_itrace());
+    IFDEF(CONFIG_MRINGBUF,      init_mtrace());
+    IFDEF(CONFIG_FTRACE,        init_ftrace());
+    IFDEF(CONFIG_DTRACE,        init_dtrace());
+    IFDEF(CONFIG_DEAD_LOOP_CAP, init_dead_loop());
 }
 
 void sdb_mainloop() {

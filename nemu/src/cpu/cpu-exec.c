@@ -54,20 +54,22 @@ int is_device = 0;
 static void trace(Decode *_this, vaddr_t dnpc)__attribute_used__;
 static void trace(Decode *_this, vaddr_t dnpc) {
 
-    // stdout
+    // stdout when step num not too much
     if (g_print_step) { IFDEF(CONFIG_ITRACE, puts(_this->logbuf)); }
 
-    // Log
+    // Log the inst
 #if defined CONFIG_LOG
     if(g_nr_guest_inst >= CONFIG_TRACE_START && g_nr_guest_inst <= CONFIG_TRACE_END){
         log_write("%s\n", _this->logbuf);
     }
 #endif
 
-    // itrace
-    IFDEF(CONFIG_ITRACE, itrace(_this->logbuf));
+    IFDEF(CONFIG_DEAD_LOOP_CAP, dead_loop_check(_this));
 
-#if defined CONFIG_MTRACE
+    // itrace
+    IFDEF(CONFIG_IRINGBUF, itrace(_this->logbuf));
+
+#if defined CONFIG_MRINGBUF
     if(is_mem_op == 1) {
         mtrace(_this->logbuf);
         is_mem_op = 0; // reset!
@@ -95,7 +97,7 @@ static void exec_once(Decode *s, vaddr_t pc) {
     s->pc = pc;
     s->snpc = pc;
     isa_exec_once(s); // this go to ISA level code to handle, diff isa has diff way
-    cpu.pc = s->dnpc; // always use dnpc to update
+    cpu.pc = s->dnpc; // always use dnpc to update NOTE: the s->pc has not updated which can serve as old pc in trace or check func
 
 #ifdef CONFIG_ITRACE
     char *p = s->logbuf;

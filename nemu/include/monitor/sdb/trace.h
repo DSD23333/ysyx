@@ -18,10 +18,11 @@ void init_ftrace();
 void ftrace(Decode *s);
 void print_ftrace();
 
-//TODO: dtrace
 void init_dtrace();
 void dtrace(const char *name, char *logbuf);
 void print_dtrace();
 
+void init_dead_loop();
+void dead_loop_check(Decode *s);
 
 #endif
