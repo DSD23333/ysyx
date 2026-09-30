@@ -15,7 +15,7 @@
 
 #include <common.h>
 
-extern uint64_t g_nr_guest_inst;
+extern uint64_t g_nr_guest_inst; //NOTE: current inst count
 
 #ifndef CONFIG_TARGET_AM
 FILE *log_fp = NULL;
@@ -30,9 +30,8 @@ void init_log(const char *log_file) {
   Log("Log is written to %s", log_file ? log_file : "stdout");
 }
 
-// if out of range def in menuconfig, do not log in.
+// NOTE: using inst count to decide whether to LOG also influence nemu system info
 bool log_enable() {
-  return MUXDEF(CONFIG_TRACE, (g_nr_guest_inst >= CONFIG_TRACE_START) &&
-         (g_nr_guest_inst <= CONFIG_TRACE_END), false);
+  return MUXDEF(CONFIG_LOG, true, false);
 }
 #endif

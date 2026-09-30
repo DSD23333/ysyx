@@ -130,14 +130,19 @@ config TRACE
   bool "Enable tracer"
   default y
 
-config TRACE_START
+config LOG
   depends on TRACE
-  int "When tracing is enabled (unit: number of instructions)"
+  bool "enable log"
+  default n
+
+config TRACE_START
+  depends on LOG
+  int "where the inst log is enabled (unit: number of instructions)"
   default 0
 
 config TRACE_END
-  depends on TRACE
-  int "When tracing is disabled (unit: number of instructions)"
+  depends on LOG
+  int "Where the inst log is disabled (unit: number of instructions)"
   default 10000
 
 config ITRACE
@@ -145,19 +150,15 @@ config ITRACE
   bool "Enable instruction tracer"
   default y
 
-config ITRACE_COND
-  depends on ITRACE
-  bool "Only trace instructions when the condition is true"
-  default y
 
 config IRINGBUF
   depends on ITRACE
-  bool "set a ring buf to store recent inst"
+  bool "trace recent inst"
   default n
 
 config MRINGBUF
   depends on ITRACE
-  bool "set a ring buf to store recent inst which contain mem operation"
+  bool "trace recent inst with mem op"
   default n
 
 config FTRACE
@@ -171,6 +172,7 @@ config DTRACE
   default n
 
 config DEAD_LOOP_CAP
+    depends on TRACE
   bool "catch the dead loop code"
   default n
 

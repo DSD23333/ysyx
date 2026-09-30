@@ -58,7 +58,11 @@ static void trace(Decode *_this, vaddr_t dnpc) {
     if (g_print_step) { IFDEF(CONFIG_ITRACE, puts(_this->logbuf)); }
 
     // Log
-    IFDEF(CONFIG_ITRACE_COND, log_write("%s\n", _this->logbuf));
+#if defined CONFIG_LOG
+    if(g_nr_guest_inst >= CONFIG_TRACE_START && g_nr_guest_inst <= CONFIG_TRACE_END){
+        log_write("%s\n", _this->logbuf);
+    }
+#endif
 
     // itrace
     IFDEF(CONFIG_ITRACE, itrace(_this->logbuf));
@@ -154,6 +158,7 @@ static void statistic() {
     else Log("Finish running in less than 1 us and can not calculate the simulation frequency");
 }
 
+//NOTE: this is used in debug.h (ASSERT macro)
 void assert_fail_msg() {
     isa_reg_display();
     statistic();
