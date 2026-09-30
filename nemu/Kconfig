@@ -170,6 +170,10 @@ config DTRACE
   bool "trace the device"
   default n
 
+config DEAD_LOOP_CAP
+  bool "catch the dead loop code"
+  default n
+
 config DIFFTEST
   depends on TARGET_NATIVE_ELF
   bool "Enable differential testing"
