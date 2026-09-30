@@ -4,7 +4,7 @@ endif
 
 -include ~/script/make/color.mk
 
-# make var from cmd
+# var from cmd
 IMAGE :=
 VALGRIND :=
 ifeq ($(VALGRIND), y)
@@ -18,9 +18,7 @@ WORKDIR = $(shell pwd)
 
 VSRCS = $(shell find $(WORKDIR)/vsrc -name "*.v")
 SIM_CSRCS_CPP   += $(shell find $(WORKDIR)/csrc      -name "*.c" -or -name "*.cpp")
-SIM_CSRCS_CPP   += $(shell find $(WORKDIR)/csrc-tool -name "*.c" -or -name "*.cpp")
 SIM_CSRCS_INCLUDE      = $(WORKDIR)/csrc/include
-SIM_CSRCS_TOOL_INCLUDE = $(WORKDIR)/csrc-tool/include
 
 
 VERI_OUTPUT = $(WORKDIR)/veri_output
@@ -31,6 +29,7 @@ lint:
 	$(foreach i, $(VSRCS), $(info $(notdir $(i))))
 	@verilator --lint-only $(VSRCS)
 
+# TODO: make verilate silence when building final executbale file
 .PHONY:verilate
 verilate: $(VSRCS) $(SIM_CSRCS)
 	$(info $(RED)verilate...$(RESET))
@@ -43,6 +42,7 @@ verilate: $(VSRCS) $(SIM_CSRCS)
 		--Mdir $(VERI_OUTPUT)
 
 
+# TODO: why bear is useless
 .PHONY:build
 build: verilate
 	$(info $(RED)building final cpp executbale file...$(RESET))

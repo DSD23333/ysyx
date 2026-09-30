@@ -3,7 +3,7 @@
 #include "verilated_fst_c.h"
 
 #include <cstdio>
-#include <mem.h>
+#include <memory/mem.h>
 #include <Esystem.h>
 #include <color.h>
 
@@ -17,7 +17,7 @@ void step_and_dump_wave() {
     contextp->timeInc(1);
 
 
-    //TODO: use macro to open this
+    //TODO: use macro in Kconfig to open this
     // tfp->dump(contextp->time());
 }
 

@@ -6,7 +6,7 @@
 #include <assert.h>
 
 #include <color.h>
-#include <device.h>
+#include <device/device.h>
 
 
 // we set mem like nemu, we init with 0
