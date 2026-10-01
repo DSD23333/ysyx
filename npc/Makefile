@@ -15,7 +15,7 @@ endif
 TOP=top
 WORKDIR = $(shell pwd)
 SUB_MK_DIR = $(WORKDIR)/scripts
--include $(SUB_MK_DIR)/color.mk
+-include $(WORKDIR)/tools/color.mk
 -include $(SUB_MK_DIR)/config.mk
 
 VSRCS = $(shell find $(WORKDIR)/vsrc -name "*.v")
