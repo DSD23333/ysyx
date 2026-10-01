@@ -1,12 +1,10 @@
-mainmenu "My Project Configuration"
+mainmenu "My NPC Configuration"
 
-config USE_FEATURE_A
-    bool "Enable Feature A"
-    default y
-    help
-      Enables Feature A in the C project.
+config DUMP_WAVE
+    bool "record the wave info when sim"
+    default n
 
-config FEATURE_B_SIZE
-    int "Buffer size for Feature B"
-    default 1024
+config VALGRIND
+    bool "run the cpp executable file with valgrind"
+    default n
 

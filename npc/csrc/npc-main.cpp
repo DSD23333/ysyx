@@ -3,6 +3,7 @@
 #include "verilated_fst_c.h"
 
 #include <cstdio>
+#include <generated/autoconf.h>
 #include <memory/mem.h>
 #include <Esystem.h>
 #include <color.h>
