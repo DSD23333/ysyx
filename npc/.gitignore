@@ -1,7 +1,9 @@
 *.*
 *
+
 !*/
 !Makefile
+!Kconfig
 !*.mk
 !*.[cSh]
 !*.v
@@ -9,9 +11,8 @@
 !*.cpp
 !.gitignore
 !README.md
-build/
 
-# new setting
-logs
-*output
-!/constr/*
+include/config
+include/generated
+build/
+veri_output

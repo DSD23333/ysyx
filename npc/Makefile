@@ -2,7 +2,6 @@ ifeq ($(MAKECMDGOALS),)
 $(error No target specified. Please specify a target like "make build" or "make clean")
 endif
 
--include ~/script/make/color.mk
 
 # var from cmd
 IMAGE :=
@@ -12,13 +11,16 @@ is_valgrind = valgrind --
 endif
 
 
-
+# setting proj dir info
 TOP=top
 WORKDIR = $(shell pwd)
+SUB_MK_DIR = $(WORKDIR)/scripts
+-include $(SUB_MK_DIR)/color.mk
+-include $(SUB_MK_DIR)/config.mk
 
 VSRCS = $(shell find $(WORKDIR)/vsrc -name "*.v")
-SIM_CSRCS_CPP   += $(shell find $(WORKDIR)/csrc      -name "*.c" -or -name "*.cpp")
-SIM_CSRCS_INCLUDE      = $(WORKDIR)/csrc/include
+SIM_CSRCS   += $(shell find $(WORKDIR)/csrc      -name "*.c" -or -name "*.cpp")
+SIM_CSRCS_INCLUDE      = $(WORKDIR)/include
 
 
 VERI_OUTPUT = $(WORKDIR)/veri_output
@@ -36,9 +38,9 @@ verilate: $(VSRCS) $(SIM_CSRCS)
 	@mkdir -p $(VERI_OUTPUT)
 	@verilator --top-module $(TOP)\
 		-Wall --trace-fst --x-assign 0 --x-initial 0\
-		-CFLAGS "-g -I $(SIM_CSRCS_INCLUDE) -I $(SIM_CSRCS_TOOL_INCLUDE)" \
+		-CFLAGS "-g -I $(SIM_CSRCS_INCLUDE)" \
 		-cc $(VSRCS)\
-		--exe $(SIM_CSRCS_CPP)\
+		--exe $(SIM_CSRCS)\
 		--Mdir $(VERI_OUTPUT)
 
 
