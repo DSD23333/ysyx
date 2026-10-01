@@ -22,9 +22,9 @@ static int parse_args(int argc, char *argv[]) {
   };
   int o;
 
-  while ( (o = getopt_long(argc, argv, "-l:", table, NULL)) != -1) {
+  while ( (o = getopt_long(argc, argv, "-i:", table, NULL)) != -1) {
     switch (o) {
-      case '1': img_file = optarg; break;
+      case 'i': img_file = optarg; break;
       default:
         printf("Usage: %s [OPTION...] IMAGE [args]\n\n", argv[0]);
         printf("\t-l,--log=FILE           log target input\n");

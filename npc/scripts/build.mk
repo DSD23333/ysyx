@@ -7,6 +7,7 @@ VSRCS = $(shell find $(WORK_DIR)/vsrc -name "*.v")
 SIM_CSRCS   += $(shell find $(WORK_DIR)/csrc      -name "*.c" -or -name "*.cpp")
 SIM_CSRCS_INCLUDE      = $(WORK_DIR)/include
 
+SIM_CSRCS_LIBS += -lreadline
 
 .PHONY:lint
 lint:
@@ -20,10 +21,14 @@ verilate: $(VSRCS) $(SIM_CSRCS)
 	@verilator --top-module $(TOP)\
 		-Wall --trace-fst --x-assign 0 --x-initial 0\
 		-CFLAGS "-g -I $(SIM_CSRCS_INCLUDE)" \
+		-LDFLAGS $(SIM_CSRCS_LIBS) \
 		-cc $(VSRCS)\
 		--exe $(SIM_CSRCS)\
 		--Mdir $(VERI_OUTPUT)
 
+
+.DEFAULT_GOAL = app
+app: $(BINARY)
 
 $(BINARY): verilate
 	$(info $(RED)building final cpp executbale file...$(RESET))

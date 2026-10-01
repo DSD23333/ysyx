@@ -43,6 +43,7 @@ int Esystem_check(){
 
     if(top->rst == 0 && Esystem_flag != 0) {
         need_break = 1;
+        npc_state.state = NPC_END;
 
         printf(YELLOW "====================================\n");
         printf("Esystem_flag = %d,\n" ,Esystem_flag);

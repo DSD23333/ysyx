@@ -6,11 +6,13 @@ ifeq ($(CONFIG_VALGRIND), y)
 is_valgrind = valgrind --
 endif
 
+ARGS = -i $(IMAGE)
+
 
 .PHONY:sim
 sim: $(BINARY)
 	$(info $(RED)running...$(RESET))
-	$(is_valgrind) $(BINARY) $(IMAGE)
+	$(is_valgrind) $(BINARY) $(ARGS)
 
 wave:
 	$(info $(RED)showing wave...$(RESET))
