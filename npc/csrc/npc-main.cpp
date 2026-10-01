@@ -53,6 +53,7 @@ void cc(int step){
         step_and_dump_wave();
 
         top->clk = 0;
+
         step_and_dump_wave();
 
         if(step != -1) step --;
@@ -61,29 +62,38 @@ void cc(int step){
 
 
 // =================== main =============================
-int main(int argc, char** argv) {
-    Verilated::commandArgs(argc, argv);
+// int main(int argc, char** argv) {
+//     Verilated::commandArgs(argc, argv);
+//
+//     load_img(argv[1]);
+//     sim_init();
+//
+//     top->clk = 0; // set 0 for a while
+//     top->rst = 1;
+//     cc(2);
+//     top->rst = 0;
+//
+//     printf(GREEN "start to run the program\n" RESET);
+//     cc(-1);
+//
+//     sim_exit();
+//     return is_bad_trap();
+// }
 
-    load_img(argv[1]);
-    sim_init();
 
-    top->clk = 0; // set 0 for a while
-    top->rst = 1;
-    cc(2);
-    top->rst = 0;
 
-    printf(GREEN "start to run the program\n" RESET);
-    cc(-1);
 
-    sim_exit();
-    return is_bad_trap();
+
+
+void init_monitor(int, char *[]);
+void engine_start();
+int is_exit_status_bad();
+
+int main(int argc, char *argv[]) {
+  init_monitor(argc, argv);
+  engine_start();
+  return is_exit_status_bad();
 }
-
-
-
-
-
-
 
 
 
