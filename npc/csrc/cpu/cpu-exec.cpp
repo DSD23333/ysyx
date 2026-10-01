@@ -17,7 +17,7 @@ static void step_and_dump_wave() {
     top->eval();
     contextp->timeInc(1);
 
-    //TODO: use macro in Kconfig to open this
+    // TODO: use macro in Kconfig to open this
     // tfp->dump(contextp->time());
 }
 
@@ -41,7 +41,9 @@ void exec_once(){
 static void execute(uint64_t n){
     for (;n > 0; n --) {
         exec_once();
-        if (npc_state.state != NPC_RUNNING) return;
+        if (npc_state.state != NPC_RUNNING){
+            return;
+        } 
     }
 }
 

@@ -1,6 +1,11 @@
 #include <stdint.h>
+#include "Vtop.h"
+#include "verilated.h"
+#include <Vtop__Dpi.h>
 
 #include <utils.h>
+#include <cstdio>
+#include <color.h>
 
 void set_npc_state(int state, uint32_t pc, int halt_ret) {
     //TODO:
@@ -10,15 +15,11 @@ void set_npc_state(int state, uint32_t pc, int halt_ret) {
     npc_state.halt_ret = halt_ret;
 }
 
-#include "Vtop.h"
-#include "verilated.h"
-#include <Vtop__Dpi.h>
-#include <cstdio>
-#include <color.h>
 
 extern Vtop* top;
 int Esystem_flag = 0;
 void Esystem_set(char Esystem){
+    printf("ebreak\n");
     switch (Esystem) {
         case 0x01: {
             // TODO ecall

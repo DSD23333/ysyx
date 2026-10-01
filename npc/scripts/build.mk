@@ -32,4 +32,4 @@ app: $(BINARY)
 
 $(BINARY): verilate
 	$(info $(RED)building final cpp executbale file...$(RESET))
-	@bear -- make -C $(VERI_OUTPUT) -f V$(TOP).mk V$(TOP)
+	@bear --append -- make -C $(VERI_OUTPUT) -f V$(TOP).mk V$(TOP)
