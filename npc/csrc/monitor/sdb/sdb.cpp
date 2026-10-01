@@ -1,8 +1,10 @@
 #include <readline/readline.h>
 #include <readline/history.h>
+#include <stdlib.h>
 
 #include <macro.h>
-#include <stdlib.h>
+#include <cpu/cpu.h>
+#include <utils.h>
 
 static char* rl_gets() {
   static char *line_read = NULL;
@@ -26,6 +28,12 @@ static int cmd_c(char *args) {
   return 0;
 }
 
+static int cmd_q(char *args) {
+    npc_state.state = NPC_QUIT;
+    sim_exit();
+    return 0;
+}
+
 static struct {
   const char *name;
   const char *description;
@@ -33,11 +41,14 @@ static struct {
 
 } cmd_table [] = {
   { "c", "Continue the execution of the program", cmd_c },
+  { "q", "quit the NPC", cmd_q },
 };
 
 #define NR_CMD ARRLEN(cmd_table)
 
-
+void init_sdb(){
+     sim_init();
+}
 
 void sdb_mainloop() {
   for (char *str; (str = rl_gets()) != NULL; ) {

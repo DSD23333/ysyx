@@ -13,8 +13,8 @@
 * See the Mulan PSL v2 for more details.
 ***************************************************************************************/
 
-#ifndef __CPU_CPU_H__
-#define __CPU_CPU_H__
+#ifndef __cpu_cpu_h__
+#define __cpu_cpu_h__
 
 #include <common.h>
 
@@ -23,8 +23,8 @@ void cpu_exec(uint64_t n);
 void set_nemu_state(int state, vaddr_t pc, int halt_ret);
 void invalid_inst(vaddr_t thispc);
 
-#define NEMUTRAP(thispc, code) set_nemu_state(NEMU_END, thispc, code)
-#define NEMUABORT(thispc, code) set_nemu_state(NEMU_ABORT, thispc, code)
-#define INV(thispc) invalid_inst(thispc)
+#define nemutrap(thispc, code) set_nemu_state(nemu_end, thispc, code)
+#define nemuabort(thispc, code) set_nemu_state(nemu_abort, thispc, code)
+#define inv(thispc) invalid_inst(thispc)
 
 #endif

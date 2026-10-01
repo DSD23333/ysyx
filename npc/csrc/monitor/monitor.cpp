@@ -3,8 +3,10 @@
 #include <assert.h>
 #include <getopt.h>
 
+#include <color.h>
+
 static void welcome() {
-    printf("welcome to NPC\n");
+    printf(GREEN "welcome to NPC\n" RESET);
 }
 
 

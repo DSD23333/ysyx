@@ -1,6 +1,6 @@
 #include <utils.h>
 
-//TODO: this is default setting when program starts
+//NOTE: this is default setting when program starts
 NPCState nemu_state = { .state = NPC_STOP };
 
 int is_exit_status_bad() {

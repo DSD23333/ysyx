@@ -12,5 +12,11 @@ typedef struct {
 } NPCState;
 
 extern NPCState npc_state;
+void set_npc_state(int state, uint32_t pc, int halt_ret);
+
+// NOTE: for esystem call
+void Esystem_handle(char Esystem);
+int is_bad_trap();
+int Esystem_check();
 
 #endif
