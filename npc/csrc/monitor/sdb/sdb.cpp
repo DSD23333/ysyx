@@ -81,7 +81,7 @@ static struct {
   { "q", "quit the NPC", cmd_q },
   { "si", "step N", cmd_si },
   { "x", "scan mem around addr N", cmd_x },
-  { "info", "show info of reg or wp", cmd_info },
+  { "info", "show info of reg, p, or wp", cmd_info },
 };
 
 #define NR_CMD ARRLEN(cmd_table)

@@ -15,17 +15,13 @@
 
 #include "debug.h"
 #include "macro.h"
-#include <assert.h>
 #include <isa.h>
-#include <readline/readline.h>
 #include <regex.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <sys/cdefs.h>
 #include <memory/paddr.h>
-#include <sys/types.h>
 
 #define TYPE(idx) tokens[idx].type
 #define isop(x) ((tokens[x].type == TK_ADD)||\
@@ -416,7 +412,7 @@ word_t expr(char *e, bool *success) {
       return -1;
     }
     else {
-      // printf("res = %u\n", res);
+      printf("res = %u\n", res);
       return res;
     }
   }
