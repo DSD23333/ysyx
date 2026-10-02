@@ -4,6 +4,7 @@
 
 #include <macro.h>
 #include <cpu/cpu.h>
+#include <memory/mem.h>
 #include <monitor/arg_parser.h>
 #include <utils.h>
 
@@ -38,6 +39,17 @@ static int cmd_si(char *args){
     }
     return 0;
 }
+static int cmd_x(char *args) {
+    int num;
+    uint32_t addr;
+    if(parse(args, "dx", &num, &addr) == 0){
+        scan_mem(num, addr);
+    }
+    else{
+        printf("error in parsing\n");
+    }
+  return 0;
+}
 
 static int cmd_q(char *args) {
     npc_state.state = NPC_QUIT;
@@ -53,7 +65,8 @@ static struct {
 } cmd_table [] = {
   { "c", "Continue the execution of the program", cmd_c },
   { "q", "quit the NPC", cmd_q },
-  { "si", "quit the NPC", cmd_si },
+  { "si", "step N", cmd_si },
+  { "x", "scan mem around addr N", cmd_x },
 };
 
 #define NR_CMD ARRLEN(cmd_table)

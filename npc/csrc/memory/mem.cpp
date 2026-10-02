@@ -8,13 +8,22 @@
 #include <color.h>
 #include <device/device.h>
 
-
-// we set mem like nemu, we init with 0
-// NOTE!!!!! size = 0x8000 000 only 6 zero here
-// NOTE!!!!! size = 0x8000 000 only 6 zero here
 // NOTE!!!!! size = 0x8000 000 only 6 zero here
 static uint8_t rom[0x8000000] __attribute((aligned(4096))) = {0};
 static uint8_t ram[0x8000000] __attribute((aligned(4096))) = {0};
+
+void scan_mem(int num, uint32_t addr){
+    uint32_t array_addr = addr - 0x80000000; // note: 7 zero here
+    uint32_t inst = 0;
+    for(int i = 0; i < num; i ++){
+        inst = 0;
+        inst += (uint32_t)ram[(array_addr+i*4) + 0] << 0;
+        inst += (uint32_t)ram[(array_addr+i*4) + 1] << 8;
+        inst += (uint32_t)ram[(array_addr+i*4) + 2] << 16;
+        inst += (uint32_t)ram[(array_addr+i*4) + 3] << 24;
+        printf("0x%08x: %08x\n", addr+i*4, inst);
+    }
+}
 
 uint32_t rom_read(uint32_t Addr){
     Addr -= 0x80000000; // note: 7 zero here
