@@ -132,8 +132,8 @@ static void bin_read(char *filename, uint8_t *mem){
 }
 
 void load_img(char *filename){
-    printf(GREEN "load img [%s]\n" RESET, filename);
+    printf(BLUE "load img [%s]\n" RESET, filename);
     bin_read(filename, rom);
     bin_read(filename, ram);
-    printf(GREEN "load img done!\n" RESET);
+    printf(BLUE "load img done!\n" RESET);
 }

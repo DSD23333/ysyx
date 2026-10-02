@@ -17,8 +17,9 @@ static void step_and_dump_wave() {
     top->eval();
     contextp->timeInc(1);
 
-    // TODO: use macro in Kconfig to open this
-    // tfp->dump(contextp->time());
+#if defined CONFIG_DUMP_WAVE
+    tfp->dump(contextp->time());
+#endif
 }
 
 
@@ -61,6 +62,7 @@ void sim_init() {
     top->rst = 1;
     execute(2);
     top->rst = 0;
+    printf(BLUE "sim init done\n" RESET);
 }
 
 void sim_exit() {
@@ -69,6 +71,7 @@ void sim_exit() {
     delete top;
     delete tfp;
     delete contextp;
+    printf(BLUE "sim exit\n" RESET);
 }
 
 static void statistic(){

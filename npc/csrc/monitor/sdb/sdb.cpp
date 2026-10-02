@@ -4,6 +4,7 @@
 
 #include <macro.h>
 #include <cpu/cpu.h>
+#include <monitor/arg_parser.h>
 #include <utils.h>
 
 static char* rl_gets() {
@@ -28,6 +29,16 @@ static int cmd_c(char *args) {
   return 0;
 }
 
+static int cmd_si(char *args){
+    int step = 0;
+    if(parse(args, "d", &step)==0){
+        cpu_exec(step);
+    }else {
+        printf("error in parsing\n");
+    }
+    return 0;
+}
+
 static int cmd_q(char *args) {
     npc_state.state = NPC_QUIT;
     sim_exit();
@@ -42,6 +53,7 @@ static struct {
 } cmd_table [] = {
   { "c", "Continue the execution of the program", cmd_c },
   { "q", "quit the NPC", cmd_q },
+  { "si", "quit the NPC", cmd_si },
 };
 
 #define NR_CMD ARRLEN(cmd_table)
