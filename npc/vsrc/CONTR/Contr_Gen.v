@@ -1,4 +1,4 @@
-// code gen by AI
+// most code is gen by AI and i do some check
 // thanks :)
 module Contr_Gen (
     // op code & func
@@ -19,7 +19,7 @@ module Contr_Gen (
     output reg  [3:0] ALUctr,
     
     // for ecall and ebreak
-    output reg [7:0] Esystem
+    output reg [7:0] Eflag
 );
 
     always @(*) begin
@@ -34,7 +34,7 @@ module Contr_Gen (
         ALUBsrc = 2'b00;
         ALUctr  = 4'b0000;
 
-        Esystem = 8'h00;
+        Eflag = 8'h00;
 
         case (op)
             // -------------------------------------------------------------
@@ -214,12 +214,12 @@ module Contr_Gen (
             5'b11100: begin
                 case(inst_20)
                     1'b0: begin
-                        Esystem = 8'h01; // ecall
-                        Esystem_set(Esystem);
+                        Eflag = 8'h01; // ecall
+                        Esystem(Eflag);
                     end
                     1'b1: begin
-                        Esystem = 8'h02; // ebreak
-                        Esystem_set(Esystem);
+                        Eflag = 8'h02; // ebreak
+                        Esystem(Eflag);
                     end
                 endcase
             end
@@ -235,7 +235,7 @@ module Contr_Gen (
                 ALUBsrc = 2'b00;
                 ALUctr  = 4'b0000;
 
-                Esystem = 8'h00;
+                Eflag = 8'h00;
             end
         endcase
     end
@@ -245,7 +245,7 @@ endmodule
 
 
 // DPI here
-import "DPI-C" function void Esystem_set (input byte Esystem);
+import "DPI-C" function void Esystem (input byte Eflag);
 
 
 

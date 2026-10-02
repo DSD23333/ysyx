@@ -6,7 +6,7 @@
 #include <cpu/cpu.h>
 #include <memory/mem.h>
 #include <monitor/arg_parser.h>
-#include <utils.h>
+#include <host/host.h>
 
 static char* rl_gets() {
   static char *line_read = NULL;

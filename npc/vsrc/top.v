@@ -43,7 +43,7 @@ module top(
     wire [1:0] ALUBsrc;
     wire [3:0] ALUctr;
     /* verilator lint_off UNUSEDSIGNAL */
-    wire [7:0] Esystem;
+    wire [7:0] Eflag;
     /* verilator lint_on UNUSEDSIGNAL */
 
     Contr_Gen contr_gen(
@@ -61,7 +61,7 @@ module top(
         .ALUAsrc(ALUAsrc),
         .ALUBsrc(ALUBsrc),
         .ALUctr(ALUctr),
-        .Esystem(Esystem)
+        .Eflag(Eflag)
     );
 
     wire [31:0] imm;

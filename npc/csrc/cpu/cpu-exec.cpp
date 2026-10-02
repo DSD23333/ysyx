@@ -7,19 +7,18 @@
 #include <generated/autoconf.h>
 #include <memory/mem.h>
 #include <color.h>
-#include <utils.h>
+#include <host/host.h>
+#include <macro.h>
 
 VerilatedContext* contextp = NULL;
 VerilatedFstC* tfp = NULL;
-Vtop* top; // make this available to Esystem.cpp
+Vtop* top; // make this available to hostcall
 
 static void step_and_dump_wave() {
     top->eval();
     contextp->timeInc(1);
 
-#if defined CONFIG_DUMP_WAVE
-    tfp->dump(contextp->time());
-#endif
+    IFDEF(CONFIG_DUMP_WAVE, tfp->dump(contextp->time()));
 }
 
 
@@ -27,10 +26,9 @@ static void step_and_dump_wave() {
 void exec_once(){
     // ============== OLD CLK CC ENDING ==========
     top->clk = 1;
-    top->eval(); // NextPC -> PC data -> GPR RAM  new_inst decoding
+    top->eval(); // NextPC -> PC, data -> GPR/RAM, new_inst decoding
 
     // ============== NEW CLK CC =================
-    if(Esystem_check() == NEED_BREAK) return;
 
     step_and_dump_wave();
 
@@ -40,7 +38,7 @@ void exec_once(){
 }
 
 static void execute(uint64_t n){
-    for (;n > 0; n --) {
+    for (uint64_t i = n; i > 0; i --) {
         exec_once();
         if (npc_state.state != NPC_RUNNING){
             return;
@@ -60,7 +58,7 @@ void sim_init() {
     // do some reset work
     top->clk = 0; // set 0 for a while
     top->rst = 1;
-    execute(2);
+    for (int i = 2; i > 0; i--) {exec_once();}
     top->rst = 0;
     printf(BLUE "sim init done\n" RESET);
 }
@@ -94,13 +92,11 @@ void cpu_exec(uint64_t n){
         case NPC_RUNNING: npc_state.state = NPC_STOP; break;
 
         case NPC_END: case NPC_ABORT:
-                          printf("npc end/abort\n");
-            // Log("npc: %s at pc = " FMT_WORD,
-            //     (npc_state.state == NPC_ABORT ? ANSI_FMT("ABORT", ANSI_FG_RED) :
-            //         (npc_state.halt_ret == 0 ? ANSI_FMT("HIT GOOD TRAP", ANSI_FG_GREEN) :
-            //          ANSI_FMT("HIT BAD TRAP", ANSI_FG_RED))),
-            //     npc_state.halt_pc);
-            // fall through
+            printf("npc: %s at pc = 0x%08x\n",
+                (npc_state.state == NPC_ABORT ? (RED "ABORT" RESET) :
+                (npc_state.halt_ret == 0 ? GREEN "HIT GOOD TRAP" RESET : RED "HIT BAD TRAP" RESET)),
+                npc_state.halt_pc);
+        // fall through
         case NPC_QUIT: statistic();
     }
 }
