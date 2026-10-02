@@ -1,12 +1,14 @@
+#include <stdlib.h>
 #include <readline/readline.h>
 #include <readline/history.h>
-#include <stdlib.h>
 
-#include <macro.h>
-#include <cpu/cpu.h>
-#include <memory/mem.h>
 #include <monitor/arg_parser.h>
+#include <macro.h>
+
 #include <host/host.h>
+#include <cpu/cpu.h>
+#include <reg/reg.h>
+#include <memory/mem.h>
 
 static char* rl_gets() {
   static char *line_read = NULL;
@@ -51,6 +53,18 @@ static int cmd_x(char *args) {
   return 0;
 }
 
+static int cmd_info(char *args){
+    char c;
+    if(parse(args, "c", &c) == 0){
+        switch (c) {
+            case 'r': reg_display(); break;
+            case 'p': pc_display(); break;
+            default: printf("no implement display target\n");
+        }
+    }
+    return 0;
+}
+
 static int cmd_q(char *args) {
     npc_state.state = NPC_QUIT;
     sim_exit();
@@ -67,6 +81,7 @@ static struct {
   { "q", "quit the NPC", cmd_q },
   { "si", "step N", cmd_si },
   { "x", "scan mem around addr N", cmd_x },
+  { "info", "show info of reg or wp", cmd_info },
 };
 
 #define NR_CMD ARRLEN(cmd_table)
