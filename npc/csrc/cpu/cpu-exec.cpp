@@ -2,13 +2,11 @@
 #include "verilated.h"
 #include "verilated_fst_c.h"
 
-#include <cstdio>
 
-#include <generated/autoconf.h>
+#include <common.h>
 #include <memory/mem.h>
-#include <color.h>
 #include <host/host.h>
-#include <macro.h>
+#include <monitor/watchpoint.h>
 
 VerilatedContext* contextp = NULL;
 VerilatedFstC* tfp = NULL;
@@ -21,8 +19,15 @@ static void step_and_dump_wave() {
     IFDEF(CONFIG_DUMP_WAVE, tfp->dump(contextp->time()));
 }
 
+static void check_wp(){
+    int flag = update_wp();
+    if(flag){
+        if(npc_state.state != NPC_END && npc_state.state != NPC_ABORT){
+            npc_state.state = NPC_STOP;
+        }
+    }
+}
 
-#define NEED_BREAK 1
 void exec_once(){
     // ============== OLD CLK CC ENDING ==========
     top->clk = 1;
@@ -40,9 +45,8 @@ void exec_once(){
 static void execute(uint64_t n){
     for (uint64_t i = n; i > 0; i --) {
         exec_once();
-        if (npc_state.state != NPC_RUNNING){
-            return;
-        } 
+		check_wp();
+        if (npc_state.state != NPC_RUNNING){return;} 
     }
 }
 

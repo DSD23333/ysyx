@@ -37,7 +37,8 @@ static rule rules[] = {
     
     {"\\$(\\$0|ra|sp|gp|tp|t[0-6]|s[0-9]|s1[01]|a[0-7]|pc)", TK_REG},
     {"0x[0-9a-fA-F]{1,8}", TK_HEX},
-    {"[1-9][0-9]*u", TK_UINT}, // not support 0u
+    {"[1-9][0-9]*u", TK_UINT},
+    {"0+u", TK_UINT},
     {"([a-zA-Z][0-9a-zA-Z_]*)", TK_VAR},
     
     {"==", TK_EQ},

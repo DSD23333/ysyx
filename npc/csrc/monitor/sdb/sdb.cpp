@@ -1,10 +1,11 @@
-#include <stdlib.h>
 #include <readline/readline.h>
 #include <readline/history.h>
 
+#include <common.h>
+
 #include <monitor/arg_parser.h>
+#include <monitor/watchpoint.h>
 #include <monitor/expr.h>
-#include <macro.h>
 
 #include <host/host.h>
 #include <cpu/cpu.h>
@@ -60,6 +61,7 @@ static int cmd_info(char *args){
         switch (c) {
             case 'r': reg_display(); break;
             case 'p': pc_display(); break;
+            case 'w': print_wp(); break;
             default: printf("no implement display target\n");
         }
     }
@@ -70,6 +72,19 @@ static int cmd_p(char *args){
     bool success = 1;
     uint32_t res = expr(args, &success);
     if(success) printf("res = 0x%08x|%u\n",res,res);
+    return 0;
+}
+
+static int cmd_w(char *arg){
+    if(arg == NULL){printf("i need a expr\n"); return 0;}
+    WP *wp = new_wp(arg);
+    if(wp==NULL){printf("new a wp error, maybe your expr is wrong or there is no wp unused plz release some\n");}
+    return 0;
+}
+static int cmd_d(char *arg){
+    int idx;
+    if(parse(arg, "d", &idx)==0){free_wp(idx);}
+    else {printf("i need a num\n");}
     return 0;
 }
 
@@ -91,6 +106,8 @@ static struct {
   { "x", "scan mem around addr N", cmd_x },
   { "info", "show info of reg, p, or wp", cmd_info },
   { "p", "calcu expr", cmd_p },
+  { "w", "add wp", cmd_w },
+  { "d", "del wp", cmd_d },
 };
 
 #define NR_CMD ARRLEN(cmd_table)
@@ -98,6 +115,7 @@ static struct {
 void init_sdb(){
      sim_init();
      init_regex();
+	 init_wp_pool();
 }
 
 void sdb_mainloop() {
