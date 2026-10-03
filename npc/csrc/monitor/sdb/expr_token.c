@@ -145,9 +145,20 @@ static bool make_token(char *e){
                 if(TYPE_MATCH == TK_ADD)      {actural_pos_add_len = 1; new_token_count = 1; TYPE_STORE_0=TYPE_MATCH; STORE_ALL_CAHR; goto end;}
                 if(TYPE_MATCH == TK_SUB)      {actural_pos_add_len = 1; new_token_count = 1; TYPE_STORE_0=TYPE_MATCH; STORE_ALL_CAHR; goto end;}
                 if(TYPE_MATCH == TK_DIV)      {actural_pos_add_len = 1; new_token_count = 1; TYPE_STORE_0=TYPE_MATCH; STORE_ALL_CAHR; goto end;}
-                //TODO:
-                if(TYPE_MATCH == TK_MUT)      {actural_pos_add_len = 1; new_token_count = 1; TYPE_STORE_0=TYPE_MATCH; STORE_ALL_CAHR; goto end;}
-
+                if(TYPE_MATCH == TK_MUT){
+                    STORE_ALL_CAHR;
+                    if(
+                        tokens[j-1].type == TK_VAR  ||
+                        tokens[j-1].type == TK_REG  ||
+                        tokens[j-1].type == TK_HEX  ||
+                        tokens[j-1].type == TK_UINT
+                    ){
+                        TYPE_STORE_0 = TK_MUT;
+                    }else{
+                        TYPE_STORE_0 = TK_DEREF;
+                    }
+                    actural_pos_add_len = 1; new_token_count = 1; goto end;
+                }
                 if(TYPE_MATCH == TK_HEX){
                     TYPE_STORE_0 = TYPE_MATCH; STORE_ALL_CAHR;
                     char *error; VALUE_STORE = (uint32_t)strtoul(STR_STORE, &error, 16);
