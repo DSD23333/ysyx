@@ -3,6 +3,7 @@
 #include <readline/history.h>
 
 #include <monitor/arg_parser.h>
+#include <monitor/expr.h>
 #include <macro.h>
 
 #include <host/host.h>
@@ -65,6 +66,11 @@ static int cmd_info(char *args){
     return 0;
 }
 
+static int cmd_p(char *args){
+    expr(args);
+    return 0;
+}
+
 static int cmd_q(char *args) {
     npc_state.state = NPC_QUIT;
     sim_exit();
@@ -82,12 +88,14 @@ static struct {
   { "si", "step N", cmd_si },
   { "x", "scan mem around addr N", cmd_x },
   { "info", "show info of reg, p, or wp", cmd_info },
+  { "p", "calcu expr", cmd_p },
 };
 
 #define NR_CMD ARRLEN(cmd_table)
 
 void init_sdb(){
      sim_init();
+     init_regex();
 }
 
 void sdb_mainloop() {

@@ -14,6 +14,9 @@ sim: $(BINARY)
 	$(info $(RED)running...$(RESET))
 	$(is_valgrind) $(BINARY) $(ARGS)
 
+gdb: $(BINARY)
+	gdb -s $(BINARY) --args $(BINARY) $(ARGS)
+
 wave:
 	$(info $(RED)showing wave...$(RESET))
 	@gtkwave dump.fst -a gtkwave_setup.gtkw

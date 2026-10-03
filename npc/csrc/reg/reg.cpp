@@ -6,8 +6,8 @@
 #include <color.h>
 
 extern Vtop* top;
-static uint32_t array_pool[32] = {0};
 const char *names_table[] = {
+    "pc",
     "$0",
     "ra",
     "sp",
@@ -42,6 +42,7 @@ const char *names_table[] = {
     "t6",
 };
 const char *color_table[] = {
+    RED     ,
     YELLOW  ,
     GREEN   ,
     CYAN    ,
@@ -77,9 +78,24 @@ const char *color_table[] = {
 };
 void reg_display(){
     for(int i = 0; i < 32; i++){
-        printf("%sreg[%3s]: 0x%08x\n" RESET, color_table[i], names_table[i], top->registers[i]);
+        printf("%sreg[%3s]: 0x%08x\n" RESET, color_table[i+1], names_table[i+1], top->registers[i]);
     }
 }
 void pc_display(){
     printf("PC: 0x%08x\n", top->PC);
+}
+
+uint32_t get_reg_value(char *reg_name){
+    for (int i = 0 ; i < 33; i++){
+        if(strcmp(reg_name, names_table[i]) == 0) {
+            if(i == 0){
+                return top->PC;
+            } 
+            else {
+                return top->registers[i-1];
+            }
+        }
+    }
+    printf("reg name error\n");
+    return -1;
 }

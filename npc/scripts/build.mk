@@ -20,7 +20,7 @@ verilate: $(VSRCS) $(SIM_CSRCS)
 	@mkdir -p $(VERI_OUTPUT)
 	@verilator --top-module $(TOP)\
 		-Wall --trace-fst --x-assign 0 --x-initial 0\
-		-CFLAGS "-g -I $(SIM_CSRCS_INCLUDE)" \
+		-CFLAGS "-g -I $(SIM_CSRCS_INCLUDE) -Wno-write-strings" \
 		-LDFLAGS $(SIM_CSRCS_LIBS) \
 		-cc $(VSRCS)\
 		--exe $(SIM_CSRCS)\
