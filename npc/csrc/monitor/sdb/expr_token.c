@@ -92,7 +92,7 @@ static void print_tokens(){
     int i = 0;
     while (tokens[i].type != TK_INIT) {
         printf("type:  %s\t",type_table[tokens[i].type]);
-        printf("str:   %s\t",tokens[i].str);
+        printf("str:   %10s ",tokens[i].str);
         printf("value: 0x%08x|%u\n", tokens[i].value,tokens[i].value);
         i ++;
     }

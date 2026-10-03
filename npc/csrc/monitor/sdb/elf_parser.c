@@ -1,10 +1,6 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <elf.h>
 
-#include <macro.h>
-#include <color.h>
+#include <elf.h>
+#include <common.h>
 
 static FILE       *elf_fp;
 static Elf32_Ehdr elf_head;

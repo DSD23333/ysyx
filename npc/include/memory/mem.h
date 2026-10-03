@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 void load_img(char *filename);
+uint32_t host_ram_read(uint32_t addr);
 void scan_mem(int num, uint32_t addr);
 
 #endif

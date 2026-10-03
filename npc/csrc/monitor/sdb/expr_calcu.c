@@ -5,6 +5,7 @@
 
 #include <macro.h>
 #include <monitor/expr.h>
+#include <memory/mem.h>
 
 #define TYPE(idx) tokens[idx].type
 #define isop(x) ((tokens[x].type == TK_ADD)||\
@@ -25,7 +26,6 @@ typedef struct token {
 } Token;
 extern Token tokens[TOKENNUM];
 
-//TODO: what is this
 static int check_parentheses(int p, int q){
     if (tokens[p].type != TK_L || tokens[q].type != TK_R) return 0;
     
@@ -33,14 +33,14 @@ static int check_parentheses(int p, int q){
     for (int i = p + 1; i < q; i++) {
         if (tokens[i].type == TK_L) balance++;
         if (tokens[i].type == TK_R) {
-            balance--;
+            balance--; // prevent: p())(q
             if (balance < 0) return 0;
         }
     }
     return balance == 0;
 }
 
-// if the upper level paren is right
+// if the upper level paren is right, check_parentheses return success
 static int isInParen(int op, int p, int q){
     int balance = 0;
     for (int i = op - 1; i >= p; i--) {
@@ -54,54 +54,51 @@ static int isInParen(int op, int p, int q){
 }
 
 // called when everything right
+// TODO: when adding a new op, remember to update the macro
 static int find_main_op(int p, int q, bool *success){
-  int idx;
-  int count_l = 0;
-  int count_r = 0;
+    int idx;
+    int count_l = 0;
+    int count_r = 0;
 // left side prior
 find_l:
-  for(idx = q; idx >= p; idx--){ 
-    // TODO when adding a new op, remember to update the macro
-    if(isop(idx)){
-      if(!isInParen(idx, p, q)){
-        switch (count_l) {
-          case 0:if(TYPE(idx) == TK_LOGIC_AND){return idx;}else {break;}
-          case 1:if(TYPE(idx) == TK_EQ || TYPE(idx) == TK_NEQ){return idx;}else {break;}
-          case 2:if(TYPE(idx) == TK_ADD || TYPE(idx) == TK_SUB){return idx;}else {break;}
-          case 3:if(TYPE(idx) == TK_MUT || TYPE(idx) == TK_DIV){return idx;}else {break;}
-          default:;
-        }
-      }
+    for(idx = q; idx >= p; idx--){ 
+		if(isop(idx)){
+        	if(!isInParen(idx, p, q)){
+				switch (count_l) {
+					case 0:if(TYPE(idx) == TK_LOGIC_AND){return idx;}else {break;}
+    				case 1:if(TYPE(idx) == TK_EQ || TYPE(idx) == TK_NEQ){return idx;}else {break;}
+        			case 2:if(TYPE(idx) == TK_ADD || TYPE(idx) == TK_SUB){return idx;}else {break;}
+        			case 3:if(TYPE(idx) == TK_MUT || TYPE(idx) == TK_DIV){return idx;}else {break;}
+        			default:;
+        		}
+        	}
+    	}
     }
-  }
-  if(count_l<4){
-    count_l ++;
-    goto find_l;
-  }
+    if(count_l<4){
+        count_l ++;
+        goto find_l;
+    }
 find_r:
-  for(idx = p; idx <= q; idx++){ 
-    // TODO when adding a new op, remember to update the macro
-    if(isop(idx)){
-      if(!isInParen(idx, p, q)){
-        switch (count_r) {
-          case 0:if(TYPE(idx) == TK_DEREF){return idx;}else {break;}
-          default:;
-        }
-      }
-    }
-  }
-  if(count_r<1){
-    count_r ++;
-    goto find_r;
-  }
+	for(idx = p; idx <= q; idx++){ 
+		if(isop(idx)){
+			if(!isInParen(idx, p, q)){
+				switch (count_r) {
+					case 0:if(TYPE(idx) == TK_DEREF){return idx;}else {break;}
+					default:;
+				}
+			}
+		}
+	}
+	if(count_r<1){
+		count_r ++;
+		goto find_r;
+	}
 
-  *success = 0;
-  return -1;
+	*success = 0;
+	return -1;
 }
 
 static uint32_t eval(int p, int q, bool *success) {
-    static int count = 0;
-    count ++;
     if (p > q) {
         *success = false;
         return -1;
@@ -128,12 +125,11 @@ static uint32_t eval(int p, int q, bool *success) {
             case TK_EQ:               return (val1 == val2);
             case TK_NEQ:              return (val1 != val2);
             case TK_LOGIC_AND:        return ((val1 > 0) && (val2 > 0));
-            // case TK_DEREF:            return paddr_read(val2, 4, NOT_INST_MEM_OP);
-            default:                  {printf("oops >_<!\n"); assert(0);}
+            case TK_DEREF:            return host_ram_read(val2); //TODO: support more length
+            default:                  {printf("oops >_<!\n"); *success = false; return -1;}
         }
     }
 }
-
 
 uint32_t expr(char *e, bool *success) {
     *success = true;

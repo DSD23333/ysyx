@@ -9,3 +9,11 @@ config VALGRIND
     default n
 
 
+menu "memory"
+config MEM_SIZE
+	hex "size of mem array"
+	default 0x8000000
+config MEM_START
+	hex "start point of mem array"
+	default 0x80000000
+endmenu

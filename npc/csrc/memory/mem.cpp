@@ -1,33 +1,33 @@
 #include <Vtop__Dpi.h>
 #include "svdpi.h"
 
-#include <cstdint>
-#include <cstdio>
-#include <assert.h>
-
-#include <color.h>
+#include <common.h>
 #include <device/device.h>
 
-// NOTE!!!!! size = 0x8000 000 only 6 zero here
-static uint8_t rom[0x8000000] __attribute((aligned(4096))) = {0};
-static uint8_t ram[0x8000000] __attribute((aligned(4096))) = {0};
+static uint8_t rom[CONFIG_MEM_SIZE] __attribute((aligned(4096))) = {0};
+static uint8_t ram[CONFIG_MEM_SIZE] __attribute((aligned(4096))) = {0};
 
+//TODO: set mem range in Kconfig
+uint32_t host_ram_read(uint32_t addr){
+	uint32_t res = 0;
+	uint32_t array_addr = addr - CONFIG_MEM_START;
+	if(!(array_addr>=0&&array_addr<CONFIG_MEM_SIZE) )return-1;
+
+    res += (uint32_t)ram[(array_addr) + 0] << 0;
+    res += (uint32_t)ram[(array_addr) + 1] << 8;
+    res += (uint32_t)ram[(array_addr) + 2] << 16;
+    res += (uint32_t)ram[(array_addr) + 3] << 24;
+    return res;
+}
 void scan_mem(int num, uint32_t addr){
-    uint32_t array_addr = addr - 0x80000000; // note: 7 zero here
-    uint32_t inst = 0;
-    for(int i = 0; i < num; i ++){
-        inst = 0;
-        inst += (uint32_t)ram[(array_addr+i*4) + 0] << 0;
-        inst += (uint32_t)ram[(array_addr+i*4) + 1] << 8;
-        inst += (uint32_t)ram[(array_addr+i*4) + 2] << 16;
-        inst += (uint32_t)ram[(array_addr+i*4) + 3] << 24;
-        printf("0x%08x: %08x\n", addr+i*4, inst);
+    for(int i =0; i < num; i++){
+        printf("0x%08x: %08x\n", addr+i*4, host_ram_read(addr + i * 4));
     }
 }
 
 uint32_t rom_read(uint32_t Addr){
-    Addr -= 0x80000000; // note: 7 zero here
-    if((uint32_t)Addr > 0x8000000){ // note: 6 zero here
+    Addr -= CONFIG_MEM_START; // note: 7 zero here
+    if((uint32_t)Addr > CONFIG_MEM_SIZE){ // note: 6 zero here
         return 0;
     }
 
@@ -48,8 +48,8 @@ uint32_t ram_read(char MemOp, uint32_t Addr){
     }
 
 
-    Addr -= 0x80000000;
-    if((uint32_t)Addr > 0x8000000){
+    Addr -= CONFIG_MEM_START;
+    if((uint32_t)Addr > CONFIG_MEM_SIZE){
         return 0;
     }
 
@@ -95,7 +95,7 @@ void ram_write(svBit WrEn, char MemOP, uint32_t DataIn, uint32_t Addr){
             return;
         }
 
-        Addr -= 0x80000000; //NOTE: conv to cpp array[idx]
+        Addr -= CONFIG_MEM_START; //NOTE: conv to cpp array[idx]
 
             switch (MemOP) {
                 case 0b000:{
@@ -126,7 +126,7 @@ static void bin_read(char *filename, uint8_t *mem){
     fseek(f, 0, SEEK_END);
     long size = ftell(f);
     fseek(f, 0, SEEK_SET);
-    if(size > 0x8000000){
+    if(size > CONFIG_MEM_SIZE){
         printf("buf too small\n");
         fclose(f);
         assert(0);

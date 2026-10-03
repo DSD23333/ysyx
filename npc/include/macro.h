@@ -12,7 +12,6 @@
 }
 
 
-#include <assert.h>
 #define Assert(cond, format, ...) \
     do { \
         if (!(cond)) { \
