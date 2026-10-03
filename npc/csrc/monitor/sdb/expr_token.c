@@ -1,21 +1,13 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <stdbool.h>
 #include <regex.h>
 
 #include <macro.h>
 #include <reg/reg.h>
+#include <monitor/expr.h>
 
-enum {
-    TK_INIT = 0,TK_NOTYPE,TK_ERROR,
-
-    TK_ADD, TK_SUB, TK_MUT, TK_DIV, TK_DEREF,
-    TK_EQ, TK_NEQ, TK_LOGIC_AND,
-    TK_HEX, TK_REG, TK_VAR, TK_UINT,
-    TK_L, TK_R,
-};
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wwritable-strings"
 char *type_table[] = {
   "INIT", "NOTYPE","ERROR",
 
@@ -24,7 +16,6 @@ char *type_table[] = {
   "HEX", "REG", "VAR", "UINT",
   "L", "R",
 };
-#pragma clang diagnostic pop
 
 typedef struct {
   const char *regex;
@@ -87,7 +78,7 @@ typedef struct token {
   char str[TOKENLEN];
   uint32_t value;
 } Token;
-static Token tokens[TOKENNUM] = {0};
+Token tokens[TOKENNUM] = {0};
 
 static void clean_tokens(){
   for(int i = 0; i < TOKENNUM; i++){
@@ -117,7 +108,7 @@ static void print_tokens(){
 #define STR_STORE_CAHR(idx) tokens[j].str[idx]
 #define STORE_ALL_CAHR for(int k = 0; k < match_len; k++){STR_STORE_CAHR(k) = STR_MATCH_CHAR(k);}
 
-static bool make_token(char *e){
+bool make_token(char *e){
     clean_tokens();
     int position = 0;
     int j = 0; // tokens[j]
@@ -188,11 +179,7 @@ static bool make_token(char *e){
             }
         }
     }
-    return true;
-}
 
-
-void expr(char *e){
-    make_token(e);
     print_tokens();
+    return true;
 }

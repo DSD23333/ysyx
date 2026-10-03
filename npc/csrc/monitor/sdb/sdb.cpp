@@ -67,7 +67,9 @@ static int cmd_info(char *args){
 }
 
 static int cmd_p(char *args){
-    expr(args);
+    bool success = 1;
+    uint32_t res = expr(args, &success);
+    if(success) printf("res = 0x%08x|%u\n",res,res);
     return 0;
 }
 
