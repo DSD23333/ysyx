@@ -12,5 +12,16 @@
 }
 
 
+#include <assert.h>
+#define Assert(cond, format, ...) \
+    do { \
+        if (!(cond)) { \
+            fprintf(stderr, format "\n", ##  __VA_ARGS__); \
+            assert(cond); \
+        } \
+    } while (0)
+
+
+
 
 #endif
