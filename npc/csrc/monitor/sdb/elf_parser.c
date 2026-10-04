@@ -125,7 +125,7 @@ void load_elf(char *elf_file){
     get_sections();
     get_data_from_symbol_section();
 
-    printf(BLUE"load elf [%s] done!\n" RESET, elf_file);
+    Log("load elf [%s] done!", elf_file);
 
     fclose(elf_fp);
 }

@@ -1,7 +1,6 @@
 #ifndef COLOR_H
 #define COLOR_H
 
-#include <cstdio>
 
 /* ============ 颜色宏定义 ============ */
 #define RESET       "\033[0m"

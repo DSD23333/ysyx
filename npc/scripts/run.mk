@@ -3,11 +3,12 @@ include $(SUB_MK_DIR)/build.mk
 # var from cmd
 IMAGE :=
 ELF   :=
+LOG   :=
 ifeq ($(CONFIG_VALGRIND), y)
 is_valgrind = valgrind --
 endif
 
-ARGS = -i $(IMAGE) -e $(ELF)
+ARGS = -i $(IMAGE) -e $(ELF) -l $(LOG)
 
 
 .PHONY:sim

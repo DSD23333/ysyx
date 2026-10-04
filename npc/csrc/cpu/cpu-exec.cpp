@@ -64,7 +64,7 @@ void sim_init() {
     top->rst = 1;
     for (int i = 2; i > 0; i--) {exec_once();}
     top->rst = 0;
-    printf(BLUE "sim init done\n" RESET);
+    Log("sim init done");
 }
 
 void sim_exit() {
@@ -73,7 +73,7 @@ void sim_exit() {
     delete top;
     delete tfp;
     delete contextp;
-    printf(BLUE "sim exit\n" RESET);
+    Log("sim exit");
 }
 
 static void statistic(){

@@ -1,19 +1,16 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <assert.h>
+#include <common.h>
 #include <getopt.h>
 
-#include <color.h>
-
 static void welcome() {
-    printf(GREEN "welcome to NPC\n" RESET);
+    Log("welcome to NPC");
 }
-
-
+static char *log_file = NULL;
 static char *img_file = NULL;
 static char *elf_file = NULL;
+void load_log(char *filename);
 void load_img(char *filename);
 void load_elf(char *filename);
+
 void init_sdb();
 
 
@@ -25,8 +22,9 @@ static int parse_args(int argc, char *argv[]) {
   };
   int o;
 
-  while ( (o = getopt_long(argc, argv, "-i:-e:", table, NULL)) != -1) {
+  while ( (o = getopt_long(argc, argv, "-l:-i:-e:", table, NULL)) != -1) {
     switch (o) {
+      case 'l': log_file = optarg; break;
       case 'i': img_file = optarg; break;
       case 'e': elf_file = optarg; break;
       default:
@@ -44,9 +42,10 @@ void init_monitor(int argc, char *argv[]) {
 
   parse_args(argc, argv);
 
+  load_log(log_file);
   load_img(img_file);
   load_elf(elf_file);
-  init_sdb();
 
+  init_sdb();
   welcome();
 }
