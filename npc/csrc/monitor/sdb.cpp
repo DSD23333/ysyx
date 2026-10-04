@@ -38,8 +38,6 @@ static int cmd_si(char *args){
     int step = 0;
     if(parse(args, "d", &step)==0){
         cpu_exec(step);
-    }else {
-        printf("error in parsing\n");
     }
     return 0;
 }
@@ -48,9 +46,6 @@ static int cmd_x(char *args) {
     uint32_t addr;
     if(parse(args, "dx", &num, &addr) == 0){
         scan_mem(num, addr);
-    }
-    else{
-        printf("error in parsing\n");
     }
   return 0;
 }
