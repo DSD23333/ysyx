@@ -2,12 +2,13 @@
 #include <common.h>
 extern Vtop *top;
 
-char inst_buf[64] = {0};
+uint32_t inst = 0;
+char disasm_buf[32] = {0};
 
 void disassemble(char *str, int size, uint64_t pc, uint8_t *code, int nbyte);
-void get_disasm(){
-	char *p = inst_buf;
-	uint32_t inst = top->inst;
-    p += snprintf(p, 9, "%08x", inst);
-	printf("%s\n",inst_buf);
+void get_disasm(bool can_stdout){
+	inst = top->inst;
+	disassemble(disasm_buf, 32, top->PC, (uint8_t*)&inst, 4);
+	if(can_stdout) printf("0x%08x: 0x%08x   %s\n",top->PC, inst, disasm_buf);
+	log_write("0x%08x: 0x%08x   %s\n",top->PC, inst, disasm_buf);
 }

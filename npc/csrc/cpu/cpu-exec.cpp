@@ -78,10 +78,10 @@ void exec_once(){
 
 #define MAX_INST_TO_PRINT 10
 static void execute(uint64_t n){
-    can_stdout = (n < MAX_INST_TO_PRINT);
+    can_stdout = (n <= MAX_INST_TO_PRINT);
 
     for (uint64_t i = n; i > 0; i --) {
-		get_disasm();
+		get_disasm(can_stdout);
         exec_once();
 		check_wp();
 		trace();
