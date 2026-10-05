@@ -120,7 +120,7 @@ void ram_write(svBit WrEn, char MemOP, uint32_t DataIn, uint32_t Addr){
     }
 }
 
-static void bin_read(char *filename, uint8_t *mem){
+static long bin_read(char *filename, uint8_t *mem){
     FILE *f = fopen(filename, "r");
     if(f == NULL){printf("file open error\n");assert(0);};
     fseek(f, 0, SEEK_END);
@@ -138,10 +138,13 @@ static void bin_read(char *filename, uint8_t *mem){
         assert(0);
     }
     fclose(f);
+	return size;
 }
 
-void load_img(char *filename){
-    bin_read(filename, rom);
-    bin_read(filename, ram);
+long load_img(char *filename){
+	long size = 0;
+    size = bin_read(filename, rom);
+    size = bin_read(filename, ram);
     Log("load img [%s] done", filename);
+	return size;
 }

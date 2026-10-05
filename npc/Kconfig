@@ -22,8 +22,12 @@ menuconfig WATCHPOINT
 	bool "open watchpoint"
 	default n
 
-menu "trace"
+menuconfig DIFFTEST
+	bool "difftest"
+	default n
 
+// trace ================================================
+menu "trace"
 config LOG_INST
 	bool "disasm the inst and log"
 	default n
@@ -65,5 +69,4 @@ menuconfig FTRACE
 	depends on TRACE
 	bool "open ftrace"
 	default n
-
 endmenu

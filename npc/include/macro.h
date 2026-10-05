@@ -2,6 +2,8 @@
 #define __MACRO_H__
 
 #include <color.h>
+#include <stdint.h>
+
 #define ARRLEN(arr) (int)(sizeof(arr) / sizeof(arr[0]))
 
 // macro stringizing
@@ -67,13 +69,6 @@
 #define BITMASK(bits) ((1ull << (bits)) - 1)
 #define BITS(x, hi, lo) (((x) >> (lo)) & BITMASK((hi) - (lo) + 1)) // similar to x[hi:lo] in verilog
 
-
-
-
-
-
-
-
 #define Assert(cond, format, ...) \
     do { \
         if (!(cond)) { \
@@ -97,5 +92,11 @@ do { \
 	log_write( "[%s]:" format "\n"      ,  __func__, ## __VA_ARGS__); \
 } while (0)
 
+
+typedef uint32_t word_t;
+typedef int32_t  sword_t;
+
+typedef uint32_t paddr_t;
+typedef uint32_t vaddr_t;
 
 #endif

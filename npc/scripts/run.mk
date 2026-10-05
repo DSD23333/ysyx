@@ -9,15 +9,15 @@ ifeq ($(CONFIG_VALGRIND), y)
 is_valgrind = valgrind --
 endif
 
-ARGS = -i $(IMAGE) -e $(ELF) -l $(LOG)
+ARGS += -i $(IMAGE) -e $(ELF) -l $(LOG)
 
 
-.PHONY:sim
-sim: $(BINARY)
+.PHONY:run
+run: $(BINARY) $(DIFF_REF_SO)
 	$(info $(RED)running...$(RESET))
 	$(is_valgrind) $(BINARY) $(ARGS)
 
-gdb: $(BINARY)
+gdb: $(BINARY) $(DIFF_REF_SO)
 	gdb -s $(BINARY) --args $(BINARY) $(ARGS)
 
 wave:
