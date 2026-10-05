@@ -1,13 +1,12 @@
-
 # setting proj dir info
 TOP=top
 BINARY=$(VERI_OUTPUT)/V$(TOP)
 
 VSRCS = $(shell find $(WORK_DIR)/vsrc -name "*.v")
+
 SIM_CSRCS             += $(shell find $(WORK_DIR)/csrc      -name "*.c" -or -name "*.cpp")
 SIM_CSRCS_INCLUDE     += -I $(WORK_DIR)/include
-
-SIM_CSRCS_LIBS += "-lreadline -ldl"
+SIM_CSRCS_LIBS        += -lreadline
 
 .PHONY:lint
 lint:
@@ -21,7 +20,7 @@ verilate: $(VSRCS) $(SIM_CSRCS)
 	@verilator --top-module $(TOP)\
 		-Wall --trace-fst --x-assign 0 --x-initial 0\
 		-CFLAGS "-O0 -g $(SIM_CSRCS_INCLUDE) -Wno-write-strings" \
-		-LDFLAGS $(SIM_CSRCS_LIBS) \
+		-LDFLAGS "$(SIM_CSRCS_LIBS)" \
 		-cc $(VSRCS)\
 		--exe $(SIM_CSRCS)\
 		--Mdir $(VERI_OUTPUT)
