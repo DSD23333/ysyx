@@ -58,6 +58,7 @@ static void check_wp(){
 
 static void trace(){
 	IFDEF(CONFIG_ITRACE, itrace());
+	IFDEF(CONFIG_MTRACE, mtrace());
 }
 
 void exec_once(){

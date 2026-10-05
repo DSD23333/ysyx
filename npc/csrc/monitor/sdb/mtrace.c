@@ -1,10 +1,12 @@
 #include <common.h>
+#include <Vtop__Dpi.h>
 
 static char *mringbuf = NULL;
 static char *cur_head = NULL;
 static char *buf_end  = NULL;
 
 extern char disasm_buf[64];
+extern uint32_t inst;
 
 static uint32_t mtrace_addr_st = CONFIG_MEM_START;
 static uint32_t mtrace_addr_ed = CONFIG_MEM_START + CONFIG_MEM_SIZE - 1;
@@ -28,14 +30,16 @@ void set_mtrace(uint32_t st, uint32_t ed){
 
 void mtrace(){
 	IFNDEF(CONFIG_MTRACE, return);
+	if(BITS(inst, 6, 0) == 0b0000011 || BITS(inst, 6, 0) == 0b0100011){
+		snprintf(cur_head, CONFIG_INST_BUF_SIZE, "%s", disasm_buf);
+		if(cur_head == buf_end){
+			cur_head = mringbuf; // set to start
+		}
+		else {
+			cur_head += CONFIG_INST_BUF_SIZE;
+		}
+	}
 
-    snprintf(cur_head, CONFIG_INST_BUF_SIZE, "%s", disasm_buf);
-    if(cur_head == buf_end){
-        cur_head = mringbuf; // set to start
-    }
-    else {
-        cur_head += CONFIG_INST_BUF_SIZE;
-    }
 }
 
 void print_mtrace(){
@@ -46,7 +50,7 @@ void print_mtrace(){
     // this will not happen
     if(mringbuf == NULL){printf("mringbuf no init!\n");}
 
-    printf("0x%08x 0x%08x\n",mtrace_addr_st, mtrace_addr_ed);
+    printf("mtrace ranges from: 0x%08x to 0x%08x\n",mtrace_addr_st, mtrace_addr_ed);
 
     char *print_start_ptr = NULL;
     if(*(cur_head+1) == 0){ // in early stage
