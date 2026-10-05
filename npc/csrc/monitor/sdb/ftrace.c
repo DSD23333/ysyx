@@ -1,0 +1,125 @@
+#include <common.h>
+#include "Vtop.h"
+
+//NOTE: extern var type def
+struct func_symbol {
+    char *name;
+    uint32_t addr;
+    uint32_t size;
+    struct func_symbol *next;
+};
+typedef  struct func_symbol func_symbol;
+
+struct func_symbol_tab{
+    int count;
+    func_symbol *st;
+    func_symbol *ed;
+};
+typedef struct func_symbol_tab func_symbol_tab;
+extern func_symbol_tab func_tab;
+//NOTE: extern var type def end
+
+struct addr_pair {
+    uint32_t low;
+    uint32_t hi;
+};
+typedef struct addr_pair addr_pair;
+
+static addr_pair *addr_pair_tab;
+static char      **name_tab;
+
+static int func_count = 0;
+static void init_func_data(){
+    func_count = func_tab.count;
+    name_tab = (char **)calloc(func_count, sizeof(char *));
+    addr_pair_tab = (addr_pair *)calloc(func_count, sizeof(addr_pair*));
+
+    func_symbol *now = func_tab.st;
+    for(int i = 0; i < func_count; i++){
+        addr_pair_tab[i].low = now->addr;
+        addr_pair_tab[i].hi = now->addr + (now->size - 4);
+        name_tab[i] = (char *)calloc(1, sizeof(char) * strlen(now->name) + 1);
+        strcpy(name_tab[i], now->name);
+    
+        now = now->next;
+    }
+}
+
+
+static void check_parse_res(){
+    for(int i = 0; i < func_count; i++){
+        printf("low: 0x%08x hi: 0x%08x\t",addr_pair_tab[i].low, addr_pair_tab[i].hi);
+        printf("%s\n", name_tab[i]);
+    }
+}
+
+void init_ftrace(){
+    init_func_data();
+}
+
+struct trace_node {
+    uint32_t     func_addr;
+    int          name_idx;
+
+    uint32_t     inst_addr;
+    int          is_ret;
+    struct trace_node *next;
+};
+typedef struct trace_node trace_node;
+
+trace_node *node_st = NULL;
+trace_node *node_ed = NULL;
+
+int ftrace_count = 0;
+
+void print_ftrace(){
+#ifndef CONFIG_FTRACE
+    printf("ftrace is close in menuconfig\n");
+    return;
+#endif
+    trace_node *print_st = node_st;
+    printf("ftrace count: %d\n", ftrace_count);
+    int call = 0;
+
+    while (print_st != NULL) {
+        print_st->is_ret == 1 ? call-- : call++;
+        if(call < 0) call = 0;
+
+        printf("0x%08x ",           print_st->inst_addr);
+
+        for(int i = 0; i < call; i++) printf("  ");
+        print_st->is_ret == 1 ? printf(RED"ret" RESET) : printf(GREEN"call" RESET);
+
+        printf("  [%s@0x%08x]\n",name_tab[print_st->name_idx], print_st->func_addr);
+
+        print_st = print_st->next;
+    }
+}
+
+extern uint32_t inst;
+extern Vtop *top;
+extern uint32_t PC;
+void ftrace(){
+    if(BITS(inst, 6, 0) == 0b1101111 || BITS(inst, 6, 0) == 0b1100111){
+        ftrace_count ++;
+        trace_node *new_node = (trace_node *)calloc(1, sizeof(trace_node));
+            new_node->is_ret = 0;
+            new_node->next   = NULL;
+        new_node->inst_addr  = PC;
+        new_node->func_addr  = top->PC;
+        if(BITS(inst, 11, 7) == 0) new_node->is_ret = 1;
+        for(int i = 0; i < func_count; i++){
+            if(new_node->func_addr >= addr_pair_tab[i].low && new_node->func_addr <= addr_pair_tab[i].hi){
+                new_node->name_idx = i;
+            }
+        }
+
+        if(node_st ==  NULL){
+            node_st = new_node;
+            node_ed = new_node;
+        }else {
+            node_ed->next = new_node;
+            node_ed = new_node;
+        }
+    }
+}

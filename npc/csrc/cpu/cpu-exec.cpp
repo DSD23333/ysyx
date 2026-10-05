@@ -59,6 +59,7 @@ static void check_wp(){
 static void trace(){
 	IFDEF(CONFIG_ITRACE, itrace());
 	IFDEF(CONFIG_MTRACE, mtrace());
+	IFDEF(CONFIG_FTRACE, ftrace());
 }
 
 void exec_once(){
@@ -104,7 +105,7 @@ void cpu_exec(uint64_t n){
         case NPC_RUNNING: npc_state.state = NPC_STOP; break;
 
         case NPC_END: case NPC_ABORT:
-            printf("npc: %s at pc = 0x%08x\n",
+            Log("npc: %s at pc = 0x%08x",
                 (npc_state.state == NPC_ABORT ? (RED "ABORT" RESET) :
                 (npc_state.halt_ret == 0 ? GREEN "HIT GOOD TRAP" RESET : RED "HIT BAD TRAP" RESET)),
                 npc_state.halt_pc);

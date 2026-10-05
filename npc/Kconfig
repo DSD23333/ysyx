@@ -61,4 +61,9 @@ menuconfig MTRACE
 	int "the size of mringbuf"
 	default 16
 
+menuconfig FTRACE
+	depends on TRACE
+	bool "open ftrace"
+	default n
+
 endmenu

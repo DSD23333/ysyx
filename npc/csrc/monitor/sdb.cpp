@@ -94,6 +94,10 @@ static int cmd_mtrace(char *arg){
     print_mtrace();
     return 0;
 }
+static int cmd_ftrace(char *arg){
+    print_ftrace();
+    return 0;
+}
 static int cmd_q(char *args) {
     npc_state.state = NPC_QUIT;
     sim_exit();
@@ -115,8 +119,9 @@ static struct {
   { "w", "add wp", cmd_w },
   { "d", "del wp", cmd_d },
   { "itrace", "print the iringbuf", cmd_itrace},
-  { "mtrace", "print the mringbuf", cmd_mtrace},
   { "set_mtrace", "enter hi and low addr for mtrace range", cmd_set_mtrace},
+  { "mtrace", "print the mringbuf", cmd_mtrace},
+  { "ftrace", "print the ftrace", cmd_ftrace},
 };
 
 #define NR_CMD ARRLEN(cmd_table)
@@ -128,6 +133,7 @@ void init_sdb(){
 	 IFDEF(CONFIG_WATCHPOINT, init_wp_pool());
 	 IFDEF(CONFIG_ITRACE, init_itrace());
 	 IFDEF(CONFIG_MTRACE, init_mtrace());
+	 IFDEF(CONFIG_FTRACE, init_ftrace());
 }
 
 void sdb_mainloop() {

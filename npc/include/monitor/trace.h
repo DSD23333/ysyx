@@ -12,4 +12,8 @@ void set_mtrace(uint32_t st, uint32_t ed);
 void mtrace();
 void print_mtrace();
 
+void init_ftrace();
+void ftrace();
+void print_ftrace();
+
 #endif
