@@ -31,7 +31,7 @@ void sim_init() {
 
 
     // do some reset work
-    top->clk = 0; // set 0 for a while
+    top->clk = 1;
     top->rst = 1;
     for (int i = 2; i > 0; i--) {exec_once();}
     top->rst = 0;
@@ -61,17 +61,16 @@ static void trace(){
 }
 
 void exec_once(){
-    // ============== OLD CLK CC ENDING ==========
-    top->clk = 1;
-    top->eval(); // NextPC -> PC, data -> GPR/RAM, new_inst decoding
-
-    // ============== NEW CLK CC =================
-
-    step_and_dump_wave();
+	// OLD PC
+    contextp->timeInc(1);
+    IFDEF(CONFIG_DUMP_WAVE, tfp->dump(contextp->time()));
 
     top->clk = 0;
-
     step_and_dump_wave();
+
+    top->clk = 1;
+	top->eval(); // write new data, and spread the signal.
+	// NEW PC
 }
 
 static void execute(uint64_t n){
