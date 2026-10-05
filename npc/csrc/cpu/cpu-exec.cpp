@@ -8,6 +8,7 @@
 #include <host/host.h>
 #include <monitor/watchpoint.h>
 
+// ================  verilator setting  ==================
 VerilatedContext* contextp = NULL;
 VerilatedFstC* tfp = NULL;
 Vtop* top; // make this available to hostcall
@@ -18,38 +19,7 @@ static void step_and_dump_wave() {
 
     IFDEF(CONFIG_DUMP_WAVE, tfp->dump(contextp->time()));
 }
-
-static void check_wp(){
-    int flag = update_wp();
-    if(flag){
-        if(npc_state.state != NPC_END && npc_state.state != NPC_ABORT){
-            npc_state.state = NPC_STOP;
-        }
-    }
-}
-
-void exec_once(){
-    // ============== OLD CLK CC ENDING ==========
-    top->clk = 1;
-    top->eval(); // NextPC -> PC, data -> GPR/RAM, new_inst decoding
-
-    // ============== NEW CLK CC =================
-
-    step_and_dump_wave();
-
-    top->clk = 0;
-
-    step_and_dump_wave();
-}
-
-static void execute(uint64_t n){
-    for (uint64_t i = n; i > 0; i --) {
-        exec_once();
-		check_wp();
-        if (npc_state.state != NPC_RUNNING){return;} 
-    }
-}
-
+void exec_once();
 void sim_init() {
     contextp = new VerilatedContext;
     tfp = new VerilatedFstC;
@@ -66,7 +36,6 @@ void sim_init() {
     top->rst = 0;
     Log("sim init done");
 }
-
 void sim_exit() {
     step_and_dump_wave();
     tfp->close();
@@ -75,6 +44,51 @@ void sim_exit() {
     delete contextp;
     Log("sim exit");
 }
+// ================  verilator setting end  ===============
+
+static void check_wp(){
+    int flag = update_wp();
+    if(flag){
+        if(npc_state.state != NPC_END && npc_state.state != NPC_ABORT){
+            npc_state.state = NPC_STOP;
+        }
+    }
+}
+
+static bool can_stdout = false;
+static void trace(){
+
+
+
+}
+
+void exec_once(){
+    // ============== OLD CLK CC ENDING ==========
+    top->clk = 1;
+    top->eval(); // NextPC -> PC, data -> GPR/RAM, new_inst decoding
+
+    // ============== NEW CLK CC =================
+
+    step_and_dump_wave();
+
+    top->clk = 0;
+
+    step_and_dump_wave();
+}
+
+#define MAX_INST_TO_PRINT 10
+static void execute(uint64_t n){
+    can_stdout = (n < MAX_INST_TO_PRINT);
+
+    for (uint64_t i = n; i > 0; i --) {
+		get_disasm();
+        exec_once();
+		check_wp();
+		trace();
+        if (npc_state.state != NPC_RUNNING){return;} 
+    }
+}
+
 
 static void statistic(){
 
@@ -104,6 +118,3 @@ void cpu_exec(uint64_t n){
         case NPC_QUIT: statistic();
     }
 }
-
-//TODO: 
-// return is_bad_trap();

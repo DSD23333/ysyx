@@ -1,4 +1,5 @@
 include $(SUB_MK_DIR)/build.mk
+include $(SUB_MK_DIR)/tools.mk
 
 # var from cmd
 IMAGE :=

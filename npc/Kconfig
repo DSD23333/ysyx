@@ -17,3 +17,9 @@ config MEM_START
 	hex "start point of mem array"
 	default 0x80000000
 endmenu
+
+menu "trace"
+config ITRACE
+	bool "open inst trace"
+	default n
+endmenu

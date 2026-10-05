@@ -1,6 +1,7 @@
 module top(
     clk, rst,
     PC,
+	inst,
     registers
 );
     input clk;
@@ -22,7 +23,7 @@ module top(
     );
 
     /* verilator lint_off UNUSEDSIGNAL */
-    wire [31:0] inst;
+    output wire [31:0] inst;
     /* verilator lint_on UNUSEDSIGNAL */
 
     Rom my_rom(

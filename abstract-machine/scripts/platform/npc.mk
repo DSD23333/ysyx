@@ -30,6 +30,7 @@ run: insert-arg
 		LOG=$(shell dirname $(IMAGE).elf)/$(NAME)-npc-log.txt
 
 gdb: insert-arg
-	$(MAKE) -C $(NPC_HOME) gdb IMAGE=$(abspath $(IMAGE).bin) ELF=$(abspath $(IMAGE).elf)
+	$(MAKE) -C $(NPC_HOME) gdb IMAGE=$(abspath $(IMAGE).bin) ELF=$(abspath $(IMAGE).elf) \
+		LOG=$(shell dirname $(IMAGE).elf)/$(NAME)-npc-log.txt
 
 .PHONY: insert-arg

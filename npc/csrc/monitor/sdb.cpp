@@ -111,6 +111,7 @@ void init_sdb(){
      sim_init();
      init_regex();
 	 init_wp_pool();
+	 init_disasm();
 }
 
 void sdb_mainloop() {

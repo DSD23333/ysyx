@@ -19,4 +19,7 @@ void Esystem_handle(char Esystem);
 int is_bad_trap();
 int Esystem_check();
 
+void init_disasm();
+void get_disasm();
+
 #endif
