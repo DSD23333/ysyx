@@ -4,8 +4,9 @@
 #include <common.h>
 
 #include <monitor/arg_parser.h>
-#include <monitor/watchpoint.h>
 #include <monitor/expr.h>
+#include <monitor/watchpoint.h>
+#include <monitor/trace.h>
 
 #include <host/host.h>
 #include <cpu/cpu.h>
@@ -14,18 +15,14 @@
 
 static char* rl_gets() {
   static char *line_read = NULL;
-
   if (line_read) {
     free(line_read);
     line_read = NULL;
   }
-
   line_read = readline(GREEN"(npc) " RESET);
-
   if (line_read && *line_read) {
     add_history(line_read);
   }
-
   return line_read;
 }
 
@@ -82,7 +79,10 @@ static int cmd_d(char *arg){
     else {printf("i need a num\n");}
     return 0;
 }
-
+static int cmd_itrace(char *arg){
+    print_itrace();
+    return 0;
+}
 static int cmd_q(char *args) {
     npc_state.state = NPC_QUIT;
     sim_exit();
@@ -103,6 +103,7 @@ static struct {
   { "p", "calcu expr", cmd_p },
   { "w", "add wp", cmd_w },
   { "d", "del wp", cmd_d },
+  { "itrace", "print the iringbuf", cmd_itrace},
 };
 
 #define NR_CMD ARRLEN(cmd_table)
@@ -110,7 +111,8 @@ static struct {
 void init_sdb(){
      sim_init();
      init_regex();
-	 init_wp_pool();
+	 IFDEF(CONFIG_WATCHPOINT, init_wp_pool());
+	 IFDEF(CONFIG_ITRACE, init_itrace());
 	 init_disasm();
 }
 

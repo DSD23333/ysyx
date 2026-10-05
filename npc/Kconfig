@@ -18,8 +18,22 @@ config MEM_START
 	default 0x80000000
 endmenu
 
+menu "watchpoint"
+	config WATCHPOINT
+	bool "open watchpoint"
+	default n
+endmenu
+
 menu "trace"
+config LOG_INST
+	bool "disasm the inst and log"
+	default n
+
+config TRACE
+	bool "open some kinds of trace"
+	default n
 config ITRACE
-	bool "open inst trace"
+	depends on TRACE
+	bool "open itrace"
 	default n
 endmenu

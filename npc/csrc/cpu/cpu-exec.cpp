@@ -7,6 +7,7 @@
 #include <memory/mem.h>
 #include <host/host.h>
 #include <monitor/watchpoint.h>
+#include <monitor/trace.h>
 
 // ================  verilator setting  ==================
 VerilatedContext* contextp = NULL;
@@ -55,11 +56,8 @@ static void check_wp(){
     }
 }
 
-static bool can_stdout = false;
 static void trace(){
-
-
-
+	IFDEF(CONFIG_ITRACE, itrace());
 }
 
 void exec_once(){
@@ -78,21 +76,17 @@ void exec_once(){
 
 #define MAX_INST_TO_PRINT 10
 static void execute(uint64_t n){
-    can_stdout = (n <= MAX_INST_TO_PRINT);
-
     for (uint64_t i = n; i > 0; i --) {
-		get_disasm(can_stdout);
+		get_disasm(n<=MAX_INST_TO_PRINT);
+
         exec_once();
-		check_wp();
-		trace();
+
+		IFDEF(CONFIG_WATCHPOINT, check_wp());
+		IFDEF(CONFIG_TRACE, trace());
         if (npc_state.state != NPC_RUNNING){return;} 
     }
 }
-
-
-static void statistic(){
-
-}
+static void statistic(){}
 
 void cpu_exec(uint64_t n){
 
