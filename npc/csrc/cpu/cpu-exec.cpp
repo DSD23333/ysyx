@@ -76,7 +76,8 @@ void exec_once(){
 
 static void execute(uint64_t n){
     for (uint64_t i = n; i > 0; i --) {
-		IFDEF(CONFIG_LOG_INST, get_disasm(n<=CONFIG_MAX_PRINT));
+
+		IFDEF(CONFIG_LOG_INST, get_inst_and_disasm(n<=CONFIG_MAX_PRINT));
 
         exec_once();
 

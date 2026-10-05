@@ -51,5 +51,14 @@ menuconfig ITRACE
 	depends on ITRACE
 	int "the size of iringbuf"
 	default 16
+menuconfig MTRACE
+	depends on TRACE
+	bool "open mtrace"
+	default n
+
+	config MRINGBUF_SIZE
+	depends on MTRACE
+	int "the size of mringbuf"
+	default 16
 
 endmenu

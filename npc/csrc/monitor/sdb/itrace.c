@@ -2,7 +2,7 @@
 
 static char *iringbuf = NULL;
 static char *cur_head = NULL;
-static char *buf_end =  NULL;
+static char *buf_end  =  NULL;
 
 extern char disasm_buf[64];
 

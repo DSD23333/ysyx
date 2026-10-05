@@ -6,7 +6,7 @@ uint32_t inst = 0;
 char disasm_buf[CONFIG_INST_BUF_SIZE] = {0};
 
 void disassemble(char *str, int size, uint64_t pc, uint8_t *code, int nbyte);
-void get_disasm(bool can_stdout){
+void get_inst_and_disasm(bool can_stdout){
 	inst = top->inst;
 	char *p = disasm_buf;
 	p += sprintf(disasm_buf, "0x%08x: 0x%08x  ", top->PC, inst);
