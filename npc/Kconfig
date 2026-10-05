@@ -18,22 +18,38 @@ config MEM_START
 	default 0x80000000
 endmenu
 
-menu "watchpoint"
-	config WATCHPOINT
+menuconfig WATCHPOINT
 	bool "open watchpoint"
 	default n
-endmenu
 
 menu "trace"
+
 config LOG_INST
 	bool "disasm the inst and log"
 	default n
 
-config TRACE
+config MAX_PRINT
+	depends on LOG_INST
+	int "the num of steps which allows to print"
+	default 10
+	
+config INST_BUF_SIZE
+	depends on LOG_INST
+	int "size of inst buf"
+	default 64
+
+menuconfig TRACE
+	depends on LOG_INST
 	bool "open some kinds of trace"
 	default n
-config ITRACE
+menuconfig ITRACE
 	depends on TRACE
 	bool "open itrace"
 	default n
+
+	config IRINGBUF_SIZE
+	depends on ITRACE
+	int "the size of iringbuf"
+	default 16
+
 endmenu

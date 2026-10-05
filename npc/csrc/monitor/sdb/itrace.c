@@ -1,8 +1,5 @@
 #include <common.h>
 
-#define UNIT_NUM 16
-#define UNIT_SIZE 64
-
 static char *iringbuf = NULL;
 static char *cur_head = NULL;
 static char *buf_end =  NULL;
@@ -10,21 +7,21 @@ static char *buf_end =  NULL;
 extern char disasm_buf[64];
 
 void init_itrace(){
-    iringbuf = (char *)calloc(UNIT_NUM * UNIT_SIZE, sizeof(char));
+    iringbuf = (char *)calloc(CONFIG_IRINGBUF_SIZE * CONFIG_INST_BUF_SIZE, sizeof(char));
     cur_head = iringbuf;
-    buf_end  = iringbuf + (UNIT_NUM - 1) * UNIT_SIZE;
+    buf_end  = iringbuf + (CONFIG_IRINGBUF_SIZE - 1) * CONFIG_INST_BUF_SIZE;
 	Log("ITRACE init done");
 }
 
 void itrace(){
 	IFNDEF(CONFIG_ITRACE, return);
 
-	   snprintf(cur_head, UNIT_SIZE, "%s", disasm_buf);
+	   snprintf(cur_head, CONFIG_INST_BUF_SIZE, "%s", disasm_buf);
 	   if(cur_head == buf_end){
 	       cur_head = iringbuf; // set to start
 	   }
 	   else {
-	       cur_head += UNIT_SIZE;
+	       cur_head += CONFIG_INST_BUF_SIZE;
 	   }
 }
 
@@ -41,7 +38,7 @@ void print_itrace(){
         print_start_ptr = iringbuf;
         while (print_start_ptr != cur_head) {
             printf("%s\n", print_start_ptr);
-            print_start_ptr += UNIT_SIZE;
+            print_start_ptr += CONFIG_INST_BUF_SIZE;
         }
 
     }else { // when covering happen
@@ -53,7 +50,7 @@ void print_itrace(){
                 print_start_ptr = iringbuf;
             }
             else {
-                print_start_ptr += UNIT_SIZE;
+                print_start_ptr += CONFIG_INST_BUF_SIZE;
             }
         } while(print_start_ptr != cur_head);
     }

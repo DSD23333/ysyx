@@ -3,7 +3,7 @@
 extern Vtop *top;
 
 uint32_t inst = 0;
-char disasm_buf[64] = {0};
+char disasm_buf[CONFIG_INST_BUF_SIZE] = {0};
 
 void disassemble(char *str, int size, uint64_t pc, uint8_t *code, int nbyte);
 void get_disasm(bool can_stdout){

@@ -111,9 +111,9 @@ static struct {
 void init_sdb(){
      sim_init();
      init_regex();
+	 init_disasm();
 	 IFDEF(CONFIG_WATCHPOINT, init_wp_pool());
 	 IFDEF(CONFIG_ITRACE, init_itrace());
-	 init_disasm();
 }
 
 void sdb_mainloop() {

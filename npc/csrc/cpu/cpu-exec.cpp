@@ -74,10 +74,9 @@ void exec_once(){
     step_and_dump_wave();
 }
 
-#define MAX_INST_TO_PRINT 10
 static void execute(uint64_t n){
     for (uint64_t i = n; i > 0; i --) {
-		get_disasm(n<=MAX_INST_TO_PRINT);
+		IFDEF(CONFIG_LOG_INST, get_disasm(n<=CONFIG_MAX_PRINT));
 
         exec_once();
 
