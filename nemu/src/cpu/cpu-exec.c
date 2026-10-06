@@ -13,7 +13,7 @@
 * See the Mulan PSL v2 for more details.
 ***************************************************************************************/
 
-#include "utils.h"
+#include <nemu-utils/timer.h>
 #include <cpu/cpu.h>
 #include <cpu/decode.h>
 #include <cpu/difftest.h>
@@ -23,8 +23,6 @@
 #include <monitor/sdb/trace.h>
 
 #include <locale.h>
-#include <readline/readline.h>
-#include <stdio.h>
 
 #define MAX_INST_TO_PRINT 10
 

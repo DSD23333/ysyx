@@ -13,7 +13,6 @@
 * See the Mulan PSL v2 for more details.
 ***************************************************************************************/
 
-#include <cpu/cpu.h>
 #include <monitor/sdb/sdb.h>
 
 void engine_start() {

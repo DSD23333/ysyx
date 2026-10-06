@@ -19,9 +19,6 @@
 
 #include <stdint.h>
 #include <stdio.h>
-// ----------- timer -----------
-
-uint64_t get_time();
 
 // ----------- log -----------
 

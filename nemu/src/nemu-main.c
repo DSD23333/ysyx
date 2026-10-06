@@ -13,12 +13,8 @@
 * See the Mulan PSL v2 for more details.
 ***************************************************************************************/
 
-#include <common.h>
+#include <host/host.h>
 #include <monitor/monitor.h>
-
-
-void engine_start();
-int  is_exit_status_bad();
 
 int main(int argc, char *argv[]) {
 	init_monitor(argc, argv);

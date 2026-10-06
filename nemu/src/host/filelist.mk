@@ -15,3 +15,4 @@
 
 INC_PATH += $(NEMU_HOME)/src/host/$(ENGINE)
 DIRS-y += src/host/$(ENGINE)
+DIRS-y += src/host/difftest

@@ -1,29 +1,16 @@
-/***************************************************************************************
-* Copyright (c) 2014-2024 Zihao Yu, Nanjing University
-*
-* NEMU is licensed under Mulan PSL v2.
-* You can use this software according to the terms and conditions of the Mulan PSL v2.
-* You may obtain a copy of Mulan PSL v2 at:
-*          http://license.coscl.org.cn/MulanPSL2
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*
-* See the Mulan PSL v2 for more details.
-***************************************************************************************/
-
-#include <isa.h>
-#include <memory/paddr.h>
 #include <getopt.h>
 
-void init_rand();
-void init_log(const char *log_file);
-void init_mem();
-void init_difftest(char *ref_so_file, long img_size, int port);
+#include <nemu-utils/timer.h>
+#include <nemu-utils/log.h>
+#include <nemu-utils/disasm.h>
+
+#include <host/dut.h>
+#include <monitor/sdb/sdb.h>
+
+#include <memory/paddr.h>
+#include <isa.h>
+
 void init_device();
-void init_sdb();
-void init_disasm();
 
 
 static void welcome() {
@@ -37,11 +24,10 @@ static void welcome() {
 }
 
 
-void sdb_set_batch_mode(); // just setting a flag var
 
 static char *log_file     = NULL;
-static char *diff_so_file = NULL;
 static char *img_file     = NULL;
+static char *diff_so_file = NULL;
        char *elf_file     = NULL;
 static int  difftest_port = 1234;
 
@@ -105,8 +91,8 @@ void init_monitor(int argc, char *argv[]) {
   parse_args(argc, argv);
 
   init_rand();
-
   init_log(log_file);
+  IFDEF(CONFIG_ITRACE, init_disasm());
 
   init_mem();
 
@@ -119,8 +105,6 @@ void init_monitor(int argc, char *argv[]) {
   init_difftest(diff_so_file, img_size, difftest_port);
 
   init_sdb();
-
-  IFDEF(CONFIG_ITRACE, init_disasm());
 
   welcome();
 }
