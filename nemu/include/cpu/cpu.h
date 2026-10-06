@@ -17,6 +17,7 @@
 #define __cpu_cpu_h__
 
 #include <common.h>
+#include <host/nemu-state.h>
 
 void cpu_exec(uint64_t n);
 

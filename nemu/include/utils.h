@@ -16,20 +16,9 @@
 #ifndef __UTILS_H__
 #define __UTILS_H__
 
-#include <common.h>
 
-// ----------- state -----------
-
-enum { NEMU_RUNNING, NEMU_STOP, NEMU_END, NEMU_ABORT, NEMU_QUIT };
-
-typedef struct {
-  int state;
-  vaddr_t halt_pc;
-  uint32_t halt_ret;
-} NEMUState;
-
-extern NEMUState nemu_state;
-
+#include <stdint.h>
+#include <stdio.h>
 // ----------- timer -----------
 
 uint64_t get_time();
@@ -57,12 +46,12 @@ uint64_t get_time();
 // set color fmt and then set to default: ANSI_NONE
 #define ANSI_FMT(str, fmt) fmt str ANSI_NONE
 
+extern FILE* log_fp;
+
 // this need a extern FILE ptr set in monitor
 #define log_write(...) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
   do { \
-    extern FILE* log_fp; \
-    extern bool log_enable(); \
-    if (log_enable() && log_fp != NULL) { \
+    if (log_fp != NULL) { \
       fprintf(log_fp, __VA_ARGS__); \
       fflush(log_fp); \
     } \
@@ -74,6 +63,28 @@ uint64_t get_time();
     printf(__VA_ARGS__); \
     log_write(__VA_ARGS__); \
   } while (0)
+
+#define Log(format, ...) \
+	do{ \
+    	printf(ANSI_FMT("[%s] " format, ANSI_FG_BLUE) "\n",__func__, ## __VA_ARGS__); \
+		IFDEF(CONFIG_LOG,log_write(   "[%s] " format "\n", __func__, ## __VA_ARGS__)); \
+	}while(0) 
+
+#define Assert(cond, format, ...) \
+  do { \
+    if (!(cond)) { \
+      MUXDEF(CONFIG_TARGET_AM, printf(ANSI_FMT(format, ANSI_FG_RED) "\n", ## __VA_ARGS__), \
+        (fflush(stdout), fprintf(stderr, ANSI_FMT(format, ANSI_FG_RED) "\n", ##  __VA_ARGS__))); \
+      IFNDEF(CONFIG_TARGET_AM, extern FILE* log_fp; fflush(log_fp)); \
+      extern void assert_fail_msg(); \
+      assert_fail_msg(); \
+      assert(cond); \
+    } \
+  } while (0)
+
+#define panic(format, ...) Assert(0, format, ## __VA_ARGS__)
+
+#define TODO() panic("please implement me")
 
 
 #endif

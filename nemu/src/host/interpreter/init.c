@@ -14,17 +14,9 @@
 ***************************************************************************************/
 
 #include <cpu/cpu.h>
-
-void sdb_mainloop();
+#include <monitor/sdb/sdb.h>
 
 void engine_start() {
-
-#ifdef CONFIG_TARGET_AM
-    // if AM we dont debug with sdb loop
-  cpu_exec(-1);
-#else
-  /* Receive debug commands from user. */
-  sdb_mainloop();
-#endif
-
+	init_sdb();
+	sdb_mainloop();
 }

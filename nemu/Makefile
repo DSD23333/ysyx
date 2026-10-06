@@ -45,11 +45,5 @@ LDFLAGS += $(CFLAGS_BUILD)
 # Include rules for menuconfig
 include $(NEMU_HOME)/scripts/config.mk
 
-ifdef CONFIG_TARGET_AM
-include $(AM_HOME)/Makefile
-# archives are def in am makefile
-LINKAGE += $(ARCHIVES)
-else
 # Include rules to build NEMU, native will include build
 include $(NEMU_HOME)/scripts/native.mk
-endif

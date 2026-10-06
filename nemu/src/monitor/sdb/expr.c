@@ -13,7 +13,6 @@
 * See the Mulan PSL v2 for more details.
 ***************************************************************************************/
 
-#include "debug.h"
 #include "macro.h"
 #include <isa.h>
 #include <regex.h>

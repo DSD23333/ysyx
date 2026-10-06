@@ -13,12 +13,5 @@
 # See the Mulan PSL v2 for more details.
 #**************************************************************************************/
 
-ifeq ($(CONFIG_ITRACE)$(CONFIG_IQUEUE),)
-SRCS-BLACKLIST-y += src/utils/disasm.c
-else
-LIBCAPSTONE = tools/capstone/repo/libcapstone.so.5
-CFLAGS += -I tools/capstone/repo/include
-src/utils/disasm.c: $(LIBCAPSTONE)
-$(LIBCAPSTONE):
-	$(MAKE) -C tools/capstone
-endif
+INC_PATH += $(NEMU_HOME)/src/host/$(ENGINE)
+DIRS-y += src/host/$(ENGINE)

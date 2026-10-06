@@ -14,7 +14,10 @@
 #**************************************************************************************/
 
 SRCS-y += src/nemu-main.c
-DIRS-y += src/cpu src/monitor src/utils
+DIRS-y += src/monitor
+DIRS-y += src/nemu-utils
+DIRS-y += src/cpu
+
 DIRS-$(CONFIG_MODE_SYSTEM) += src/memory
 DIRS-BLACKLIST-$(CONFIG_TARGET_AM) += src/monitor/sdb
 
@@ -24,5 +27,3 @@ LIBS += $(if $(CONFIG_TARGET_NATIVE_ELF),-lreadline -ldl -pie,)
 ifdef mainargs
 ASFLAGS += -DBIN_PATH=\"$(mainargs)\"
 endif
-SRCS-$(CONFIG_TARGET_AM) += src/am-bin.S
-.PHONY: src/am-bin.S
