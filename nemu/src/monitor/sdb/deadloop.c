@@ -2,9 +2,9 @@
 #include <cpu/decode.h>
 #include <cpu/cpu.h>
 
-//NOTE: these code is RISCV ISA depend maybe we need to fix this
-//NOTE: these code is RISCV ISA depend maybe we need to fix this
-//NOTE: these code is RISCV ISA depend maybe we need to fix this
+//NOTE: these code is RISCV ISA depend
+//NOTE: these code is RISCV ISA depend
+//NOTE: these code is RISCV ISA depend
 
 #define gpr_count MUXDEF(CONFIG_RVE, 16, 32)
 
@@ -37,6 +37,7 @@ state_node *curr = head_node;
             }
 
             if (!diff) {
+				//NOTE: some device act like a deadloop
                 set_nemu_state(NEMU_STOP, s->pc, 1);
                 return;
             }

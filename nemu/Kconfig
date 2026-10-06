@@ -165,7 +165,7 @@ config DTRACE
   default n
 
 config DEAD_LOOP_CAP
-    depends on TRACE
+    depends on TRACE && !DEVICE
   bool "catch the dead loop code"
   default n
 # TRACE ============================================================END

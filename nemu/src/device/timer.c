@@ -15,8 +15,8 @@
 
 #include <device/map.h>
 #include <device/alarm.h>
-#include <utils.h>
-#include <stdio.h>
+#include <nemu-utils/timer.h>
+#include <host/nemu-state.h>
 
 static uint32_t *rtc_port_base = NULL;
 

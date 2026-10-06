@@ -24,7 +24,7 @@
 #include <readline/readline.h>
 #include <readline/history.h>
 
-#include <monitor/sdb/arg_parser.h>
+#include <monitor/sdb/sdb_cmd_parser.h>
 #include <monitor/sdb/expr.h>
 #include <monitor/sdb/watchpoint.h>
 #include <monitor/sdb/trace.h>
@@ -90,7 +90,7 @@ static int cmd_x(char *arg){
     uint32_t addr;
     if(parse(arg, "dx", &num, &addr) == 0){
         for(int i = 0; i < num; i++){
-            word_t data = paddr_read(addr + i*4, 4, NOT_INST_MEM_OP);
+            word_t data = paddr_read(addr + i*4, 4);
             printf(ANSI_FG_CYAN"0x"ANSI_NONE"%08x\n",data);
         }
     }
@@ -125,10 +125,9 @@ static int cmd_itrace(char *arg){
 }
 
 static int cmd_set_mtrace(char *arg){
-    extern paddr_t mtrace_addr_st;
-    extern paddr_t mtrace_addr_ed;
-    if(parse(arg, "xx", &mtrace_addr_st, &mtrace_addr_ed)==0){
-        printf("st = 0x%08x, ed = 0x%08x\n", mtrace_addr_st, mtrace_addr_ed);
+	paddr_t st = 0; paddr_t ed = 0;
+    if(parse(arg, "xx", &st, &ed)==0){
+		set_mtrace(st, ed);
     }
     return 0;
 }

@@ -14,7 +14,7 @@
 ***************************************************************************************/
 
 #include <device/map.h>
-#include <utils.h>
+#include <host/nemu-state.h>
 
 #define KEYDOWN_MASK 0x8000
 

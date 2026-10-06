@@ -1,18 +1,3 @@
-/***************************************************************************************
-* Copyright (c) 2014-2024 Zihao Yu, Nanjing University
-*
-* NEMU is licensed under Mulan PSL v2.
-* You can use this software according to the terms and conditions of the Mulan PSL v2.
-* You may obtain a copy of Mulan PSL v2 at:
-*          http://license.coscl.org.cn/MulanPSL2
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*
-* See the Mulan PSL v2 for more details.
-***************************************************************************************/
-
 #include <nemu-utils/timer.h>
 #include <cpu/cpu.h>
 #include <cpu/decode.h>
@@ -36,7 +21,6 @@ static bool g_print_step = false;
 
 void device_update();
 
-//NOTE: wp related job is done here.
 static void check_wp()__attribute_used__;
 static void check_wp(){
     int flag = update_wp();
@@ -47,8 +31,6 @@ static void check_wp(){
     }
 }
 
-//NOTE: trace & diff-test related job is done here.
-int is_mem_op = 0;
 int is_device = 0;
 static void trace(Decode *_this, vaddr_t dnpc)__attribute_used__;
 static void trace(Decode *_this, vaddr_t dnpc) {
@@ -65,18 +47,12 @@ static void trace(Decode *_this, vaddr_t dnpc) {
 
     IFDEF(CONFIG_DEAD_LOOP_CAP, dead_loop_check(_this));
 
-    // itrace
+	// itrace
     IFDEF(CONFIG_IRINGBUF, itrace(_this->logbuf));
 
-#if defined CONFIG_MRINGBUF
-    if(is_mem_op == 1) {
-        mtrace(_this->logbuf);
-        is_mem_op = 0; // reset!
-    }
-#endif
+    IFDEF(CONFIG_MRINGBUF,mtrace(_this));
 
 #if defined CONFIG_DTRACE
-    // dtrace
     if(is_device){
         dtrace(NULL, _this->logbuf);
         is_device = 0;

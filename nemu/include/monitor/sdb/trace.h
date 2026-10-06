@@ -11,7 +11,7 @@ void print_itrace();
 
 void init_mtrace();
 void set_mtrace(uint32_t st, uint32_t ed);
-void mtrace(char *str);
+void mtrace(Decode *s);
 void print_mtrace();
 
 void init_ftrace();
