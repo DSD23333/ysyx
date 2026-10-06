@@ -17,8 +17,8 @@ SRCS-y += src/nemu-main.c
 DIRS-y += src/monitor
 DIRS-y += src/nemu-utils
 DIRS-y += src/cpu
-
 DIRS-$(CONFIG_MODE_SYSTEM) += src/memory
+
 DIRS-BLACKLIST-$(CONFIG_TARGET_AM) += src/monitor/sdb
 
 SHARE = $(if $(CONFIG_TARGET_SHARE),1,0)
