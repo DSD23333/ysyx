@@ -51,10 +51,9 @@ $(OBJ_DIR)/%.o: %.cc
 
 app: $(BINARY)
 
-#TODO: what is ARCHIVES
-$(BINARY):: $(OBJS) $(ARCHIVES)
+$(BINARY):: $(OBJS)
 	@echo + LD $@
-	@$(LD) -o $@ $(OBJS) $(LDFLAGS) $(ARCHIVES) $(LIBS)
+	@$(LD) -o $@ $(OBJS) $(LDFLAGS) $(LIBS)
 
 clean:
 	-rm -rf $(BUILD_DIR)
