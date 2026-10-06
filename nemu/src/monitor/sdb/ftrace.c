@@ -19,7 +19,6 @@ struct func_symbol_tab{
     func_symbol *ed;
 };
 typedef struct func_symbol_tab func_symbol_tab;
-void elf_parse();
 extern func_symbol_tab func_tab;
 //NOTE: extern var type def end
 
@@ -62,11 +61,8 @@ static void check_parse_res(){
 }
 
 void init_ftrace(){
-    elf_parse();
     init_func_data();
 }
-
-
 
 
 struct trace_node {

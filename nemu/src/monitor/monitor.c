@@ -13,9 +13,7 @@
 
 static void welcome() {
   Log("Trace: %s", MUXDEF(CONFIG_TRACE, ANSI_FMT("ON", ANSI_FG_GREEN), ANSI_FMT("OFF", ANSI_FG_RED)));
-  IFDEF(CONFIG_TRACE, Log("If trace is enabled, a log file will be generated "
-        "to record the trace. This may lead to a large log file. "
-        "If it is not necessary, you can disable it in menuconfig"));
+  IFDEF(CONFIG_LOG, Log("LOG info will write to disk"));
   Log("Build time: %s, %s", __TIME__, __DATE__);
   printf("Welcome to %s-NEMU!\n", ANSI_FMT(str(__GUEST_ISA__), ANSI_FG_YELLOW ANSI_BG_RED));
   printf("For help, type \"help\"\n");
@@ -24,8 +22,7 @@ static void welcome() {
 static char *log_file     = NULL;
 static char *img_file     = NULL;
 static char *diff_so_file = NULL;
-//FIXME:
-       char *elf_file     = NULL;
+static char *elf_file     = NULL;
 static int  difftest_port = 1234;
 
 static int parse_args(int argc, char *argv[]) {
@@ -61,20 +58,22 @@ static int parse_args(int argc, char *argv[]) {
   return 0;
 }
 
+void load_elf(char *elf_file);
 void init_monitor(int argc, char *argv[]) {
 
   parse_args(argc, argv);
 
   init_rand();
   IFDEF(CONFIG_LOG,   init_log(log_file));
-  IFDEF(CONFIG_TRACE, init_disasm());
 
   init_mem();                         // set a spcace for img
   init_isa();                         // load default deadbeef img and reset GPR
   long img_size = load_img(img_file); // if(img_file) load img to the mem
 
-  IFDEF(CONFIG_DEVICE,   init_device());
+  IFDEF(CONFIG_TRACE, init_disasm());
+  IFDEF(CONFIG_FTRACE, load_elf(elf_file));
   IFDEF(CONFIG_DIFFTEST, init_difftest(diff_so_file, img_size, difftest_port));
+  IFDEF(CONFIG_DEVICE,   init_device());
 
   init_sdb();
 

@@ -34,25 +34,20 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <sys/types.h>
 
 
 static int is_batch_mode = false;
 
 static char* rl_gets() {
   static char *line_read = NULL;
-
   if (line_read) {
     free(line_read);
     line_read = NULL;
   }
-
-  line_read = readline("(nemu) ");
-
+  line_read = readline(ANSI_FG_GREEN"(nemu) "ANSI_NONE);
   if (line_read && *line_read) {
     add_history(line_read);
   }
-
   return line_read;
 }
 
@@ -65,7 +60,7 @@ static int cmd_c(char *args) {
 
 static int cmd_q(char *args) {
     nemu_state.state = NEMU_QUIT;
-  return -1;
+	return -1;
 }
 
 static int cmd_help(char *args);
@@ -74,8 +69,6 @@ static int cmd_si(char *args){
     int step = 0;
     if(parse(args, "d", &step)==0){
         cpu_exec(step);
-    }else {
-        printf("error in parsing\n");
     }
     return 0;
 }
@@ -88,8 +81,6 @@ static int cmd_info(char *args){
             case 'w': print_wp(); break;
             default: printf("no implement display target\n");
         }
-    }else {
-        printf("error in parsing\n");
     }
     return 0;
 }
@@ -102,69 +93,18 @@ static int cmd_x(char *arg){
             word_t data = paddr_read(addr + i*4, 4, NOT_INST_MEM_OP);
             printf(ANSI_FG_CYAN"0x"ANSI_NONE"%08x\n",data);
         }
-    }else{
-        printf("error in parsing\n");
     }
     return 0;
 }
 static int cmd_p(char *arg){
-    if(arg == NULL){
-        printf("i need expr\n");
-        return 0;
-    }
+    if(arg == NULL){printf("i need a expr\n"); return 0;}
     bool success = 0;
     expr(arg, &success);
     return 0;
 }
 
-// the TEST_NUM need set manually.
-#define TEST_NUM 1000
-static int cmd_p_test(char *arg){
-  FILE *fp = fopen("./tools/gen-expr/build/expr.txt", "r");
-  assert(fp != NULL);
-
-  int error_expr[TEST_NUM]; int error_expr_idx = 0;
-  int pass = 0;
-  char *str = calloc(536 + 100, sizeof(char));
-  for(int i = 1; i<=TEST_NUM;i++){
-    printf("============turn now:%d pass:%d\n==================\n",i,pass);
-
-    int ret = fscanf(fp,"%s", str);
-    assert(ret);
-    uint32_t right_res = (uint32_t)atoi(str);
-    printf("this turn right res is      ===== %u =====\n",right_res);
-    str = fgets(str, 536 + 99, fp);
-
-    bool success;
-    uint32_t res = expr(str, &success);
-    printf("our res is %u\n",res);
-
-    if(res != right_res){
-      error_expr[error_expr_idx] = i;
-      error_expr_idx++;
-    }
-    else {
-      pass ++;
-    }
-  }
-
-  if(pass == TEST_NUM){
-    printf("=======--------------------========\n");
-    printf("=======all test pass !!    ========\n");
-    printf("=======--------------------========\n");
-  }
-  else {
-    printf("=======the idx of error expr:======\n");
-    for(int j = 0; j<error_expr_idx;j++){
-      printf("%d\n",error_expr[j]);
-    }
-  }
-  return 0;
-}
-
 static int cmd_w(char *arg){
     if(arg == NULL){printf("i need a expr\n"); return 0;}
-
     WP *wp = new_wp(arg);
     if(wp==NULL){
         printf("new a wp error, maybe your expr is wrong or there is no wp unused plz release some\n");
@@ -175,9 +115,6 @@ static int cmd_d(char *arg){
     int idx;
     if(parse(arg, "d", &idx)==0){
         free_wp(idx);
-    }
-    else {
-        printf("i need a num\n");
     }
     return 0;
 }
@@ -192,9 +129,6 @@ static int cmd_set_mtrace(char *arg){
     extern paddr_t mtrace_addr_ed;
     if(parse(arg, "xx", &mtrace_addr_st, &mtrace_addr_ed)==0){
         printf("st = 0x%08x, ed = 0x%08x\n", mtrace_addr_st, mtrace_addr_ed);
-    }
-    else{
-        printf("paesing error\n");
     }
     return 0;
 }
@@ -226,7 +160,6 @@ static struct {
   { "info", "info r -> reg | info w -> watchpoint", cmd_info },
   { "x", "x N expr", cmd_x },
   { "p", "p expr", cmd_p },
-  { "p_test", "test the p inst", cmd_p_test },
   { "w", "w expr", cmd_w },
   { "d", "d idx", cmd_d },
   { "itrace", "print the iring buf", cmd_itrace},
@@ -266,15 +199,12 @@ static int cmd_help(char *args) {
 
 // ==================== main func ===============================
 
-void sdb_set_batch_mode() {
-  is_batch_mode = true;
-}
+void sdb_set_batch_mode() {is_batch_mode = true;}
 
-// called in monitor init
 void init_sdb() {
     init_regex();
-    init_wp_pool();
 
+	IFDEF(CONFIG_WATCHPOINT,    init_wp_pool());
     IFDEF(CONFIG_IRINGBUF,      init_itrace());
     IFDEF(CONFIG_MRINGBUF,      init_mtrace());
     IFDEF(CONFIG_FTRACE,        init_ftrace());
@@ -283,41 +213,39 @@ void init_sdb() {
 }
 
 void sdb_mainloop() {
-  if (is_batch_mode) {
-    cmd_c(NULL);
-    return;
-  }
+	if (is_batch_mode) {
+		cmd_c(NULL);
+		return;
+	}
 
-  for (char *str; (str = rl_gets()) != NULL; ) {
-    char *str_end = str + strlen(str); // the poistion of '\0'
+	for (char *str; (str = rl_gets()) != NULL; ) {
+    	char *str_end = str + strlen(str); // the poistion of '\0'
 
-    /* extract the first token as the command */
-    char *cmd = strtok(str, " ");
-    if (cmd == NULL) { continue; }
+		/* extract the first token as the command */
+		char *cmd = strtok(str, " ");
+		if (cmd == NULL) { continue; }
 
-    // the rest str are args, which need futher handle
-    char *args = cmd + strlen(cmd) + 1; // the first char of args (include space)
-    if (args >= str_end) args = NULL;
+		// the rest str are args, which need futher handle
+		char *args = cmd + strlen(cmd) + 1; // the first char of args (include space)
+    	if (args >= str_end) args = NULL;
     
-#ifdef CONFIG_DEVICE
-    extern void sdl_clear_event_queue();
-    sdl_clear_event_queue();
-#endif
+		#ifdef CONFIG_DEVICE
+		extern void sdl_clear_event_queue();
+		sdl_clear_event_queue();
+		#endif
 
-    int i;
-    // NR_CMD is len of task cmd_table
-    for (i = 0; i < NR_CMD; i ++) {
+		int i;
+	// NR_CMD is len of task cmd_table
+		for (i = 0; i < NR_CMD; i ++) {
 
-      if (strcmp(cmd, cmd_table[i].name) == 0) {
-        if (cmd_table[i].handler(args) < 0) {
-            return; // when handler comes error, quit the loop
-        }
-        break;
-      }
-
-    }
-
-    if (i == NR_CMD) { printf(">_<! Unknown command '%s'\n", cmd); }
-  }
+			if (strcmp(cmd, cmd_table[i].name) == 0) {
+				if (cmd_table[i].handler(args) < 0) {
+					 return; // when handler comes error, quit the loop
+				}
+				break;
+			}
+		}
+		if (i == NR_CMD) { printf(">_<! Unknown command '%s'\n", cmd); }
+	}
 }
 

@@ -59,8 +59,6 @@ config TARGET_NATIVE_ELF
   bool "Executable on Linux Native"
 config TARGET_SHARE
   bool "Shared object (used as REF for differential testing)"
-# config TARGET_AM
-#   bool "Application on Abstract-Machine (DON'T CHOOSE)"
 endchoice
 
 menu "Build Options"
@@ -72,7 +70,6 @@ config CC_GCC
 config CC_GPP
   bool "g++"
 config CC_CLANG
-  depends on !TARGET_AM
   bool "clang"
 endchoice
 
@@ -119,6 +116,7 @@ config CC_ASAN
   default n
 endmenu
 
+# TRACE ===============================================================
 menu "TRACE and DIFFTEST"
 
 config TRACE
@@ -170,6 +168,7 @@ config DEAD_LOOP_CAP
     depends on TRACE
   bool "catch the dead loop code"
   default n
+# TRACE ============================================================END
 
 config DIFFTEST
   depends on TARGET_NATIVE_ELF
@@ -216,14 +215,12 @@ endmenu
 
 
 menu "Watchpoint"
-config WATCHPOINT
-bool "watchpoint checking every turn"
-default n
+	config WATCHPOINT
+	bool "watchpoint checking every turn"
+	default n
 endmenu
 
 
-
-# act like "including"
 if MODE_SYSTEM
 source "src/memory/Kconfig"
 source "src/device/Kconfig"
@@ -244,5 +241,4 @@ endchoice
 config RT_CHECK
   bool "Enable runtime checking"
   default y
-
 endmenu

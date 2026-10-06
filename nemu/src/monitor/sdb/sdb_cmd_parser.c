@@ -86,6 +86,7 @@ int parse(const char *str, const char *format, ...)
 
 done:
     va_end(args);
+    if(ret == 1) printf("error in parsing\n");
     return ret;
 }
 
