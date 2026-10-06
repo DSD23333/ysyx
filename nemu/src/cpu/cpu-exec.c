@@ -17,6 +17,7 @@
 #include <cpu/cpu.h>
 #include <cpu/decode.h>
 #include <host/difftest.h>
+#include <nemu-utils/disasm.h>
 
 #include <monitor/sdb/watchpoint.h>
 #include <monitor/sdb/expr.h>
@@ -97,7 +98,7 @@ static void exec_once(Decode *s, vaddr_t pc) {
     isa_exec_once(s); // this go to ISA level code to handle, diff isa has diff way
     cpu.pc = s->dnpc; // always use dnpc to update NOTE: the s->pc has not updated which can serve as old pc in trace or check func
 
-#ifdef CONFIG_ITRACE
+#ifdef CONFIG_TRACE
     char *p = s->logbuf;
 
     // write the pc in
@@ -106,29 +107,12 @@ static void exec_once(Decode *s, vaddr_t pc) {
     int i;
     uint8_t *inst = (uint8_t *)&s->isa.inst;
 
-#ifdef CONFIG_ISA_x86
-    for (i = 0; i < ilen; i ++) {
-#else
     for (i = inst_len - 1; i >= 0; i --) { // little endian
-#endif
-    // write the inst in
-    p += snprintf(p, 4, " %02x", inst[i]);
+    	p += snprintf(p, 4, " %02x", inst[i]);
     }
 
-    // NOTE: in RV this make no sense====================
-    int inst_len_max = MUXDEF(CONFIG_ISA_x86, 8, 4);
-    int space_len = inst_len_max - inst_len;
-    if (space_len < 0) space_len = 0;
-    space_len = space_len * 3 + 1;
-    memset(p, ' ', space_len);
-    p += space_len;
-    // NOTE: in RV this make no sense====================
-
-    void disassemble(char *str, int size, uint64_t pc, uint8_t *code, int nbyte);
-
-    disassemble(p, s->logbuf + sizeof(s->logbuf) - p,
-        MUXDEF(CONFIG_ISA_x86, s->snpc, s->pc), (uint8_t *)&s->isa.inst, inst_len);
-
+	p += sprintf(p, " ");
+    disassemble(p, s->logbuf + sizeof(s->logbuf) - p, s->pc, (uint8_t *)&s->isa.inst, inst_len);
 #endif
 }
 
@@ -158,7 +142,6 @@ static void statistic() {
     else Log("Finish running in less than 1 us and can not calculate the simulation frequency");
 }
 
-//NOTE: this is used in debug.h (ASSERT macro)
 void assert_fail_msg() {
     isa_reg_display();
     statistic();

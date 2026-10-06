@@ -1,36 +1,31 @@
 mainmenu "NEMU Configuration Menu"
 
+# ISA relate ====================================
 choice
-  prompt "Base ISA"
-  default ISA_riscv
-config ISA_x86
-  bool "x86"
-config ISA_mips32
-  bool "mips32"
+	prompt "Base ISA"
+	default ISA_riscv
 config ISA_riscv
-  bool "riscv"
-config ISA_loongarch32r
-  bool "loongarch32r"
+	bool "riscv"
 endchoice
+
+if ISA_riscv
+source "src/isa/riscv32/Kconfig"
+endif
 
 config ISA
   string
-  default "x86" if ISA_x86
-  default "mips32" if ISA_mips32
   default "riscv32" if ISA_riscv && !RV64
   default "riscv64" if ISA_riscv &&  RV64
-  default "loongarch32r" if ISA_loongarch32r
   default "none"
 
 config ISA64
   depends on ISA_riscv && RV64
   bool
   default y
+# ISA relate ================================END
 
 
-if ISA_riscv
-source "src/isa/riscv32/Kconfig"
-endif
+
 
 choice
   prompt "NEMU execution engine"
