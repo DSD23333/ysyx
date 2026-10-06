@@ -8,6 +8,11 @@ config VALGRIND
     bool "run the cpp executable file with valgrind"
     default n
 
+menu "ISA"
+	config RVE
+	bool "is RVE?"
+	default n
+endmenu
 
 menu "memory"
 config MEM_SIZE

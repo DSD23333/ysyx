@@ -7,6 +7,8 @@
 static uint8_t rom[CONFIG_MEM_SIZE] __attribute((aligned(4096))) = {0};
 static uint8_t ram[CONFIG_MEM_SIZE] __attribute((aligned(4096))) = {0};
 
+uint8_t* guest_to_host(uint32_t paddr) { return ram + paddr - CONFIG_MEM_START; }
+
 //TODO: set mem range in Kconfig
 uint32_t host_ram_read(uint32_t addr){
 	uint32_t res = 0;

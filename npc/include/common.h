@@ -9,6 +9,7 @@
 #include <assert.h>
 
 #include <generated/autoconf.h>
+#include <isa/isa.h>
 #include <color.h>
 #include <macro.h>
 
