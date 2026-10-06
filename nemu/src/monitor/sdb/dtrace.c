@@ -31,18 +31,26 @@ void init_dtrace(){
 // other is in cpu-exec.c for logbuf
 void dtrace(const char *name, char *logbuf){
 #if defined(CONFIG_DTRACE)
-    if(name != NULL){
+	static int map_flag = 0;
+
+    if(name != NULL && logbuf == NULL){
+		map_flag = 1;
         cur_head->name = name;
         return;
     }
-    if(logbuf != NULL) snprintf(cur_head->disasm_inst, UNIT_SIZE, "%s", logbuf);
 
-    if(cur_head == buf_end){
-        cur_head = dringbuf; // set to start
-    }
-    else {
-        cur_head += 1;
-    }
+	if(logbuf != NULL && name == NULL && map_flag == 1){
+		map_flag = 0;
+
+		snprintf(cur_head->disasm_inst, UNIT_SIZE, "%s", logbuf);
+		if(cur_head == buf_end){
+			cur_head = dringbuf; // set to start
+		}
+		else {
+			cur_head += 1;
+		}
+	}
+
 #endif
 }
 

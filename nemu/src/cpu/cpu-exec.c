@@ -1,25 +1,20 @@
 #include <nemu-utils/timer.h>
-#include <cpu/cpu.h>
-#include <cpu/decode.h>
-#include <host/difftest.h>
 #include <nemu-utils/disasm.h>
 
+#include <host/difftest.h>
+#include <cpu/cpu.h>
+#include <cpu/decode.h>
+
 #include <monitor/sdb/watchpoint.h>
-#include <monitor/sdb/expr.h>
 #include <monitor/sdb/trace.h>
+#include <device/device.h>
 
 #include <locale.h>
 
-#define MAX_INST_TO_PRINT 10
-
-// global struct
 CPU_state cpu = {};
 
 uint64_t g_nr_guest_inst = 0;
-static uint64_t g_timer = 0; // unit: us
-static bool g_print_step = false;
-
-void device_update();
+static uint64_t g_timer  = 0; // unit: us
 
 static void check_wp()__attribute_used__;
 static void check_wp(){
@@ -31,33 +26,22 @@ static void check_wp(){
     }
 }
 
-int is_device = 0;
 static void trace(Decode *_this, vaddr_t dnpc)__attribute_used__;
 static void trace(Decode *_this, vaddr_t dnpc) {
 
-    // stdout when step num not too much
-    if (g_print_step) { IFDEF(CONFIG_ITRACE, puts(_this->logbuf)); }
-
-    // Log the inst
 #if defined CONFIG_LOG
-    if(g_nr_guest_inst >= CONFIG_TRACE_START && g_nr_guest_inst <= CONFIG_TRACE_END){
+    if(g_nr_guest_inst >= CONFIG_LOG_INST_ST && g_nr_guest_inst <= CONFIG_LOG_INST_Ed){
         log_write("%s\n", _this->logbuf);
     }
 #endif
 
     IFDEF(CONFIG_DEAD_LOOP_CAP, dead_loop_check(_this));
 
-	// itrace
-    IFDEF(CONFIG_IRINGBUF, itrace(_this->logbuf));
+    IFDEF(CONFIG_ITRACE, itrace(_this->logbuf));
 
-    IFDEF(CONFIG_MRINGBUF,mtrace(_this));
+    IFDEF(CONFIG_MTRACE, mtrace(_this));
 
-#if defined CONFIG_DTRACE
-    if(is_device){
-        dtrace(NULL, _this->logbuf);
-        is_device = 0;
-    }
-#endif
+    IFDEF(CONFIG_DTRACE, dtrace(NULL, _this->logbuf));
 
     IFDEF(CONFIG_FTRACE, ftrace(_this));
 }
@@ -95,10 +79,13 @@ static void exec_once(Decode *s, vaddr_t pc) {
 static void execute(uint64_t n) {
 
     Decode s;
+	IFDEF(CONFIG_TRACE, bool can_stdout = n <= 10);
 
     for (;n > 0; n --) {
         exec_once(&s, cpu.pc);
+
         g_nr_guest_inst ++;
+		IFDEF(CONFIG_TRACE,if(can_stdout) printf("%s\n", s.logbuf));
 
         IFDEF(CONFIG_WATCHPOINT, check_wp());
         IFDEF(CONFIG_TRACE, trace(&s, cpu.pc));
@@ -126,8 +113,6 @@ void assert_fail_msg() {
 /* Simulate how the CPU works. */
 void cpu_exec(uint64_t n) {
 
-    // when step is not too much it printed
-    g_print_step = (n < MAX_INST_TO_PRINT);
 
     switch (nemu_state.state) {
         case NEMU_END: case NEMU_ABORT: case NEMU_QUIT:

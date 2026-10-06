@@ -81,25 +81,17 @@ extern int is_device;
 word_t paddr_read(paddr_t addr, int len) {
     if (likely(in_pmem(addr))) return pmem_read(addr, len);
 
-#if defined (CONFIG_DEVICE)
-    is_device = 1;
     return mmio_read(addr, len);
-#endif
 
     out_of_bound(addr);
+
     return 0;
 }
 
 void paddr_write(paddr_t addr, int len, word_t data) {
     if (likely(in_pmem(addr))) { pmem_write(addr, len, data); return; }
 
-#if defined (CONFIG_DEVICE)
-    is_device = 1;
     mmio_write(addr, len, data);
-    return;
-#endif
-
-    out_of_bound(addr);
 }
 
 

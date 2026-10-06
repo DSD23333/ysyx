@@ -120,54 +120,49 @@ endmenu
 menu "TRACE and DIFFTEST"
 
 config TRACE
+  depends on TARGET_NATIVE_ELF && ENGINE_INTERPRETER
   bool "Enable tracer"
   default y
 
 config LOG
   depends on TRACE
-  bool "enable log"
+  bool "LOG"
   default n
 
-config TRACE_START
+config LOG_INST_ST
   depends on LOG
-  int "where the inst log is enabled (unit: number of instructions)"
+  int "LOG_INST_ST"
   default 0
 
-config TRACE_END
+config LOG_INST_Ed
   depends on LOG
-  int "Where the inst log is disabled (unit: number of instructions)"
+  int "LOG_INST_Ed"
   default 10000
 
 config ITRACE
-  depends on TRACE && TARGET_NATIVE_ELF && ENGINE_INTERPRETER
-  bool "Enable instruction tracer"
-  default y
-
-
-config IRINGBUF
-  depends on ITRACE
-  bool "trace recent inst"
+  depends on TRACE
+  bool "ITRACE"
   default n
 
-config MRINGBUF
-  depends on ITRACE
-  bool "trace recent inst with mem op"
+config MTRACE
+  depends on TRACE
+  bool "MTRACE"
   default n
 
 config FTRACE
   depends on TRACE
-  bool "trace the func call & ret"
+  bool "FTRACE"
   default n
 
 config DTRACE
   depends on TRACE
-  bool "trace the device"
+  bool "DTRACE"
   default n
 
 config DEAD_LOOP_CAP
     depends on TRACE && !DEVICE
-  bool "catch the dead loop code"
-  default n
+	bool "DEAD_LOOP_CAP"
+	default n
 # TRACE ============================================================END
 
 config DIFFTEST

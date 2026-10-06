@@ -204,8 +204,8 @@ void init_sdb() {
     init_regex();
 
 	IFDEF(CONFIG_WATCHPOINT,    init_wp_pool());
-    IFDEF(CONFIG_IRINGBUF,      init_itrace());
-    IFDEF(CONFIG_MRINGBUF,      init_mtrace());
+    IFDEF(CONFIG_ITRACE,      init_itrace());
+    IFDEF(CONFIG_MTRACE,      init_mtrace());
     IFDEF(CONFIG_FTRACE,        init_ftrace());
     IFDEF(CONFIG_DTRACE,        init_dtrace());
     IFDEF(CONFIG_DEAD_LOOP_CAP, init_dead_loop());
