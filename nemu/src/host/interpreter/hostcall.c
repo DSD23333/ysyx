@@ -14,8 +14,8 @@
 ***************************************************************************************/
 
 #include <cpu/ifetch.h>
-#include <cpu/difftest.h>
 
+#include <host/difftest.h>
 #include <host/nemu-state.h>
 
 void set_nemu_state(int state, vaddr_t pc, int halt_ret) {

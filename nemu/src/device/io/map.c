@@ -21,7 +21,6 @@
 
 #define IO_SPACE_MAX (32 * 1024 * 1024)
 
-//TODO what diff?
 static uint8_t *io_space = NULL; // static start point of IO space
 static uint8_t *p_space = NULL;  // point to the last available start point in IO space, add up by new_space()
 

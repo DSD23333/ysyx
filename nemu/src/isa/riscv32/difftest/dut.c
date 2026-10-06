@@ -14,7 +14,7 @@
 ***************************************************************************************/
 
 #include <isa.h>
-#include <cpu/difftest.h>
+#include <host/difftest.h>
 #include "../local-include/reg.h"
 
 extern CPU_state cpu;

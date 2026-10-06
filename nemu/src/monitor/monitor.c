@@ -4,14 +4,12 @@
 #include <nemu-utils/log.h>
 #include <nemu-utils/disasm.h>
 
-#include <host/dut.h>
+#include <host/difftest.h>
 #include <monitor/sdb/sdb.h>
 
 #include <memory/paddr.h>
+#include <device/device.h>
 #include <isa.h>
-
-void init_device();
-
 
 static void welcome() {
   Log("Trace: %s", MUXDEF(CONFIG_TRACE, ANSI_FMT("ON", ANSI_FG_GREEN), ANSI_FMT("OFF", ANSI_FG_RED)));
@@ -23,35 +21,12 @@ static void welcome() {
   printf("For help, type \"help\"\n");
 }
 
-
-
 static char *log_file     = NULL;
 static char *img_file     = NULL;
 static char *diff_so_file = NULL;
+//FIXME:
        char *elf_file     = NULL;
 static int  difftest_port = 1234;
-
-static long load_img() {
-  if (img_file == NULL) {
-    Log("No image is given. Use the default build-in image.");
-    return 4096; // built-in image size
-  }
-
-  FILE *fp = fopen(img_file, "rb");
-  Assert(fp, "Can not open '%s'", img_file);
-
-  fseek(fp, 0, SEEK_END);
-  long size = ftell(fp);
-
-  Log("The image is %s, size = %ld", img_file, size);
-
-  fseek(fp, 0, SEEK_SET);
-  int ret = fread(guest_to_host(RESET_VECTOR), size, 1, fp);
-  assert(ret == 1);
-
-  fclose(fp);
-  return size; // ret size and read above
-}
 
 static int parse_args(int argc, char *argv[]) {
   const struct option table[] = {
@@ -91,18 +66,15 @@ void init_monitor(int argc, char *argv[]) {
   parse_args(argc, argv);
 
   init_rand();
-  init_log(log_file);
-  IFDEF(CONFIG_ITRACE, init_disasm());
+  IFDEF(CONFIG_LOG,   init_log(log_file));
+  IFDEF(CONFIG_TRACE, init_disasm());
 
-  init_mem();
+  init_mem();                         // set a spcace for img
+  init_isa();                         // load default deadbeef img and reset GPR
+  long img_size = load_img(img_file); // if(img_file) load img to the mem
 
-  IFDEF(CONFIG_DEVICE, init_device());
-
-  init_isa();
-
-  long img_size = load_img();
-
-  init_difftest(diff_so_file, img_size, difftest_port);
+  IFDEF(CONFIG_DEVICE,   init_device());
+  IFDEF(CONFIG_DIFFTEST, init_difftest(diff_so_file, img_size, difftest_port));
 
   init_sdb();
 

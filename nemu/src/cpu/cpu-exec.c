@@ -16,7 +16,7 @@
 #include <nemu-utils/timer.h>
 #include <cpu/cpu.h>
 #include <cpu/decode.h>
-#include <cpu/difftest.h>
+#include <host/difftest.h>
 
 #include <monitor/sdb/watchpoint.h>
 #include <monitor/sdb/expr.h>
