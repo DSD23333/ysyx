@@ -1,5 +1,30 @@
 mainmenu "My NPC Configuration"
 
+# ISA relate ====================================
+choice
+	prompt "Base ISA"
+	default ISA_riscv
+config ISA_riscv
+	bool "riscv"
+endchoice
+
+if ISA_riscv
+source "src/isa/riscv32/Kconfig"
+endif
+
+config ISA
+  string
+  default "riscv32" if ISA_riscv && !RV64
+  default "riscv64" if ISA_riscv &&  RV64
+  default "none"
+
+config ISA64
+  depends on ISA_riscv && RV64
+  bool
+  default y
+# ISA relate ================================END
+
+# sim and run =======================================================
 config DUMP_WAVE
     bool "record the wave info when sim"
     default n
@@ -7,12 +32,7 @@ config DUMP_WAVE
 config VALGRIND
     bool "run the cpp executable file with valgrind"
     default n
-
-menu "ISA"
-	config RVE
-	bool "is RVE?"
-	default n
-endmenu
+# sim and run ====================================================END
 
 menu "memory"
 config MEM_SIZE
@@ -24,54 +44,69 @@ config MEM_START
 endmenu
 
 menuconfig WATCHPOINT
-	bool "open watchpoint"
+	bool "WATCHPOINT"
 	default n
 
-menuconfig DIFFTEST
-	bool "difftest"
-	default n
+# TRACE ===============================================================
+menu "TRACE"
 
-// trace ================================================
-menu "trace"
-config LOG_INST
-	bool "disasm the inst and log"
-	default n
-
-config MAX_PRINT
-	depends on LOG_INST
-	int "the num of steps which allows to print"
-	default 10
-	
-config INST_BUF_SIZE
-	depends on LOG_INST
-	int "size of inst buf"
+config TRACE
+  bool "Enable tracer"
+  default y
+config INSTBUF_SIZE
+	depends on TRACE
+	int "INSTBUF_SIZE"
 	default 64
 
-menuconfig TRACE
-	depends on LOG_INST
-	bool "open some kinds of trace"
-	default n
+menuconfig LOG
+  depends on TRACE
+  bool "LOG"
+  default n
+
+config LOG_INST_ST
+  depends on LOG
+  int "LOG_INST_ST"
+  default 0
+
+config LOG_INST_ED
+  depends on LOG
+  int "LOG_INST_ED"
+  default 10000
+
 menuconfig ITRACE
-	depends on TRACE
-	bool "open itrace"
-	default n
+  depends on TRACE
+  bool "ITRACE"
+  default n
 
-	config IRINGBUF_SIZE
-	depends on ITRACE
-	int "the size of iringbuf"
-	default 16
+  config IRING_SIZE
+  depends on ITRACE
+  int "IRING_SIZE"
+  default 16
+
 menuconfig MTRACE
-	depends on TRACE
-	bool "open mtrace"
-	default n
+  depends on TRACE
+  bool "MTRACE"
+  default n
 
-	config MRINGBUF_SIZE
-	depends on MTRACE
-	int "the size of mringbuf"
-	default 16
+  config MRING_SIZE
+  depends on MTRACE
+  int "MRING_SIZE"
+  default 16
 
 menuconfig FTRACE
-	depends on TRACE
-	bool "open ftrace"
+  depends on TRACE
+  bool "FTRACE"
+  default n
+
+menuconfig DTRACE
+  depends on TRACE
+  bool "DTRACE"
+  default n
+
+menuconfig DEAD_LOOP_CAP
+    depends on TRACE && !DEVICE
+	bool "DEAD_LOOP_CAP"
 	default n
 endmenu
+
+# TRACE ============================================================END

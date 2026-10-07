@@ -12,10 +12,12 @@ static uint32_t mtrace_addr_st = CONFIG_MEM_START;
 static uint32_t mtrace_addr_ed = CONFIG_MEM_START + CONFIG_MEM_SIZE - 1;
 
 void init_mtrace(){
-    mringbuf = (char *)calloc(CONFIG_MRINGBUF_SIZE * CONFIG_INST_BUF_SIZE, sizeof(char));
+#ifdef CONFIG_MTRACE
+    mringbuf = (char *)calloc(CONFIG_MRING_SIZE * CONFIG_INSTBUF_SIZE, sizeof(char));
     cur_head = mringbuf;
-    buf_end  = mringbuf + (CONFIG_MRINGBUF_SIZE - 1) * CONFIG_INST_BUF_SIZE;
+    buf_end  = mringbuf + (CONFIG_MRING_SIZE - 1) * CONFIG_INSTBUF_SIZE;
 	Log("MTRACE init done");
+#endif
 }
 
 void set_mtrace(uint32_t st, uint32_t ed){
@@ -31,12 +33,12 @@ void set_mtrace(uint32_t st, uint32_t ed){
 void mtrace(){
 	IFNDEF(CONFIG_MTRACE, return);
 	if(BITS(inst, 6, 0) == 0b0000011 || BITS(inst, 6, 0) == 0b0100011){
-		snprintf(cur_head, CONFIG_INST_BUF_SIZE, "%s", disasm_buf);
+		snprintf(cur_head, CONFIG_INSTBUF_SIZE, "%s", disasm_buf);
 		if(cur_head == buf_end){
 			cur_head = mringbuf; // set to start
 		}
 		else {
-			cur_head += CONFIG_INST_BUF_SIZE;
+			cur_head += CONFIG_INSTBUF_SIZE;
 		}
 	}
 
@@ -57,7 +59,7 @@ void print_mtrace(){
         print_start_ptr = mringbuf;
         while (print_start_ptr != cur_head) {
             printf("%s\n", print_start_ptr);
-            print_start_ptr += CONFIG_INST_BUF_SIZE;
+            print_start_ptr += CONFIG_INSTBUF_SIZE;
         }
 
     }else { // when covering happen
@@ -69,7 +71,7 @@ void print_mtrace(){
                 print_start_ptr = mringbuf;
             }
             else {
-                print_start_ptr += CONFIG_INST_BUF_SIZE;
+                print_start_ptr += CONFIG_INSTBUF_SIZE;
             }
         } while(print_start_ptr != cur_head);
     }

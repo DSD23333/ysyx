@@ -4,8 +4,10 @@
 
 
 #include <common.h>
-#include <memory/mem.h>
+#include <host/npc-state.h>
 #include <host/host.h>
+
+#include <memory/mem.h>
 #include <monitor/watchpoint.h>
 #include <monitor/trace.h>
 
@@ -78,7 +80,7 @@ void exec_once(){
 static void execute(uint64_t n){
     for (uint64_t i = n; i > 0; i --) {
 
-		IFDEF(CONFIG_LOG_INST, get_inst_and_disasm(n<=CONFIG_MAX_PRINT));
+		IFDEF(CONFIG_TRACE, get_inst_and_disasm(n<=10));
 
         exec_once();
 

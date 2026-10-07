@@ -3,7 +3,7 @@
 #include <Vtop.h>
 
 #include <reg/reg.h>
-#include <color.h>
+#include <utils.h>
 
 extern Vtop* top;
 const char *names_table[] = {

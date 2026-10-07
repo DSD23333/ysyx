@@ -1,10 +1,8 @@
-#include <stdint.h>
 #include "Vtop.h"
-#include "verilated.h"
 #include <Vtop__Dpi.h>
 
-#include <host/host.h>
-#include <color.h>
+#include <host/npc-state.h>
+
 
 extern Vtop* top;
 enum {ECALL=1, EBREAK};

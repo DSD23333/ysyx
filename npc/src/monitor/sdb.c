@@ -8,7 +8,7 @@
 #include <monitor/watchpoint.h>
 #include <monitor/trace.h>
 
-#include <host/host.h>
+#include <host/npc-state.h>
 #include <cpu/cpu.h>
 #include <reg/reg.h>
 #include <memory/mem.h>
@@ -129,7 +129,6 @@ static struct {
 void init_sdb(){
      sim_init();
      init_regex();
-	 init_disasm();
 	 IFDEF(CONFIG_WATCHPOINT, init_wp_pool());
 	 IFDEF(CONFIG_ITRACE, init_itrace());
 	 IFDEF(CONFIG_MTRACE, init_mtrace());

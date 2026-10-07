@@ -1,8 +1,6 @@
 #ifndef __MACRO_H__
 #define __MACRO_H__
 
-#include <color.h>
-#include <stdint.h>
 
 #define ARRLEN(arr) (int)(sizeof(arr) / sizeof(arr[0]))
 
@@ -68,30 +66,5 @@
 
 #define BITMASK(bits) ((1ull << (bits)) - 1)
 #define BITS(x, hi, lo) (((x) >> (lo)) & BITMASK((hi) - (lo) + 1)) // similar to x[hi:lo] in verilog
-
-#define Assert(cond, format, ...) \
-    do { \
-        if (!(cond)) { \
-            fprintf(stderr, format "\n", ##  __VA_ARGS__); \
-            assert(cond); \
-        } \
-    } while (0)
-
-#define log_write(...) \
-do { \
-	extern FILE* log_fp; \
-	if (log_fp != NULL) { \
-    	fprintf(log_fp, __VA_ARGS__); \
-    	fflush(log_fp); \
-	} \
-} while (0)
-
-#define Log(format, ...) \
-do { \
-	printf(BLUE"[%s]:" format "\n" RESET,  __func__, ## __VA_ARGS__); \
-	log_write( "[%s]:" format "\n"      ,  __func__, ## __VA_ARGS__); \
-} while (0)
-
-
 
 #endif

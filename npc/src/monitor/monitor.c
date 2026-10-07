@@ -1,6 +1,10 @@
 #include <common.h>
 #include <getopt.h>
 
+#include <npc-utils/disasm.h>
+#include <npc-utils/log.h>
+#include <memory/mem.h>
+
 static void welcome() {
     Log("welcome to NPC");
 }
@@ -10,10 +14,7 @@ static char *elf_file     = NULL;
 static char *diff_so_file = NULL;
 static int difftest_port  = 1234;
 
-void load_log(char *filename);
-long load_img(char *filename);
 void load_elf(char *filename);
-void init_difftest(char *ref_so_file, long img_size, int port);
 
 void init_sdb();
 
@@ -49,9 +50,10 @@ void init_monitor(int argc, char *argv[]) {
 
   parse_args(argc, argv);
 
-  load_log(log_file);
-  long img_size = load_img(img_file);
-  load_elf(elf_file);
+  IFDEF(CONFIG_LOG,    load_log(log_file));
+  long img_size =      load_img(img_file);
+  IFDEF(CONFIG_FTRACE, load_elf(elf_file));
+  IFDEF(CONFIG_TRACE,  init_disasm());
 
   init_sdb();
   welcome();
