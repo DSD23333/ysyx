@@ -10,6 +10,6 @@ void Esystem_handle(char Esystem);
 int is_bad_trap();
 int Esystem_check();
 
-void get_inst_and_disasm(bool can_stdout);
+void get_inst_and_PC_this_cc(bool can_stdout);
 
 #endif

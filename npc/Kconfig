@@ -34,15 +34,10 @@ config VALGRIND
     default n
 # sim and run ====================================================END
 
-menu "memory"
-config MEM_SIZE
-	hex "size of mem array"
-	default 0x8000000
-config MEM_START
-	hex "start point of mem array"
-	default 0x80000000
-endmenu
-
+# MEM ===============================================================
+source "src/memory/Kconfig"
+# MEM ============================================================END
+#
 menuconfig WATCHPOINT
 	bool "WATCHPOINT"
 	default n

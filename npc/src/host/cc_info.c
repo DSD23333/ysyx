@@ -1,13 +1,14 @@
 #include "Vtop.h"
 #include <common.h>
+#include <npc-utils/disasm.h>
 extern Vtop *top;
 
+// NOTE: info of current cycle
 uint32_t inst = 0;
-uint32_t PC = 0;
-char disasm_buf[CONFIG_INSTBUF_SIZE] = {0};
+uint32_t PC   = 0;
+char     disasm_buf[CONFIG_INSTBUF_SIZE] = {0};
 
-void disassemble(char *str, int size, uint64_t pc, uint8_t *code, int nbyte);
-void get_inst_and_disasm(bool can_stdout){
+void get_inst_and_PC_this_cc(bool can_stdout){
 	inst = top->inst;
 	PC   = top->PC;
 	char *p = disasm_buf;

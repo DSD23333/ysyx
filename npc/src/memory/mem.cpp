@@ -4,16 +4,16 @@
 #include <common.h>
 #include <device/device.h>
 
-static uint8_t rom[CONFIG_MEM_SIZE] __attribute((aligned(4096))) = {0};
-static uint8_t ram[CONFIG_MEM_SIZE] __attribute((aligned(4096))) = {0};
+static uint8_t rom[CONFIG_MSIZE] __attribute((aligned(4096))) = {0};
+static uint8_t ram[CONFIG_MSIZE] __attribute((aligned(4096))) = {0};
 
-uint8_t* guest_to_host(uint32_t paddr) { return ram + paddr - CONFIG_MEM_START; }
+uint8_t* guest_to_host(uint32_t paddr) { return ram + paddr - CONFIG_MBASE; }
 
 //TODO: set mem range in Kconfig
 uint32_t host_ram_read(uint32_t addr){
 	uint32_t res = 0;
-	uint32_t array_addr = addr - CONFIG_MEM_START;
-	if(!(array_addr>=0&&array_addr<CONFIG_MEM_SIZE) )return-1;
+	uint32_t array_addr = addr - CONFIG_MBASE;
+	if(!(array_addr>=0&&array_addr<CONFIG_MSIZE) )return-1;
 
     res += (uint32_t)ram[(array_addr) + 0] << 0;
     res += (uint32_t)ram[(array_addr) + 1] << 8;
@@ -28,8 +28,8 @@ void scan_mem(int num, uint32_t addr){
 }
 
 uint32_t rom_read(uint32_t Addr){
-    Addr -= CONFIG_MEM_START; // note: 7 zero here
-    if((uint32_t)Addr > CONFIG_MEM_SIZE){ // note: 6 zero here
+    Addr -= CONFIG_MBASE; // note: 7 zero here
+    if((uint32_t)Addr > CONFIG_MSIZE){ // note: 6 zero here
         return 0;
     }
 
@@ -50,8 +50,8 @@ uint32_t ram_read(char MemOp, uint32_t Addr){
     }
 
 
-    Addr -= CONFIG_MEM_START;
-    if((uint32_t)Addr > CONFIG_MEM_SIZE){
+    Addr -= CONFIG_MBASE;
+    if((uint32_t)Addr > CONFIG_MSIZE){
         return 0;
     }
 
@@ -97,7 +97,7 @@ void ram_write(svBit WrEn, char MemOP, uint32_t DataIn, uint32_t Addr){
             return;
         }
 
-        Addr -= CONFIG_MEM_START; //NOTE: conv to cpp array[idx]
+        Addr -= CONFIG_MBASE; //NOTE: conv to cpp array[idx]
 
             switch (MemOP) {
                 case 0b000:{
@@ -128,7 +128,7 @@ static long bin_read(char *filename, uint8_t *mem){
     fseek(f, 0, SEEK_END);
     long size = ftell(f);
     fseek(f, 0, SEEK_SET);
-    if(size > CONFIG_MEM_SIZE){
+    if(size > CONFIG_MSIZE){
         printf("buf too small\n");
         fclose(f);
         assert(0);

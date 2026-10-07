@@ -8,8 +8,8 @@ static char *buf_end  = NULL;
 extern char disasm_buf[64];
 extern uint32_t inst;
 
-static uint32_t mtrace_addr_st = CONFIG_MEM_START;
-static uint32_t mtrace_addr_ed = CONFIG_MEM_START + CONFIG_MEM_SIZE - 1;
+static uint32_t mtrace_addr_st = CONFIG_MBASE;
+static uint32_t mtrace_addr_ed = CONFIG_MBASE + CONFIG_MSIZE - 1;
 
 void init_mtrace(){
 #ifdef CONFIG_MTRACE

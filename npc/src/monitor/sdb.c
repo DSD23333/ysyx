@@ -130,9 +130,9 @@ void init_sdb(){
      sim_init();
      init_regex();
 	 IFDEF(CONFIG_WATCHPOINT, init_wp_pool());
-	 IFDEF(CONFIG_ITRACE, init_itrace());
-	 IFDEF(CONFIG_MTRACE, init_mtrace());
-	 IFDEF(CONFIG_FTRACE, init_ftrace());
+	 IFDEF(CONFIG_ITRACE, 	  init_itrace());
+	 IFDEF(CONFIG_MTRACE, 	  init_mtrace());
+	 IFDEF(CONFIG_FTRACE, 	  init_ftrace());
 }
 
 void sdb_mainloop() {

@@ -80,7 +80,7 @@ void exec_once(){
 static void execute(uint64_t n){
     for (uint64_t i = n; i > 0; i --) {
 
-		IFDEF(CONFIG_TRACE, get_inst_and_disasm(n<=10));
+		IFDEF(CONFIG_TRACE, get_inst_and_PC_this_cc(n<=10));
 
         exec_once();
 
