@@ -5,7 +5,7 @@ static char *mringbuf = NULL;
 static char *cur_head = NULL;
 static char *buf_end  = NULL;
 
-extern char disasm_buf[64];
+extern char disasm_buf[CONFIG_INSTBUF_SIZE];
 extern uint32_t inst;
 
 static uint32_t mtrace_addr_st = CONFIG_MBASE;

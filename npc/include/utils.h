@@ -33,19 +33,12 @@
 
 #include <stdio.h>
 extern FILE* log_fp;
-#define log_write(...) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
+#define log_write(...) \
   do { \
     if (log_fp != NULL) { \
       fprintf(log_fp, __VA_ARGS__); \
       fflush(log_fp); \
     } \
-  } while (0) \
-)
-
-#define _Log(...) \
-  do { \
-    printf(__VA_ARGS__); \
-    log_write(__VA_ARGS__); \
   } while (0)
 
 #define Log(format, ...) \

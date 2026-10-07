@@ -56,7 +56,7 @@ config INSTBUF_SIZE
 menuconfig LOG
   depends on TRACE
   bool "LOG"
-  default n
+  default y
 
 config LOG_INST_ST
   depends on LOG
