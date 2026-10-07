@@ -17,3 +17,8 @@ void get_inst_and_PC_this_cc(bool can_stdout){
 	if(can_stdout) printf("%s\n",disasm_buf);
 	log_write("%s\n", disasm_buf);
 }
+
+typedef struct {
+  word_t gpr[MUXDEF(CONFIG_RVE, 16, 32)];
+  vaddr_t pc;
+} MUXDEF(CONFIG_RV64, riscv64_CPU_state, riscv32_CPU_state);

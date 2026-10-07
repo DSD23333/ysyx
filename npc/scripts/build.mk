@@ -6,7 +6,9 @@ VSRCS = $(shell find $(WORK_DIR)/vsrc -name "*.v")
 
 SIM_CSRCS             += $(shell find $(WORK_DIR)/src -name "*.c" -or -name "*.cpp")
 SIM_CSRCS_INCLUDE     += -I $(WORK_DIR)/include
+SIM_CSRCS_INCLUDE     += -I $(NPC_HOME)/src/isa/$(GUEST_ISA)/include
 SIM_CSRCS_LIBS        += -lreadline
+SIM_CFLAGS            +=
 
 .PHONY:lint
 lint:
@@ -19,7 +21,7 @@ verilate: $(VSRCS) $(SIM_CSRCS)
 	@mkdir -p $(VERI_OUTPUT)
 	@verilator --top-module $(TOP)\
 		-Wall --trace-fst --x-assign 0 --x-initial 0\
-		-CFLAGS "-O0 -g $(SIM_CSRCS_INCLUDE) -Wno-write-strings" \
+		-CFLAGS "-O0 -g $(SIM_CSRCS_INCLUDE) $(SIM_CFLAGS) -Wno-write-strings" \
 		-LDFLAGS "$(SIM_CSRCS_LIBS)" \
 		-cc $(VSRCS)\
 		--exe $(SIM_CSRCS)\

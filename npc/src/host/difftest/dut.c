@@ -1,0 +1,79 @@
+#include <dlfcn.h>
+
+#include <common.h>
+#include <memory/mem.h>
+#include <host/difftest.h>
+
+typedef void (*my_memcpy)(paddr_t addr, void *buf, size_t n, bool direction);
+typedef void (*my_regcpy)(void *dut, bool direction);
+typedef void (*my_exec)(uint64_t n);
+typedef void (*my_raise_intr)(uint64_t NO);
+typedef void (*my_init)(int port);
+
+my_memcpy       ref_difftest_memcpy      = NULL;
+my_regcpy       ref_difftest_regcpy      = NULL;
+my_exec         ref_difftest_exec        = NULL;
+my_raise_intr   ref_difftest_raise_intr  = NULL;
+my_init         ref_difftest_init        = NULL;
+
+#ifdef CONFIG_DIFFTEST
+
+static bool is_skip_ref = false;
+static int skip_dut_nr_inst = 0;
+
+void difftest_skip_ref() {
+  is_skip_ref = true;
+  skip_dut_nr_inst = 0;
+}
+
+void difftest_skip_dut(int nr_ref, int nr_dut) {
+  skip_dut_nr_inst += nr_dut;
+  while (nr_ref -- > 0) {
+    ref_difftest_exec(1);
+  }
+}
+
+void init_difftest(char *ref_so_file, long img_size, int port) {
+  assert(ref_so_file != NULL);
+
+  void *handle;
+  handle = dlopen(ref_so_file, RTLD_LAZY);
+  assert(handle);
+
+  ref_difftest_memcpy     = (my_memcpy)dlsym(handle, "difftest_memcpy");
+  assert(ref_difftest_memcpy);
+
+  ref_difftest_regcpy     = (my_regcpy)dlsym(handle, "difftest_regcpy");
+  assert(ref_difftest_regcpy);
+
+  ref_difftest_exec       = (my_exec)dlsym(handle, "difftest_exec");
+  assert(ref_difftest_exec);
+
+  ref_difftest_raise_intr = (my_raise_intr)dlsym(handle, "difftest_raise_intr");
+  assert(ref_difftest_raise_intr);
+
+  ref_difftest_init = (my_init)dlsym(handle, "difftest_init");
+  assert(ref_difftest_init);
+
+  Log("Differential testing: %s", GREEN "ON" RESET);
+  Log("The result of every instruction will be compared with %s. ", ref_so_file);
+
+  ref_difftest_init(port);
+  ref_difftest_memcpy(RESET_VECTOR, guest_to_host(RESET_VECTOR), img_size, DIFFTEST_TO_REF);
+  //TODO:
+
+  // ref_difftest_regcpy(&cpu, DIFFTEST_TO_REF);
+
+}
+
+// static void checkregs(CPU_state *ref, vaddr_t pc) {
+//
+// }
+
+//NOTE: in parent level code, they will pass dut's PC and dut's next pc
+void difftest_step(vaddr_t pc, vaddr_t npc) {
+
+}
+#else
+void init_difftest(char *ref_so_file, long img_size, int port) { }
+#endif

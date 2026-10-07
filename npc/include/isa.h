@@ -1,0 +1,9 @@
+#ifndef __ISA_H__
+#define __ISA_H__
+
+#include <common.h>
+#include <isa-def.h>
+
+typedef concat(__GUEST_ISA__, _CPU_state) CPU_state;
+
+#endif

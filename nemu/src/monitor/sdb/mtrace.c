@@ -30,6 +30,7 @@ void set_mtrace(uint32_t st, uint32_t ed){
 }
 
 void mtrace(Decode *s){
+#if defined CONFIG_MTRACE
 	if(BITS(s->isa.inst, 6, 0) == 0b0000011 || BITS(s->isa.inst, 6, 0) == 0b0100011){
 		snprintf(cur_head, UNIT_SIZE, "%s", s->logbuf);
 
@@ -40,6 +41,7 @@ void mtrace(Decode *s){
 			cur_head += UNIT_SIZE;
 		}
 	}
+#endif
 }
 
 void print_mtrace(){

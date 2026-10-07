@@ -16,7 +16,9 @@ CPU_state cpu = {};
 uint64_t g_nr_guest_inst = 0;
 static uint64_t g_timer  = 0; // unit: us
 
+static void log_disasm(Decode *s) __attribute_used__;
 static void log_disasm(Decode *s){
+#if defined CONFIG_TRACE
     char *p = s->logbuf;
     p += snprintf(p, sizeof(s->logbuf), FMT_WORD ":", s->pc);
     int inst_len = s->snpc - s->pc;
@@ -27,8 +29,10 @@ static void log_disasm(Decode *s){
     }
 	p += sprintf(p, " ");
     disassemble(p, s->logbuf + sizeof(s->logbuf) - p, s->pc, (uint8_t *)&s->isa.inst, inst_len);
+#endif
 }
 
+static void check_wp() __attribute_used__;
 static void check_wp(){
     int flag = update_wp();
     if(flag){
@@ -38,6 +42,7 @@ static void check_wp(){
     }
 }
 
+static void trace(Decode *_this, vaddr_t dnpc) __attribute_used__;
 static void trace(Decode *_this, vaddr_t dnpc) {
 #if defined CONFIG_LOG
     if(g_nr_guest_inst >= CONFIG_LOG_INST_ST && g_nr_guest_inst <= CONFIG_LOG_INST_ED){

@@ -3,6 +3,7 @@
 
 #include <npc-utils/disasm.h>
 #include <npc-utils/log.h>
+#include <host/difftest.h>
 #include <memory/mem.h>
 
 static void welcome() {
@@ -50,10 +51,11 @@ void init_monitor(int argc, char *argv[]) {
 
   parse_args(argc, argv);
 
-  IFDEF(CONFIG_LOG,    load_log(log_file));
-  long img_size =      load_img(img_file);
-  IFDEF(CONFIG_FTRACE, load_elf(elf_file));
-  IFDEF(CONFIG_TRACE,  init_disasm());
+  IFDEF(CONFIG_LOG,      load_log(log_file));
+  long img_size =        load_img(img_file);
+  IFDEF(CONFIG_FTRACE,   load_elf(elf_file));
+  IFDEF(CONFIG_TRACE,    init_disasm());
+  IFDEF(CONFIG_DIFFTEST, init_difftest(diff_so_file, img_size, difftest_port));
 
   init_sdb();
   welcome();

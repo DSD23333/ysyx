@@ -70,8 +70,8 @@ void init_monitor(int argc, char *argv[]) {
   init_isa();                         // load default deadbeef img and reset GPR
   long img_size = load_img(img_file); // if(img_file) load img to the mem
 
-  IFDEF(CONFIG_TRACE, init_disasm());
-  IFDEF(CONFIG_FTRACE, load_elf(elf_file));
+  IFDEF(CONFIG_TRACE,    init_disasm());
+  IFDEF(CONFIG_FTRACE,   load_elf(elf_file));
   IFDEF(CONFIG_DIFFTEST, init_difftest(diff_so_file, img_size, difftest_port));
   IFDEF(CONFIG_DEVICE,   init_device());
 
