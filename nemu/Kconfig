@@ -214,6 +214,7 @@ endmenu
 
 menu "Watchpoint"
 	config WATCHPOINT
+	depends on TARGET_NATIVE_ELF
 	bool "watchpoint checking every turn"
 	default n
 endmenu
