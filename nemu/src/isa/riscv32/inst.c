@@ -14,16 +14,14 @@
 ***************************************************************************************/
 
 #include "local-include/reg.h"
-#include "macro.h"
-#include <asm-generic/errno.h>
-#include <generated/autoconf.h>
 
-#include <cpu/cpu.h>
+#include <common.h>
+#include <host/nemu-state.h>
+
 #include <cpu/ifetch.h>
 #include <cpu/decode.h>
 #include <monitor/sdb/trace.h>
 
-#include <stdint.h>
 
 #define R(i) gpr(i)
 #define Mr vaddr_read

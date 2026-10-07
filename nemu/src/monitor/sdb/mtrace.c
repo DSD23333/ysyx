@@ -43,7 +43,7 @@ void mtrace(Decode *s){
 }
 
 void print_mtrace(){
-#ifndef CONFIG_MRINGBUF
+#ifndef CONFIG_MTRACE
     printf("this opt is closed in nemuconfig\n");
     return;
 #endif

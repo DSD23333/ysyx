@@ -14,8 +14,16 @@
 ***************************************************************************************/
 
 #include <monitor/sdb/sdb.h>
+#include <host/nemu-state.h>
 
 void engine_start() {
 	init_sdb();
 	sdb_mainloop();
 }
+
+int is_exit_status_bad() {
+  int good = (nemu_state.state == NEMU_END && nemu_state.halt_ret == 0) ||
+    (nemu_state.state == NEMU_QUIT);
+  return !good;
+}
+

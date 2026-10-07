@@ -17,7 +17,7 @@ void init_itrace(){
 }
 
 void itrace(char *str){
-#ifndef CONFIG_IRINGBUF
+#ifndef CONFIG_ITRACE
     return;
 #endif
     snprintf(cur_head, UNIT_SIZE, "%s", str);
@@ -31,7 +31,7 @@ void itrace(char *str){
 }
 
 void print_itrace(){
-#ifndef CONFIG_IRINGBUF
+#ifndef CONFIG_ITRACE
     printf("this opt is closed in nemuconfig\n");
     return;
 #endif

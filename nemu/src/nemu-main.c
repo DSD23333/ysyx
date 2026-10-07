@@ -13,7 +13,7 @@
 * See the Mulan PSL v2 for more details.
 ***************************************************************************************/
 
-#include <host/host.h>
+#include <host/init.h>
 #include <monitor/monitor.h>
 
 int main(int argc, char *argv[]) {
