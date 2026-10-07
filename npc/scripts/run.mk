@@ -5,9 +5,6 @@ include $(SUB_MK_DIR)/tools.mk
 IMAGE :=
 ELF   :=
 LOG   :=
-ifeq ($(CONFIG_VALGRIND), y)
-is_valgrind = valgrind --
-endif
 
 ARGS += -i $(IMAGE) -e $(ELF) -l $(LOG)
 
@@ -15,9 +12,10 @@ ARGS += -i $(IMAGE) -e $(ELF) -l $(LOG)
 .PHONY:run
 run: $(BINARY) $(DIFF_REF_SO)
 	$(info $(RED)running...$(RESET))
-	$(is_valgrind) $(BINARY) $(ARGS)
+	$(BINARY) $(ARGS)
 
 gdb: $(BINARY) $(DIFF_REF_SO)
+	$(info $(RED)debugging...$(RESET))
 	gdb -s $(BINARY) --args $(BINARY) $(ARGS)
 
 wave:

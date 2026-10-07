@@ -29,9 +29,6 @@ config DUMP_WAVE
     bool "record the wave info when sim"
     default n
 
-config VALGRIND
-    bool "run the cpp executable file with valgrind"
-    default n
 # sim and run ====================================================END
 
 # MEM ===============================================================

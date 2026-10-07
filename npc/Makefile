@@ -2,7 +2,7 @@ ifeq ($(MAKECMDGOALS),)
 $(error No target specified. Please specify a target like "make build" or "make clean")
 endif
 
-WORK_DIR = $(shell pwd)
+WORK_DIR   = $(shell pwd)
 SUB_MK_DIR = $(WORK_DIR)/scripts
 
 -include $(WORK_DIR)/include/config/auto.conf
