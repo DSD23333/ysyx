@@ -134,7 +134,11 @@ void init_sdb(){
 	 IFDEF(CONFIG_FTRACE, 	  init_ftrace());
 }
 
+bool batch_mode = 0;
 void sdb_mainloop() {
+	if (batch_mode) {
+		cpu_exec(-1); return;
+	}
   for (char *str; (str = rl_gets()) != NULL; ) {
     char *str_end = str + strlen(str); // the poistion of '\0'
 

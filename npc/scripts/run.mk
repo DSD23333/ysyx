@@ -5,8 +5,12 @@ include $(SUB_MK_DIR)/tools.mk
 IMAGE :=
 ELF   :=
 LOG   :=
-
 ARGS += -i $(IMAGE) -e $(ELF) -l $(LOG)
+
+ifeq ($(BATCH), y)
+ARGS += -b
+endif
+
 
 
 .PHONY:run

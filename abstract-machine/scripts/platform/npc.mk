@@ -27,7 +27,8 @@ image: image-dep
 
 run: insert-arg
 	$(MAKE) -C $(NPC_HOME) run IMAGE=$(abspath $(IMAGE).bin) ELF=$(abspath $(IMAGE).elf) \
-		LOG=$(shell dirname $(IMAGE).elf)/$(NAME)-npc-log.txt
+		LOG=$(shell dirname $(IMAGE).elf)/$(NAME)-npc-log.txt \
+		BATCH=$(BATCH)
 
 gdb: insert-arg
 	$(MAKE) -C $(NPC_HOME) gdb IMAGE=$(abspath $(IMAGE).bin) ELF=$(abspath $(IMAGE).elf) \
