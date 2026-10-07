@@ -2,7 +2,7 @@
 #include <nemu-utils/disasm.h>
 
 #include <host/difftest.h>
-#include <cpu/cpu.h>
+#include <host/nemu-state.h>
 #include <cpu/decode.h>
 
 #include <monitor/sdb/watchpoint.h>
@@ -16,7 +16,19 @@ CPU_state cpu = {};
 uint64_t g_nr_guest_inst = 0;
 static uint64_t g_timer  = 0; // unit: us
 
-static void check_wp()__attribute_used__;
+static void log_disasm(Decode *s){
+    char *p = s->logbuf;
+    p += snprintf(p, sizeof(s->logbuf), FMT_WORD ":", s->pc);
+    int inst_len = s->snpc - s->pc;
+    int i;
+    uint8_t *inst = (uint8_t *)&s->isa.inst;
+    for (i = inst_len - 1; i >= 0; i --) { // little endian
+    	p += snprintf(p, 4, " %02x", inst[i]);
+    }
+	p += sprintf(p, " ");
+    disassemble(p, s->logbuf + sizeof(s->logbuf) - p, s->pc, (uint8_t *)&s->isa.inst, inst_len);
+}
+
 static void check_wp(){
     int flag = update_wp();
     if(flag){
@@ -26,54 +38,24 @@ static void check_wp(){
     }
 }
 
-static void trace(Decode *_this, vaddr_t dnpc)__attribute_used__;
 static void trace(Decode *_this, vaddr_t dnpc) {
-
 #if defined CONFIG_LOG
-    if(g_nr_guest_inst >= CONFIG_LOG_INST_ST && g_nr_guest_inst <= CONFIG_LOG_INST_Ed){
+    if(g_nr_guest_inst >= CONFIG_LOG_INST_ST && g_nr_guest_inst <= CONFIG_LOG_INST_ED){
         log_write("%s\n", _this->logbuf);
     }
 #endif
-
     IFDEF(CONFIG_DEAD_LOOP_CAP, dead_loop_check(_this));
-
     IFDEF(CONFIG_ITRACE, itrace(_this->logbuf));
-
     IFDEF(CONFIG_MTRACE, mtrace(_this));
-
     IFDEF(CONFIG_DTRACE, dtrace(NULL, _this->logbuf));
-
     IFDEF(CONFIG_FTRACE, ftrace(_this));
 }
 
-static void diff_test(Decode *_this, vaddr_t dnpc)__attribute_used__;
-static void diff_test(Decode *_this, vaddr_t dnpc){
-    difftest_step(_this->pc, dnpc);
-}
-
 static void exec_once(Decode *s, vaddr_t pc) {
-
     s->pc = pc;
     s->snpc = pc;
-    isa_exec_once(s); // this go to ISA level code to handle, diff isa has diff way
-    cpu.pc = s->dnpc; // always use dnpc to update NOTE: the s->pc has not updated which can serve as old pc in trace or check func
-
-#ifdef CONFIG_TRACE
-    char *p = s->logbuf;
-
-    // write the pc in
-    p += snprintf(p, sizeof(s->logbuf), FMT_WORD ":", s->pc);
-    int inst_len = s->snpc - s->pc;
-    int i;
-    uint8_t *inst = (uint8_t *)&s->isa.inst;
-
-    for (i = inst_len - 1; i >= 0; i --) { // little endian
-    	p += snprintf(p, 4, " %02x", inst[i]);
-    }
-
-	p += sprintf(p, " ");
-    disassemble(p, s->logbuf + sizeof(s->logbuf) - p, s->pc, (uint8_t *)&s->isa.inst, inst_len);
-#endif
+    isa_exec_once(s);
+	cpu.pc = s->dnpc;
 }
 
 static void execute(uint64_t n) {
@@ -85,11 +67,12 @@ static void execute(uint64_t n) {
         exec_once(&s, cpu.pc);
 
         g_nr_guest_inst ++;
-		IFDEF(CONFIG_TRACE,if(can_stdout) printf("%s\n", s.logbuf));
+		IFDEF(CONFIG_TRACE,      log_disasm(&s));
+		IFDEF(CONFIG_TRACE,      if(can_stdout) printf("%s\n", s.logbuf));
 
         IFDEF(CONFIG_WATCHPOINT, check_wp());
-        IFDEF(CONFIG_TRACE, trace(&s, cpu.pc));
-        IFDEF(CONFIG_DIFFTEST, diff_test(&s, cpu.pc));
+        IFDEF(CONFIG_TRACE,      trace(&s, cpu.pc));
+        IFDEF(CONFIG_DIFFTEST,   difftest_step(s.pc, cpu.pc));
         if (nemu_state.state != NEMU_RUNNING) break;
 
         IFDEF(CONFIG_DEVICE, device_update()); // every isnt later, call device to handle sth
@@ -112,7 +95,6 @@ void assert_fail_msg() {
 
 /* Simulate how the CPU works. */
 void cpu_exec(uint64_t n) {
-
 
     switch (nemu_state.state) {
         case NEMU_END: case NEMU_ABORT: case NEMU_QUIT:

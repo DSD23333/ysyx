@@ -134,9 +134,9 @@ config LOG_INST_ST
   int "LOG_INST_ST"
   default 0
 
-config LOG_INST_Ed
+config LOG_INST_ED
   depends on LOG
-  int "LOG_INST_Ed"
+  int "LOG_INST_ED"
   default 10000
 
 config ITRACE
