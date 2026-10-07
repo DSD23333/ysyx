@@ -12,9 +12,11 @@ AM_SRCS += riscv/npc/libgcc/div.S \
            riscv/npc/libgcc/ashldi3.c \
            riscv/npc/libgcc/unused.c
 
+# TODO: test me!
+INC_PATH += $(WORK_DIR)/src/riscv/npc/libgcc
+
 AM_SRCS += riscv/npc/cte.c \
 		   riscv/npc/start.S \
 		   riscv/npc/trap.S \
-           platform/dummy/vme.c \
-           platform/dummy/mpe.c
+           riscv/npc/vme.c
 
