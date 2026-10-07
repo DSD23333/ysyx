@@ -52,7 +52,6 @@ void init_monitor(int argc, char *argv[]) {
   load_log(log_file);
   long img_size = load_img(img_file);
   load_elf(elf_file);
-  init_difftest(diff_so_file, img_size, difftest_port);
 
   init_sdb();
   welcome();
