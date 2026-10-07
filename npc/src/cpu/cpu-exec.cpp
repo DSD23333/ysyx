@@ -5,7 +5,8 @@
 
 #include <common.h>
 #include <host/npc-state.h>
-#include <host/host.h>
+#include <host/cc_info.h>
+#include <host/difftest.h>
 
 #include <memory/mem.h>
 #include <monitor/watchpoint.h>
@@ -37,6 +38,7 @@ void sim_init() {
     top->rst = 1;
     for (int i = 2; i > 0; i--) {exec_once();}
     top->rst = 0;
+	IFDEF(CONFIG_DIFFTEST, update_cpu_state());
     Log("sim init done");
 }
 void sim_exit() {
@@ -77,15 +79,18 @@ void exec_once(){
 	// NEW PC
 }
 
+extern info cc_info;
 static void execute(uint64_t n){
     for (uint64_t i = n; i > 0; i --) {
 
-		IFDEF(CONFIG_TRACE, get_inst_and_PC_this_cc(n<=10));
+		IFDEF(CONFIG_TRACE, update_cc_info(n<=10));
 
         exec_once();
 
+		IFDEF(CONFIG_DIFFTEST,   update_cpu_state());
+	 	difftest_step(cc_info.PC, top->PC);
 		IFDEF(CONFIG_WATCHPOINT, check_wp());
-		IFDEF(CONFIG_TRACE, trace());
+		IFDEF(CONFIG_TRACE,      trace());
         if (npc_state.state != NPC_RUNNING){return;} 
     }
 }

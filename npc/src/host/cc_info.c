@@ -1,24 +1,33 @@
 #include "Vtop.h"
 #include <common.h>
+
+#include <isa.h>
 #include <npc-utils/disasm.h>
+#include <host/cc_info.h>
 extern Vtop *top;
 
-// NOTE: info of current cycle
-uint32_t inst = 0;
-uint32_t PC   = 0;
-char     disasm_buf[CONFIG_INSTBUF_SIZE] = {0};
+info cc_info = {0};
+void update_cc_info(bool can_stdout){
+	cc_info.inst = top->inst;
+	cc_info.PC   = top->PC;
 
-void get_inst_and_PC_this_cc(bool can_stdout){
-	inst = top->inst;
-	PC   = top->PC;
-	char *p = disasm_buf;
-	p += sprintf(disasm_buf, "0x%08x: 0x%08x  ", PC, inst);
-	disassemble(p, disasm_buf + sizeof(disasm_buf) - p, PC, (uint8_t*)&inst, 4);
-	if(can_stdout) printf("%s\n",disasm_buf);
-	log_write("%s\n", disasm_buf);
+	char *p = cc_info.disasm;
+	p += sprintf(cc_info.disasm, "0x%08x: 0x%08x  ", cc_info.PC, cc_info.inst);
+	disassemble(p, cc_info.disasm + sizeof(cc_info.disasm) - p, cc_info.PC, (uint8_t*)&cc_info.inst, 4);
+
+	if(can_stdout) printf("%s\n",cc_info.disasm);
+	log_write("%s\n", cc_info.disasm);
 }
 
-typedef struct {
-  word_t gpr[MUXDEF(CONFIG_RVE, 16, 32)];
-  vaddr_t pc;
-} MUXDEF(CONFIG_RV64, riscv64_CPU_state, riscv32_CPU_state);
+
+// NOTE:
+// every inst later cpu.reg will be the res of old pc
+// and cpu.pc will be the dnpc of old pc
+CPU_state cpu = {0};
+
+void update_cpu_state(){
+	cpu.pc = top->PC;
+	for(int i = 0; i < MUXDEF(CONFIG_RVE, 16, 32); i++){
+		cpu.gpr[i] = top->registers[i];
+	}
+}

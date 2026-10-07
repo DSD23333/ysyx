@@ -5,6 +5,7 @@
 #include <npc-utils/log.h>
 #include <host/difftest.h>
 #include <memory/mem.h>
+#include <cpu/cpu.h>
 
 static void welcome() {
     Log("welcome to NPC");
@@ -49,14 +50,15 @@ static int parse_args(int argc, char *argv[]) {
 
 void init_monitor(int argc, char *argv[]) {
 
-  parse_args(argc, argv);
+	parse_args(argc, argv);
 
-  IFDEF(CONFIG_LOG,      load_log(log_file));
-  long img_size =        load_img(img_file);
-  IFDEF(CONFIG_FTRACE,   load_elf(elf_file));
-  IFDEF(CONFIG_TRACE,    init_disasm());
-  IFDEF(CONFIG_DIFFTEST, init_difftest(diff_so_file, img_size, difftest_port));
+	IFDEF(CONFIG_LOG,      load_log(log_file));
+	long img_size =        load_img(img_file);
+	IFDEF(CONFIG_FTRACE,   load_elf(elf_file));
+	IFDEF(CONFIG_TRACE,    init_disasm());
+	sim_init(); // NOTE: cpu_state will init for difftest_init
+	IFDEF(CONFIG_DIFFTEST, init_difftest(diff_so_file, img_size, difftest_port));
 
-  init_sdb();
-  welcome();
+	init_sdb();
+	welcome();
 }

@@ -1,12 +1,12 @@
 #include <common.h>
 #include <Vtop__Dpi.h>
+#include <host/cc_info.h>
 
 static char *mringbuf = NULL;
 static char *cur_head = NULL;
 static char *buf_end  = NULL;
 
-extern char disasm_buf[CONFIG_INSTBUF_SIZE];
-extern uint32_t inst;
+extern info cc_info;
 
 static uint32_t mtrace_addr_st = CONFIG_MBASE;
 static uint32_t mtrace_addr_ed = CONFIG_MBASE + CONFIG_MSIZE - 1;
@@ -32,8 +32,8 @@ void set_mtrace(uint32_t st, uint32_t ed){
 
 void mtrace(){
 	IFNDEF(CONFIG_MTRACE, return);
-	if(BITS(inst, 6, 0) == 0b0000011 || BITS(inst, 6, 0) == 0b0100011){
-		snprintf(cur_head, CONFIG_INSTBUF_SIZE, "%s", disasm_buf);
+	if(BITS(cc_info.inst, 6, 0) == 0b0000011 || BITS(cc_info.inst, 6, 0) == 0b0100011){
+		snprintf(cur_head, CONFIG_INSTBUF_SIZE, "%s", cc_info.disasm);
 		if(cur_head == buf_end){
 			cur_head = mringbuf; // set to start
 		}

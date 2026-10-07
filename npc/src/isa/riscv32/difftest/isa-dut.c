@@ -1,0 +1,28 @@
+// NOTE: this file name used to be "dut.c" which is the same with the one in host
+// and this casused ld error 
+
+#include <isa.h>
+#include <host/difftest.h>
+
+extern CPU_state cpu;
+// NOTE: pc is for pointing out which isnt casused error
+// and cpu.pc is the result of eval
+bool isa_difftest_checkregs(CPU_state *ref_r, vaddr_t pc) {
+    if(cpu.pc==ref_r->pc){
+        for(int i = 0; i < MUXDEF(CONFIG_RVE, 16, 32); i++){
+            if(cpu.gpr[i] != ref_r->gpr[i]){
+                printf("reg[%d] fail nemu: 0x%08x VS ref: 0x%08x\n", i, cpu.gpr[i], ref_r->gpr[i]);
+                goto FALSE;
+            }
+        }
+        return true;
+    }
+    Log(RED "Next PC fails in difftest NPC pc[0x%08x] REF pc[0x%08x]\n" RESET,cpu.pc, ref_r->pc);
+FALSE:
+    Log(RED "diff test fails at PC[0x%08x], inst on this addr may wrong plz check\n" RESET, pc);
+    return false;
+}
+
+//TODO: 
+void isa_difftest_attach() {
+}

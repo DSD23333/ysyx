@@ -1,10 +1,11 @@
 #include <common.h>
+#include <host/cc_info.h>
 
 static char *iringbuf = NULL;
 static char *cur_head = NULL;
 static char *buf_end  = NULL;
 
-extern char disasm_buf[64];
+extern info cc_info;
 
 void init_itrace(){
 #ifdef CONFIG_ITRACE
@@ -18,7 +19,7 @@ void init_itrace(){
 void itrace(){
 	IFNDEF(CONFIG_ITRACE, return);
 
-	   snprintf(cur_head, CONFIG_INSTBUF_SIZE, "%s", disasm_buf);
+	   snprintf(cur_head, CONFIG_INSTBUF_SIZE, "%s", cc_info.disasm);
 	   if(cur_head == buf_end){
 	       cur_head = iringbuf; // set to start
 	   }

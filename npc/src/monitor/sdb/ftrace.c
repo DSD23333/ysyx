@@ -1,5 +1,6 @@
 #include <common.h>
 #include "Vtop.h"
+#include <host/cc_info.h>
 
 //NOTE: extern var type def
 struct func_symbol {
@@ -96,18 +97,17 @@ void print_ftrace(){
     }
 }
 
-extern uint32_t inst;
+extern info cc_info;
 extern Vtop *top;
-extern uint32_t PC;
 void ftrace(){
-    if(BITS(inst, 6, 0) == 0b1101111 || BITS(inst, 6, 0) == 0b1100111){
+    if(BITS(cc_info.inst, 6, 0) == 0b1101111 || BITS(cc_info.inst, 6, 0) == 0b1100111){
         ftrace_count ++;
         trace_node *new_node = (trace_node *)calloc(1, sizeof(trace_node));
             new_node->is_ret = 0;
             new_node->next   = NULL;
-        new_node->inst_addr  = PC;
+        new_node->inst_addr  = cc_info.PC;
         new_node->func_addr  = top->PC;
-        if(BITS(inst, 11, 7) == 0) new_node->is_ret = 1;
+        if(BITS(cc_info.inst, 11, 7) == 0) new_node->is_ret = 1;
         for(int i = 0; i < func_count; i++){
             if(new_node->func_addr >= addr_pair_tab[i].low && new_node->func_addr <= addr_pair_tab[i].hi){
                 new_node->name_idx = i;

@@ -9,7 +9,7 @@ __EXPORT void difftest_memcpy(paddr_t addr, void *buf, size_t n, bool direction)
 		memcpy(nemu_ram_addr, buf, n);
 	}
 	else {
-		Assert(0, "difftest_memcpy direction error");
+		Assert(0, "cant cpy mem form ref to dut");
 	}
 }
 
@@ -18,12 +18,12 @@ __EXPORT void difftest_regcpy(void *dut, bool direction) {
 		memcpy(dut, &cpu, sizeof(cpu));
 	}
 	else {
-		Assert(0, "difftest_regcpy direction error");
+		memcpy(&cpu, dut, sizeof(cpu));
 	}
 }
 
 __EXPORT void difftest_exec(uint64_t n) {
-	void cpu_exec(uint64_t n);
+	cpu_exec(n);
 }
 
 //TODO:
