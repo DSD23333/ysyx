@@ -30,6 +30,7 @@ void sim_init() {
     top = new Vtop;
     contextp->traceEverOn(true);
     top->trace(tfp, 0);
+	//FIXME: when batch
     tfp->open("dump.fst");
 
 
