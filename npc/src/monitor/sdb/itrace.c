@@ -17,22 +17,19 @@ void init_itrace(){
 }
 
 void itrace(){
-	IFNDEF(CONFIG_ITRACE, return);
-
-	   snprintf(cur_head, CONFIG_INSTBUF_SIZE, "%s", cc_info.disasm);
-	   if(cur_head == buf_end){
-	       cur_head = iringbuf; // set to start
-	   }
-	   else {
-	       cur_head += CONFIG_INSTBUF_SIZE;
-	   }
+#ifdef CONFIG_ITRACE
+	snprintf(cur_head, CONFIG_INSTBUF_SIZE, "%s", cc_info.disasm);
+	if(cur_head == buf_end){
+	    cur_head = iringbuf; // set to start
+	}
+	else {
+	    cur_head += CONFIG_INSTBUF_SIZE;
+	}
+#endif
 }
 
 void print_itrace(){
-#ifndef CONFIG_ITRACE
-    printf("this opt is closed in nemuconfig\n");
-    return;
-#endif
+#ifdef CONFIG_ITRACE
     // this will not happen
     if(iringbuf == NULL){printf("iringbuf no init!\n"); return;}
 
@@ -57,4 +54,5 @@ void print_itrace(){
             }
         } while(print_start_ptr != cur_head);
     }
+#endif
 }

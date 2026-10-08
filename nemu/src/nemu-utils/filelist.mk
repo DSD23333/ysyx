@@ -13,7 +13,7 @@
 # See the Mulan PSL v2 for more details.
 #**************************************************************************************/
 
-ifeq ($(CONFIG_ITRACE)$(CONFIG_IQUEUE),)
+ifeq ($(CONFIG_TRACE)$(CONFIG_IQUEUE),)
 SRCS-BLACKLIST-y += src/nemu-utils/disasm.c
 else
 LIBCAPSTONE = tools/capstone/repo/libcapstone.so.5

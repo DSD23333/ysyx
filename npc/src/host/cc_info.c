@@ -11,12 +11,14 @@ void update_cc_info(bool can_stdout){
 	cc_info.inst = top->inst;
 	cc_info.PC   = top->PC;
 
+#ifdef CONFIG_TRACE
 	char *p = cc_info.disasm;
 	p += sprintf(cc_info.disasm, "0x%08x: 0x%08x  ", cc_info.PC, cc_info.inst);
 	disassemble(p, cc_info.disasm + sizeof(cc_info.disasm) - p, cc_info.PC, (uint8_t*)&cc_info.inst, 4);
 
 	if(can_stdout) printf("%s\n",cc_info.disasm);
 	log_write("%s\n", cc_info.disasm);
+#endif
 }
 
 

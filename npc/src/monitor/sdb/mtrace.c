@@ -21,17 +21,17 @@ void init_mtrace(){
 }
 
 void set_mtrace(uint32_t st, uint32_t ed){
-#ifndef CONFIG_MTRACE
+#ifdef CONFIG_MTRACE
     printf("this opt is closed in nemuconfig\n");
     return;
-#endif
     mtrace_addr_st = st;
     mtrace_addr_ed = ed;
 	printf("st: 0x%08x  ed: 0x%08x\n",mtrace_addr_st, mtrace_addr_ed);
+#endif
 }
 
 void mtrace(){
-	IFNDEF(CONFIG_MTRACE, return);
+#ifdef CONFIG_MTRACE
 	if(BITS(cc_info.inst, 6, 0) == 0b0000011 || BITS(cc_info.inst, 6, 0) == 0b0100011){
 		snprintf(cur_head, CONFIG_INSTBUF_SIZE, "%s", cc_info.disasm);
 		if(cur_head == buf_end){
@@ -41,14 +41,11 @@ void mtrace(){
 			cur_head += CONFIG_INSTBUF_SIZE;
 		}
 	}
-
+#endif
 }
 
 void print_mtrace(){
-#ifndef CONFIG_MTRACE
-    printf("this opt is closed in nemuconfig\n");
-    return;
-#endif
+#ifdef CONFIG_MTRACE
     // this will not happen
     if(mringbuf == NULL){printf("mringbuf no init!\n");}
 
@@ -75,4 +72,5 @@ void print_mtrace(){
             }
         } while(print_start_ptr != cur_head);
     }
+#endif
 }
