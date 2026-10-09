@@ -16,8 +16,6 @@ static int sbuf_size = 0;
 static int sbuf_write_head = 0;
 
 void __am_audio_init() {
-  sbuf_size = inl(AUDIO_SBUF_SIZE_ADDR);
-  sbuf_write_head = 0;
 }
 
 void __am_audio_config(AM_AUDIO_CONFIG_T *cfg) {
@@ -26,6 +24,9 @@ void __am_audio_config(AM_AUDIO_CONFIG_T *cfg) {
 }
 
 void __am_audio_ctrl(AM_AUDIO_CTRL_T *ctrl) {
+  sbuf_size = inl(AUDIO_SBUF_SIZE_ADDR);
+  sbuf_write_head = 0;
+
   outl(AUDIO_FREQ_ADDR, ctrl->freq);
   outl(AUDIO_CHANNELS_ADDR, ctrl->channels);
   outl(AUDIO_SAMPLES_ADDR, ctrl->samples);
