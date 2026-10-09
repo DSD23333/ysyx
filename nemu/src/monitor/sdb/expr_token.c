@@ -59,15 +59,21 @@ static rule rules[] = {
 static regex_t re[NR_REGEX] = {};
 //NOTE: call me in sbd init
 void init_regex() {
-  char error_msg[128];
-  for (int i = 0; i < NR_REGEX; i ++) {
-    int ret = regcomp(&re[i], rules[i].regex, REG_EXTENDED);
-    if (ret != 0) {
-      regerror(ret, &re[i], error_msg, 128);
-      printf("regex compilation failed: %s\n%s", error_msg, rules[i].regex);
-      exit(1);
+	char error_msg[128];
+		for (int i = 0; i < NR_REGEX; i ++) {
+    	int ret = regcomp(&re[i], rules[i].regex, REG_EXTENDED);
+    	if (ret != 0) {
+    		regerror(ret, &re[i], error_msg, 128);
+    		printf("regex compilation failed: %s\n%s", error_msg, rules[i].regex);
+    		exit(1);
+    	}
+	}
+}
+void free_regex(){
+	for (int i = 0; i < NR_REGEX; i ++) {
+		printf("regfree[%d] %p buf=%p\n", i, (void*)&re[i], (void*)re[i].__buffer);
+		regfree(&re[i]);
     }
-  }
 }
 
 #define TOKENLEN 16

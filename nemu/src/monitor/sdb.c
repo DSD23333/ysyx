@@ -211,10 +211,16 @@ void init_sdb() {
     IFDEF(CONFIG_DEAD_LOOP_CAP, init_dead_loop());
 }
 
+void exit_sdb(){
+	free_regex();
+}
+
 void sdb_mainloop() {
+	//FIXME: why do we need to call cpu run in sdb when batch
+	// do we need sdb in batch mode ??
 	if (is_batch_mode) {
 		cmd_c(NULL);
-		return;
+		goto EXIT;
 	}
 
 	for (char *str; (str = rl_gets()) != NULL; ) {
@@ -236,15 +242,17 @@ void sdb_mainloop() {
 		int i;
 	// NR_CMD is len of task cmd_table
 		for (i = 0; i < NR_CMD; i ++) {
-
 			if (strcmp(cmd, cmd_table[i].name) == 0) {
 				if (cmd_table[i].handler(args) < 0) {
-					 return; // when handler comes error, quit the loop
+				goto EXIT; // when handler comes error, quit the loop
 				}
 				break;
 			}
 		}
 		if (i == NR_CMD) { printf(">_<! Unknown command '%s'\n", cmd); }
 	}
+
+EXIT:
+	exit_sdb();
 }
 

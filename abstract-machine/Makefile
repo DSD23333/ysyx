@@ -80,8 +80,6 @@ INC_PATH += $(WORK_DIR)/include\
 			$(addsuffix /include/, $(addprefix $(AM_HOME)/, $(LIBS)))
 
 INCFLAGS += $(addprefix -I, $(INC_PATH))
-debug:
-	@echo $(INCFLAGS)
 
 ARCH_H := arch/$(ARCH).h
 CFLAGS   += -O0 -MMD -Wall -Werror $(INCFLAGS) \
@@ -140,6 +138,7 @@ define LIB_TEMPLATE =
 $$(AM_HOME)/$(1)/build/$(1)-$$(ARCH).a: force
 	@$$(MAKE) -s -C $$(AM_HOME)/$(1) archive
 LINKAGE += $$(AM_HOME)/$(1)/build/$(1)-$$(ARCH).a
+
 endef
 
 #NOTE: Rule (recursive make): build a dependent library (am, klib, ...)

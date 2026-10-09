@@ -12,6 +12,7 @@ enum {
     TK_L, TK_R,
 };
 void init_regex();
+void free_regex();
 bool make_token(char *e);
 uint32_t expr(char *e, bool *success);
 
