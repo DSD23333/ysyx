@@ -76,7 +76,6 @@ static void out_of_bound(paddr_t addr) {
 }
 
 
-extern int is_device;
 
 word_t paddr_read(paddr_t addr, int len) {
     if (likely(in_pmem(addr))) return pmem_read(addr, len);
