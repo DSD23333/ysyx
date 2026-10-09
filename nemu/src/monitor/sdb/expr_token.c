@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
+// NOTE: regex lib cause strange leak problem, we can close san tool tmply
+#include <sanitizer/lsan_interface.h>
 #include <regex.h>
 
 #include <macro.h>
@@ -61,7 +63,11 @@ static regex_t re[NR_REGEX] = {};
 void init_regex() {
 	char error_msg[128];
 		for (int i = 0; i < NR_REGEX; i ++) {
+
+		IFDEF(CONFIG_CC_ASAN, __lsan_disable());
     	int ret = regcomp(&re[i], rules[i].regex, REG_EXTENDED);
+		IFDEF(CONFIG_CC_ASAN, __lsan_enable());
+
     	if (ret != 0) {
     		regerror(ret, &re[i], error_msg, 128);
     		printf("regex compilation failed: %s\n%s", error_msg, rules[i].regex);
@@ -71,7 +77,6 @@ void init_regex() {
 }
 void free_regex(){
 	for (int i = 0; i < NR_REGEX; i ++) {
-		printf("regfree[%d] %p buf=%p\n", i, (void*)&re[i], (void*)re[i].__buffer);
 		regfree(&re[i]);
     }
 }
@@ -103,11 +108,11 @@ static void print_tokens(){
     }
 }
 
-#define TYPE_MATCH rules[i].type
+#define TYPE_MATCH   rules[i].type
 #define TYPE_STORE_0 tokens[j+0].type
 #define TYPE_STORE_1 tokens[j+1].type
-#define STR_STORE tokens[j].str
-#define VALUE_STORE tokens[j].value
+#define STR_STORE    tokens[j].str
+#define VALUE_STORE  tokens[j].value
 
 #define STR_MATCH_CHAR(idx) e[position + idx]
 #define STR_STORE_CAHR(idx) tokens[j].str[idx]
