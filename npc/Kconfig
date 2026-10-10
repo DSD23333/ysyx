@@ -110,7 +110,5 @@ menuconfig DIFFTEST
 # DIFFTEST =========================================================END
 
 # DEVICE ============================================================
-menuconfig DEVICE
-  bool "DEVICE"
-  default n
+source "src/device/Kconfig"
 # DEVICE =========================================================END

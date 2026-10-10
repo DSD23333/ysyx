@@ -8,7 +8,7 @@
 #include <host/cc_info.h>
 #include <host/difftest.h>
 
-#include <memory/mem.h>
+#include <memory/paddr.h>
 #include <monitor/watchpoint.h>
 #include <monitor/trace.h>
 

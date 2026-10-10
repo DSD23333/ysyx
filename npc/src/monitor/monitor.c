@@ -4,7 +4,7 @@
 #include <npc-utils/disasm.h>
 #include <npc-utils/log.h>
 #include <host/difftest.h>
-#include <memory/mem.h>
+#include <memory/paddr.h>
 #include <cpu/cpu.h>
 
 static void welcome() {

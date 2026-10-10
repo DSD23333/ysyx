@@ -5,7 +5,7 @@
 
 #include <macro.h>
 #include <monitor/expr.h>
-#include <memory/mem.h>
+#include <memory/paddr.h>
 
 #define TYPE(idx) tokens[idx].type
 #define isop(x) ((tokens[x].type == TK_ADD)||\

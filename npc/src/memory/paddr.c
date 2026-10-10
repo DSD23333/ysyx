@@ -3,7 +3,7 @@
 #include <common.h>
 #include <host/cc_info.h>
 #include <device/device.h>
-#include <memory/mem.h>
+#include <memory/paddr.h>
 
 static uint8_t rom[CONFIG_MSIZE] __attribute((aligned(4096))) = {0};
 static uint8_t pmem[CONFIG_MSIZE] __attribute((aligned(4096))) = {0};

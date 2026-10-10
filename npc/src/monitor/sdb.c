@@ -11,7 +11,7 @@
 #include <host/npc-state.h>
 #include <cpu/cpu.h>
 #include <reg/reg.h>
-#include <memory/mem.h>
+#include <memory/paddr.h>
 
 static char* rl_gets() {
   static char *line_read = NULL;

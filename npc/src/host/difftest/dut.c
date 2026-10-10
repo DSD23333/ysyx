@@ -3,7 +3,7 @@
 #include <common.h>
 #include <isa.h>
 
-#include <memory/mem.h>
+#include <memory/paddr.h>
 #include <reg/reg.h>
 #include <host/npc-state.h>
 #include <host/difftest.h>
