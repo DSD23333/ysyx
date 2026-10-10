@@ -42,7 +42,10 @@ static int cmd_x(char *args) {
     int num;
     uint32_t addr;
     if(parse(args, "dx", &num, &addr) == 0){
-        scan_mem(num, addr);
+        for(int i = 0; i < num; i++){
+            word_t data = paddr_read(addr + i*4, 4);
+            printf(YELLOW"0x" RESET"%08x\n",data);
+        }
     }
   return 0;
 }

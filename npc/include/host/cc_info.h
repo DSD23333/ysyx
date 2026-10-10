@@ -12,4 +12,6 @@ typedef  struct{
 void update_cc_info(bool can_stdout);
 void update_cpu_state();
 
+extern info cc_info;
+
 #endif

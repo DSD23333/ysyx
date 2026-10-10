@@ -2,124 +2,12 @@
 #include "svdpi.h"
 
 #include <common.h>
+#include <host/cc_info.h>
 #include <device/device.h>
+#include <memory/mem.h>
 
 static uint8_t rom[CONFIG_MSIZE] __attribute((aligned(4096))) = {0};
-static uint8_t ram[CONFIG_MSIZE] __attribute((aligned(4096))) = {0};
-
-uint8_t* guest_to_host(uint32_t paddr) { return ram + paddr - CONFIG_MBASE; }
-
-uint32_t host_ram_read(uint32_t addr){
-	uint32_t res = 0;
-	uint32_t array_addr = addr - CONFIG_MBASE;
-	if(!(array_addr>=0&&array_addr<CONFIG_MSIZE) )return-1;
-
-    res += (uint32_t)ram[(array_addr) + 0] << 0;
-    res += (uint32_t)ram[(array_addr) + 1] << 8;
-    res += (uint32_t)ram[(array_addr) + 2] << 16;
-    res += (uint32_t)ram[(array_addr) + 3] << 24;
-    return res;
-}
-void scan_mem(int num, uint32_t addr){
-    for(int i =0; i < num; i++){
-        printf("0x%08x: %08x\n", addr+i*4, host_ram_read(addr + i * 4));
-    }
-}
-
-uint32_t rom_read(uint32_t Addr){
-    Addr -= CONFIG_MBASE; // note: 7 zero here
-    if((uint32_t)Addr > CONFIG_MSIZE){ // note: 6 zero here
-        return 0;
-    }
-
-    uint32_t inst = 0;
-        inst += (uint32_t)rom[Addr + 0] << 0;
-        inst += (uint32_t)rom[Addr + 1] << 8;
-        inst += (uint32_t)rom[Addr + 2] << 16;
-        inst += (uint32_t)rom[Addr + 3] << 24;
-    return inst;
-}
-
-uint32_t ram_read(char MemOp, uint32_t Addr){
-    if(Addr == RTC_ADDR){
-        return get_time(0);
-
-    }else if (Addr == RTC_ADDR + 4) {
-        return get_time(1);
-    }
-
-
-    Addr -= CONFIG_MBASE;
-    if((uint32_t)Addr > CONFIG_MSIZE){
-        return 0;
-    }
-
-    uint32_t DataOut = 0;
-    uint16_t tmp = 0;
-    switch (MemOp) {
-        case 0b000:{ // lb
-                       DataOut = (int32_t)(int8_t)ram[Addr];
-                       break;
-                   }
-        case 0b001:{ // lh
-                       tmp += (uint8_t)ram[Addr];
-                       tmp += (uint8_t)ram[Addr + 1] << 8;
-                       DataOut = (int32_t)(int16_t)tmp;
-                       break;
-                   }
-        case 0b010:{ // lw
-                       DataOut += (uint32_t)ram[Addr + 0] << 0;
-                       DataOut += (uint32_t)ram[Addr + 1] << 8;
-                       DataOut += (uint32_t)ram[Addr + 2] << 16;
-                       DataOut += (uint32_t)ram[Addr + 3] << 24;
-                       break;
-                   }
-        case 0b100:{ // lbu
-                       DataOut = (uint32_t)(uint8_t)ram[Addr];
-                       break;
-                   }
-        case 0b101:{ // lhu
-                       tmp += (uint8_t)ram[Addr];
-                       tmp += (uint8_t)ram[Addr + 1] << 8;
-                       DataOut = (uint32_t)(uint16_t)tmp;
-                       break;
-                   }
-
-        default: DataOut = 0;
-    }
-    return DataOut;
-}
-void ram_write(svBit WrEn, char MemOP, uint32_t DataIn, uint32_t Addr){
-    if(WrEn){
-        if(Addr == SERIAL_PORT){
-            putc((char)DataIn, stdout);
-            return;
-        }
-
-        Addr -= CONFIG_MBASE; //NOTE: conv to cpp array[idx]
-
-            switch (MemOP) {
-                case 0b000:{
-                               ram[Addr] = (uint8_t)(uint32_t)DataIn;
-                               break;
-                           }
-                case 0b001:{
-                               ram[Addr + 0] = (uint8_t) ((uint32_t)DataIn >> 0);
-                               ram[Addr + 1] = (uint8_t) ((uint32_t)DataIn >> 8);
-                               break;
-                           }
-                case 0b010:{
-                               ram[Addr + 0] = (uint8_t) ((uint32_t)DataIn >> 0);
-                               ram[Addr + 1] = (uint8_t) ((uint32_t)DataIn >> 8);
-                               ram[Addr + 2] = (uint8_t) ((uint32_t)DataIn >> 16);
-                               ram[Addr + 3] = (uint8_t) ((uint32_t)DataIn >> 24);
-                               break;
-                           }
-                default:;
-            }
-        
-    }
-}
+static uint8_t pmem[CONFIG_MSIZE] __attribute((aligned(4096))) = {0};
 
 static long bin_read(char *filename, uint8_t *mem){
     FILE *f = fopen(filename, "r");
@@ -145,7 +33,107 @@ static long bin_read(char *filename, uint8_t *mem){
 long load_img(char *filename){
 	long size = 0;
     size = bin_read(filename, rom);
-    size = bin_read(filename, ram);
+    size = bin_read(filename, pmem);
     Log("load img [%s] done", filename);
 	return size;
 }
+
+
+
+
+uint8_t* guest_to_host(uint32_t paddr) { return pmem + paddr - CONFIG_MBASE; }
+paddr_t  host_to_guest(uint8_t *haddr) { return haddr - pmem + CONFIG_MBASE; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+uint32_t rom_read(uint32_t Addr){
+    Addr -= CONFIG_MBASE; // note: 7 zero here
+    if((uint32_t)Addr > CONFIG_MSIZE){ // note: 6 zero here
+        return 0;
+    }
+
+    uint32_t inst = 0;
+        inst += (uint32_t)rom[Addr + 0] << 0;
+        inst += (uint32_t)rom[Addr + 1] << 8;
+        inst += (uint32_t)rom[Addr + 2] << 16;
+        inst += (uint32_t)rom[Addr + 3] << 24;
+    return inst;
+}
+
+
+
+static void out_of_bound(paddr_t addr) {
+  panic("address = " FMT_PADDR " is out of bound of pmem [" FMT_PADDR ", " FMT_PADDR "] at pc = " FMT_WORD,
+      addr, PMEM_LEFT, PMEM_RIGHT, cc_info.PC);
+}
+
+
+static word_t pmem_read(paddr_t addr, int len) {
+  word_t ret = host_read(guest_to_host(addr), len);
+  return ret;
+}
+static void pmem_write(paddr_t addr, int len, word_t data) {
+  host_write(guest_to_host(addr), len, data);
+}
+
+
+word_t paddr_read(paddr_t addr, int len) {
+    if (likely(in_pmem(addr))) return pmem_read(addr, len);
+	// TODO: device and comb logic check error
+    // return mmio_read(addr, len);
+    // out_of_bound(addr);
+    return 0;
+}
+
+void paddr_write(paddr_t addr, int len, word_t data) {
+    if (likely(in_pmem(addr))) { pmem_write(addr, len, data); return; }
+    // mmio_write(addr, len, data);
+}
+// NOTE: warp needed, otherwise ld error
+word_t DPI_paddr_read(paddr_t addr, int len) {
+	return paddr_read(addr, len);
+}
+
+
+void ram_write(svBit WrEn, char MemOP, uint32_t DataIn, uint32_t Addr){
+    if(WrEn){
+        if(Addr == SERIAL_PORT){
+            putc((char)DataIn, stdout);
+            return;
+        }
+
+        Addr -= CONFIG_MBASE; //NOTE: conv to cpp array[idx]
+
+            switch (MemOP) {
+                case 0b000:{
+                               pmem[Addr] = (uint8_t)(uint32_t)DataIn;
+                               break;
+                           }
+                case 0b001:{
+                               pmem[Addr + 0] = (uint8_t) ((uint32_t)DataIn >> 0);
+                               pmem[Addr + 1] = (uint8_t) ((uint32_t)DataIn >> 8);
+                               break;
+                           }
+                case 0b010:{
+                               pmem[Addr + 0] = (uint8_t) ((uint32_t)DataIn >> 0);
+                               pmem[Addr + 1] = (uint8_t) ((uint32_t)DataIn >> 8);
+                               pmem[Addr + 2] = (uint8_t) ((uint32_t)DataIn >> 16);
+                               pmem[Addr + 3] = (uint8_t) ((uint32_t)DataIn >> 24);
+                               break;
+                           }
+                default:;
+            }
+        
+    }
+}
+
