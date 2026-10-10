@@ -1,5 +1,4 @@
 #include <Vtop__Dpi.h>
-#include "svdpi.h"
 
 #include <common.h>
 #include <host/cc_info.h>
@@ -45,17 +44,6 @@ uint8_t* guest_to_host(uint32_t paddr) { return pmem + paddr - CONFIG_MBASE; }
 paddr_t  host_to_guest(uint8_t *haddr) { return haddr - pmem + CONFIG_MBASE; }
 
 
-
-
-
-
-
-
-
-
-
-
-
 uint32_t rom_read(uint32_t Addr){
     Addr -= CONFIG_MBASE; // note: 7 zero here
     if((uint32_t)Addr > CONFIG_MSIZE){ // note: 6 zero here
@@ -73,8 +61,8 @@ uint32_t rom_read(uint32_t Addr){
 
 
 static void out_of_bound(paddr_t addr) {
-  panic("address = " FMT_PADDR " is out of bound of pmem [" FMT_PADDR ", " FMT_PADDR "] at pc = " FMT_WORD,
-      addr, PMEM_LEFT, PMEM_RIGHT, cc_info.PC);
+	panic("address = " FMT_PADDR " is out of bound of pmem [" FMT_PADDR ", " FMT_PADDR "] at pc = " FMT_WORD,
+    	addr, PMEM_LEFT, PMEM_RIGHT, cc_info.PC);
 }
 
 
@@ -85,7 +73,6 @@ static word_t pmem_read(paddr_t addr, int len) {
 static void pmem_write(paddr_t addr, int len, word_t data) {
   host_write(guest_to_host(addr), len, data);
 }
-
 
 word_t paddr_read(paddr_t addr, int len) {
     if (likely(in_pmem(addr))) return pmem_read(addr, len);
@@ -99,41 +86,12 @@ void paddr_write(paddr_t addr, int len, word_t data) {
     if (likely(in_pmem(addr))) { pmem_write(addr, len, data); return; }
     // mmio_write(addr, len, data);
 }
+
+
 // NOTE: warp needed, otherwise ld error
 word_t DPI_paddr_read(paddr_t addr, int len) {
 	return paddr_read(addr, len);
 }
-
-
-void ram_write(svBit WrEn, char MemOP, uint32_t DataIn, uint32_t Addr){
-    if(WrEn){
-        if(Addr == SERIAL_PORT){
-            putc((char)DataIn, stdout);
-            return;
-        }
-
-        Addr -= CONFIG_MBASE; //NOTE: conv to cpp array[idx]
-
-            switch (MemOP) {
-                case 0b000:{
-                               pmem[Addr] = (uint8_t)(uint32_t)DataIn;
-                               break;
-                           }
-                case 0b001:{
-                               pmem[Addr + 0] = (uint8_t) ((uint32_t)DataIn >> 0);
-                               pmem[Addr + 1] = (uint8_t) ((uint32_t)DataIn >> 8);
-                               break;
-                           }
-                case 0b010:{
-                               pmem[Addr + 0] = (uint8_t) ((uint32_t)DataIn >> 0);
-                               pmem[Addr + 1] = (uint8_t) ((uint32_t)DataIn >> 8);
-                               pmem[Addr + 2] = (uint8_t) ((uint32_t)DataIn >> 16);
-                               pmem[Addr + 3] = (uint8_t) ((uint32_t)DataIn >> 24);
-                               break;
-                           }
-                default:;
-            }
-        
-    }
+void DPI_paddr_write(paddr_t addr, int len, word_t data) {
+	paddr_write(addr, len, data);
 }
-

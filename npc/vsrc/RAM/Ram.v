@@ -8,16 +8,26 @@ module Ram (
 );
 
 
-    wire [7:0]to_cpp_MemOp = {5'b0, MemOP};
-	reg [31:0] tmp;
-
     always @(posedge clk) begin
-        ram_write(WrEn, to_cpp_MemOp, DataIn, Addr);
+		if(WrEn) begin
+			case(MemOP)
+				3'b000: begin // lb
+					DPI_paddr_write(Addr, 1, DataIn);
+				end
+				3'b001: begin // lh
+					DPI_paddr_write(Addr, 2, DataIn);
+				end
+				3'b010: begin // lw
+					DPI_paddr_write(Addr, 4, DataIn);
+				end
+				//TODO: assert
+				default:;
+			endcase
+		end
     end
 
 
-
-
+	reg [31:0] tmp;
     always @(*)begin
 		tmp     = 0;
 		DataOut = 0;
@@ -52,4 +62,4 @@ endmodule
 
 // DPI here
 import "DPI-C" function int unsigned DPI_paddr_read (input int unsigned Addr, input int len);
-import "DPI-C" function void ram_write (input bit WrEn,input byte to_cpp_MemOP, input int unsigned DataIn, input int unsigned Addr);
+import "DPI-C" function void DPI_paddr_write (input int unsigned Addr, input int len, input int unsigned data);
