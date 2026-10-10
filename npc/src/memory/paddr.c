@@ -1,10 +1,13 @@
 #include <Vtop__Dpi.h>
+#include <Vtop.h>
 
 #include <common.h>
-#include <host/cc_info.h>
 #include <device/device.h>
 #include <memory/paddr.h>
+#include <device/mmio.h>
+#include <host/cc_info.h>
 
+extern Vtop* top;
 static uint8_t rom[CONFIG_MSIZE] __attribute((aligned(4096))) = {0};
 static uint8_t pmem[CONFIG_MSIZE] __attribute((aligned(4096))) = {0};
 
@@ -62,7 +65,7 @@ uint32_t rom_read(uint32_t Addr){
 
 static void out_of_bound(paddr_t addr) {
 	panic("address = " FMT_PADDR " is out of bound of pmem [" FMT_PADDR ", " FMT_PADDR "] at pc = " FMT_WORD,
-    	addr, PMEM_LEFT, PMEM_RIGHT, cc_info.PC);
+    	addr, PMEM_LEFT, PMEM_RIGHT, top->PC);
 }
 
 
@@ -76,21 +79,25 @@ static void pmem_write(paddr_t addr, int len, word_t data) {
 
 word_t paddr_read(paddr_t addr, int len) {
     if (likely(in_pmem(addr))) return pmem_read(addr, len);
-	// TODO: device and comb logic check error
-    // return mmio_read(addr, len);
-    // out_of_bound(addr);
+    return mmio_read(addr, len);
+    out_of_bound(addr);
     return 0;
 }
 
 void paddr_write(paddr_t addr, int len, word_t data) {
     if (likely(in_pmem(addr))) { pmem_write(addr, len, data); return; }
-    // mmio_write(addr, len, data);
+    mmio_write(addr, len, data);
 }
 
 
-// NOTE: warp needed, otherwise ld error
+//NOTE: use top->pc here
 word_t DPI_paddr_read(paddr_t addr, int len) {
-	return paddr_read(addr, len);
+	if(BITS(top->inst, 6, 0) == 0b0000011){
+		return paddr_read(addr, len);
+	}
+	else {
+		return 0;
+	}
 }
 void DPI_paddr_write(paddr_t addr, int len, word_t data) {
 	paddr_write(addr, len, data);

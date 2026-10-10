@@ -6,6 +6,7 @@
 #include <host/difftest.h>
 #include <memory/paddr.h>
 #include <cpu/cpu.h>
+#include <device/device.h>
 
 static void welcome() {
     Log("welcome to NPC");
@@ -60,6 +61,7 @@ void init_monitor(int argc, char *argv[]) {
 	sim_init(); // NOTE: cpu_state will init for difftest_init
 	IFDEF(CONFIG_DIFFTEST, init_difftest(diff_so_file, img_size, difftest_port));
 
+  	IFDEF(CONFIG_DEVICE,   init_device());
 	init_sdb();
 	welcome();
 }

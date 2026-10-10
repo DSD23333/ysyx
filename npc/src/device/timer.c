@@ -1,23 +1,35 @@
-#include <stdint.h>
-#include <stdlib.h>
-#include  <sys/time.h>
 
+#include <device/map.h>
+#include <device/alarm.h>
+#include <npc-utils/timer.h>
+#include <host/npc-state.h>
 
-static uint64_t boot_time = 0;
+static uint32_t *rtc_port_base = NULL;
 
-static uint64_t get_time_internal() {
+static void rtc_io_handler(uint32_t offset, int len, bool is_write) {
 
-  struct timeval now;
-  gettimeofday(&now, NULL);
-  uint64_t us = now.tv_sec * 1000000 + now.tv_usec;
+    assert(offset == 0 || offset == 4);
 
-  return us;
+    if (!is_write) {
+        uint64_t us = get_time();
+
+        //NOTE: little endian of 2 32bits reg
+        rtc_port_base[0] = (uint32_t)us;
+        rtc_port_base[1] = (uint32_t)(us >> 32);
+    }
 }
 
-uint32_t get_time(int idx) {
-  if (boot_time == 0) boot_time = get_time_internal();
-  uint64_t now = get_time_internal();
-
-  int shift = idx * 32;
-  return (uint32_t)((now - boot_time) >> shift);
+static void timer_intr() {
+    // if (npc_state.state == NPC_RUNNING) {
+    //     extern void dev_raise_intr();
+    //     dev_raise_intr();
+    // }
 }
+
+void init_timer() {
+    //NOTE: a 8 bytes space -> 32 * 2 = 64 biits
+    rtc_port_base = (uint32_t *)new_space(8);
+    add_mmio_map("rtc", CONFIG_RTC_MMIO, rtc_port_base, 8, rtc_io_handler);
+    // add_alarm_handle(timer_intr);
+}
+

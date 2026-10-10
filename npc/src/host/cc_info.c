@@ -6,6 +6,9 @@
 #include <host/cc_info.h>
 extern Vtop *top;
 
+//NOTE: use cc_info carefully for the verilaor sim mechanism, only use for trace
+//NOTE: use cc_info carefully for the verilaor sim mechanism, only use for trace
+//NOTE: use cc_info carefully for the verilaor sim mechanism, only use for trace
 info cc_info = {0};
 void update_cc_info(bool can_stdout){
 	cc_info.inst = top->inst;
@@ -20,6 +23,8 @@ void update_cc_info(bool can_stdout){
 	log_write("%s\n", cc_info.disasm);
 #endif
 }
+
+
 
 
 // NOTE:

@@ -76,7 +76,7 @@ void exec_once(){
     step_and_dump_wave();
 
     top->clk = 1;
-	top->eval(); // write new data, and spread the signal.
+	top->eval(); // write new data, and spread the signal(new PC inst decode, data read).
 	// NEW PC
 }
 
@@ -84,12 +84,10 @@ extern info cc_info;
 static void execute(uint64_t n){
     for (uint64_t i = n; i > 0; i --) {
 
-		IFDEF(CONFIG_TRACE, update_cc_info(n<=10));
-
         exec_once();
 
 		IFDEF(CONFIG_DIFFTEST,   update_cpu_state());
-	 	difftest_step(cc_info.PC, top->PC);
+		difftest_step(cc_info.PC, top->PC);
 		IFDEF(CONFIG_WATCHPOINT, check_wp());
 		IFDEF(CONFIG_TRACE,      trace());
         if (npc_state.state != NPC_RUNNING){return;} 

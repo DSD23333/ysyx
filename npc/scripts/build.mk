@@ -8,6 +8,9 @@ SIM_CSRCS             += $(shell find $(WORK_DIR)/src -name "*.c" -or -name "*.c
 SIM_CSRCS_INCLUDE     += -I $(WORK_DIR)/include
 SIM_CSRCS_INCLUDE     += -I $(NPC_HOME)/src/isa/$(GUEST_ISA)/include
 SIM_CSRCS_LIBS        += -lreadline
+ifdef CONFIG_DEVICE
+SIM_CSRCS_LIBS        += $(shell sdl2-config --libs)
+endif
 SIM_CFLAGS            +=
 
 .PHONY:lint
