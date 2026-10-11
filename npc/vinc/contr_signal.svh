@@ -20,3 +20,35 @@
 `define len_W  3'b010
 `define len_BU 3'b100
 `define len_HU 3'b101
+
+// NOTE: ALUAsrc ALUBsrc
+`define RS1 1'b0
+`define PC  1'b1
+
+`define RS2  2'b00
+`define IMM  2'b01
+`define FOUR 2'b10
+
+// NOTE: ALUctr
+`define ADD        4'b0000
+`define SUB        4'b1000
+
+`define SHIFT_L    4'b0001
+
+`define LESS_S     4'b0010
+`define LESS_U     4'b1010
+
+`define B          4'b0011
+`define XOR        4'b0100
+`define LOGIC_R    4'b0101
+`define ARITH_L    4'b1101
+
+`define OR         4'b0110
+`define AND        4'b0111
+
+
+
+
+
+
+

@@ -1,3 +1,4 @@
+`include "contr_signal.svh"
 module Mux_Alu_A(ALUAsrc, pc, rs1, ALU_A);
     input [0:0]  ALUAsrc;
     input [31:0] pc;
@@ -7,8 +8,8 @@ module Mux_Alu_A(ALUAsrc, pc, rs1, ALU_A);
 
     always_comb begin
         case(ALUAsrc)
-            1'b0: ALU_A = rs1;
-            1'b1: ALU_A = pc;
+            `RS1: ALU_A = rs1;
+            `PC : ALU_A = pc;
         endcase
 
     end
