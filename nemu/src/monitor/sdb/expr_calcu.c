@@ -138,7 +138,7 @@ uint32_t expr(char *e, bool *success) {
         int st = 0;
         int ed = 0; while (tokens[ed].type != TK_INIT) {ed+=1;} ed--;
         int res = eval(st,ed, success);
-		printf("res = 0x%08x|%u\n",res, res);
+		// printf("res = 0x%08x|%u\n",res, res);
         if(*success == false){printf("bad expr >_<!\n"); return -1;}
         return res;
     }

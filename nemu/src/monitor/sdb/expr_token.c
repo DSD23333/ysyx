@@ -98,6 +98,7 @@ static void clean_tokens(){
     }
   }
 }
+static void print_tokens()__attribute_used__;
 static void print_tokens(){
     int i = 0;
     while (tokens[i].type != TK_INIT) {
@@ -190,6 +191,6 @@ bool make_token(char *e){
         }
     }
 
-    print_tokens();
+    // print_tokens();
     return true;
 }
