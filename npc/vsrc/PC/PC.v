@@ -1,10 +1,10 @@
-module PC(clk, rst,Addr_rst, NextPC, PC);
-    input clk;
-    input rst;
-    input [31:0] Addr_rst;
-    input [31:0] NextPC; // gen by outside module
-
-    output reg [31:0] PC;
+module PC(
+    input             clk,
+    input             rst,
+    input      [31:0] Addr_rst,
+    input      [31:0] NextPC,
+    output reg [31:0] PC
+);
 
     always @(posedge clk) begin
         if(rst) begin

@@ -1,3 +1,4 @@
+`include "contr_signal.svh"
 module Ram (
     input             clk,
     input             WrEn,
@@ -11,16 +12,15 @@ module Ram (
     always @(posedge clk) begin
 		if(WrEn) begin
 			case(MemOP)
-				3'b000: begin // lb
+				`len_B: begin // sb
 					DPI_paddr_write(Addr, 1, DataIn);
 				end
-				3'b001: begin // lh
+				`len_H: begin // sh
 					DPI_paddr_write(Addr, 2, DataIn);
 				end
-				3'b010: begin // lw
+				`len_W: begin // sw
 					DPI_paddr_write(Addr, 4, DataIn);
 				end
-				//TODO: assert
 				default:;
 			endcase
 		end
@@ -32,23 +32,23 @@ module Ram (
 		tmp     = 0;
 		DataOut = 0;
 		case(MemOP)
-			3'b000: begin // lb
+			`len_B: begin // lb
 				tmp = DPI_paddr_read(Addr, 1);
 				DataOut = {{24{tmp[7]}}, tmp[7:0]};
 			end
-			3'b001: begin // lh
+			`len_H: begin // lh
 				tmp = DPI_paddr_read(Addr, 2);
 				DataOut = {{16{tmp[15]}}, tmp[15:0]};
 			end
-			3'b010: begin // lw
+			`len_W: begin // lw
 				tmp = DPI_paddr_read(Addr, 4);
 				DataOut = tmp;
 			end
-			3'b100: begin // lbu
+			`len_BU: begin // lbu
 				tmp = DPI_paddr_read(Addr, 1);
 				DataOut = {24'd0, tmp[7:0]};
 			end
-			3'b101: begin // lhu
+			`len_HU: begin // lhu
 				tmp = DPI_paddr_read(Addr, 2);
 				DataOut = {16'd0, tmp[15:0]};
 			end

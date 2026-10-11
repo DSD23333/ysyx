@@ -1,9 +1,9 @@
-module Rom(rst, Addr_rst, PC, inst);
-    input rst;
-    input [31:0] Addr_rst;
-    input [31:0] PC;
-
-    output reg [31:0] inst;
+module Rom(
+    input             rst,
+    input      [31:0] Addr_rst,
+    input      [31:0] PC,
+    output reg [31:0] inst
+);
 
     always @(*) begin
         if(rst) begin

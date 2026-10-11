@@ -1,11 +1,9 @@
-// most code is gen by AI and i do some check
-// thanks :)
 module Contr_Gen (
     // op code & func
-    input  wire [4:0] op,         // 即 op[6:2]
+    input  wire [4:0] op,         // since we use 32I, and the low 2 bits is useless
     input  wire [2:0] func3,      // func3
     input  wire       func7_5,    // func7[5]
-    input  wire inst_20,
+    input  wire       inst_20,    // inst[20] for sysyem
 
     // contr signal
     output reg  [2:0] ExtOP,
@@ -19,7 +17,7 @@ module Contr_Gen (
     output reg  [3:0] ALUctr,
     
     // for ecall and ebreak
-    output reg [7:0] Eflag
+    output reg  [7:0] Eflag
 );
 
     always @(*) begin
@@ -34,7 +32,7 @@ module Contr_Gen (
         ALUBsrc = 2'b00;
         ALUctr  = 4'b0000;
 
-        Eflag = 8'h00;
+        Eflag   = 8'h00;
 
         case (op)
             // -------------------------------------------------------------

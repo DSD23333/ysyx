@@ -1,62 +1,71 @@
-module Branch_Cond(Branch, Zero, Less, PCAsrc, PCBsrc);
-
-    input [2:0] Branch;
-    input [0:0] Zero;
-    input [0:0] Less;
-
-    output reg [0:0] PCAsrc;
-    output reg [0:0] PCBsrc;
+`include "contr_signal.svh"
+module Branch_Cond(
+    input      [2:0] Branch,
+    input      [0:0] Zero,
+    input      [0:0] Less,
+    output reg [0:0] PCAsrc,
+    output reg [0:0] PCBsrc
+);
 
     always_comb begin
         case(Branch)
-            3'b000:begin
+			// NOTE: normal case
+            `branch_normal:begin // default case, which is PC + 4
                 PCAsrc = 0;
                 PCBsrc = 0;
             end
-            3'b001: begin
+
+			// NOTE: J type
+            `jal: begin // jal: PC + imm
                 PCAsrc = 1;
                 PCBsrc = 0;
             end
-            3'b010: begin
-                    PCAsrc = 1;
-                    PCBsrc = 1;
+            `jalr: begin // jalr: PC + rs
+                PCAsrc = 1;
+                PCBsrc = 1;
             end
-            3'b100: begin
-                if(Zero == 0) begin
+
+			// NOTE: B type( eq/neq part )
+            `beq: begin // beq
+                if(Zero == 0) begin // if not eq, PC + 4
                     PCAsrc = 0;
                     PCBsrc = 0;
                 end
-                else begin
+                else begin         // if eq, PC + imm
                     PCAsrc = 1;
                     PCBsrc = 0;
                 end
             end
-            3'b101: begin
-                if(Zero == 0) begin
+            `bneq: begin // bneq(beq reverse)
+                if(Zero == 0) begin // if not eq, PC + imm
                     PCAsrc = 1;
                     PCBsrc = 0;
                 end
-                else begin
+                else begin          // if eq, PC + 4
                     PCAsrc = 0;
                     PCBsrc = 0;
                 end
             end
-            3'b110: begin
-                if(Less == 0) begin
+
+			// NOTE: B type( less/big part )
+			// NOTE: in these case, signed/unsigned comp flag is set in other module
+            `bless: begin // blt / bltu
+                if(Less == 0) begin // PC + 4
                     PCAsrc = 0;
                     PCBsrc = 0;
                 end
-                else begin
+                else begin          // PC + imm
                     PCAsrc = 1;
                     PCBsrc = 0;
                 end
             end
-            3'b111: begin
-                if(Less == 0) begin
+
+            `bbig: begin // bge / bgeu
+                if(Less == 0) begin // PC + imm
                     PCAsrc = 1;
                     PCBsrc = 0;
                 end
-                else begin
+                else begin          // PC + 4
                     PCAsrc = 0;
                     PCBsrc = 0;
                 end

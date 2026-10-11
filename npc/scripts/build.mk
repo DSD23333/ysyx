@@ -17,7 +17,7 @@ SIM_CFLAGS            +=
 lint:
 	$(info $(RED)lint only...$(RESET))
 	$(foreach i, $(VSRCS), $(info $(notdir $(i))))
-	@verilator --lint-only $(VSRCS)
+	@verilator --lint-only $(VSRCS) -I$(WORK_DIR)/vinc
 
 verilate: $(VSRCS) $(SIM_CSRCS)
 	$(info $(RED)verilate...$(RESET))
@@ -27,6 +27,7 @@ verilate: $(VSRCS) $(SIM_CSRCS)
 		-CFLAGS "-O3 -g $(SIM_CSRCS_INCLUDE) $(SIM_CFLAGS) -Wno-write-strings" \
 		-LDFLAGS "$(SIM_CSRCS_LIBS)" \
 		-cc $(VSRCS)\
+		-I$(WORK_DIR)/vinc\
 		--exe $(SIM_CSRCS)\
 		--Mdir $(VERI_OUTPUT)
 

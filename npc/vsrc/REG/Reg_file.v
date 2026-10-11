@@ -1,7 +1,6 @@
-// RV32I reg file
 module Reg_file (
     input clk,
-    input rst, // optional
+    input rst, // for reset stage
 
     input      [4:0]  Ra,
     input      [4:0]  Rb,

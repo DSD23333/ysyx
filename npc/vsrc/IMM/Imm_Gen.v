@@ -1,6 +1,7 @@
+`include "contr_signal.svh"
 module Imm_Gen(inst, ExtOP, imm);
     input [31:7] inst;
-    input [2:0] ExtOP;
+    input [2:0]  ExtOP;
 
     output reg [31:0] imm;
 
@@ -12,15 +13,13 @@ module Imm_Gen(inst, ExtOP, imm);
 
     always_comb begin
         case(ExtOP)
-            3'b000: imm = immI;
-            3'b001: imm = immU;
-            3'b010: imm = immS;
-            3'b011: imm = immB;
-            3'b100: imm = immJ;
+            `immI : imm = immI;
+            `immU : imm = immU;
+            `immS : imm = immS;
+            `immB : imm = immB;
+            `immJ : imm = immJ;
             default:imm = 0;
         endcase
     end
-
-
 
 endmodule
