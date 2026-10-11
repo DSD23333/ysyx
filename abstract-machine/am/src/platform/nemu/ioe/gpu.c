@@ -5,19 +5,21 @@
 
 static int win_size_w;
 static int win_size_h;
+
 void __am_gpu_init() {
-    // NOTE: when GPU is undef in nemu this casue read mem problem
-    // uint32_t size_data = inl(VGACTL_ADDR);
-    // win_size_w = (int32_t)(         size_data >> 16);
-    // win_size_h = (int32_t)(uint16_t)size_data;
 }
 
+// NOTE: 
 void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {
-  *cfg = (AM_GPU_CONFIG_T) {
-    .present = true, .has_accel = false,
-    .width = win_size_w, .height = win_size_h,
-    .vmemsz = 0
-  };
+    uint32_t size_data = inl(VGACTL_ADDR);
+    win_size_w = (int32_t)(         size_data >> 16);
+    win_size_h = (int32_t)(uint16_t)size_data;
+
+	*cfg = (AM_GPU_CONFIG_T) {
+		.present = true, .has_accel = false,
+		.width = win_size_w, .height = win_size_h,
+		.vmemsz = 0
+	};
 }
 
 // AM_DEVREG(11, GPU_FBDRAW,   WR, int x, y; void *pixels; int w, h; bool sync);
