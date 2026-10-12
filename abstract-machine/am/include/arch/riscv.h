@@ -20,13 +20,13 @@ struct Context {
 	void *pdir;
 };
 
+//TODO: what is this?
 #ifdef __riscv_e
 #define GPR1 gpr[15] // a5
 #else
 #define GPR1 gpr[17] // a7
 #endif
 
-//TODO: what is this
 #define GPR2 gpr[0]
 #define GPR3 gpr[0]
 #define GPR4 gpr[0]

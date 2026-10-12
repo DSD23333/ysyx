@@ -5,10 +5,15 @@
 // NOTE: this is the OS handler which recv the Context and trap Event
 static Context* (*user_handler)(Event, Context*) = NULL;
 
+//TODO: what is "irp" means?
 Context* __am_irq_handle(Context *c) {
 	if (user_handler) {
+		// software deals with ecall epc
+		if(c->mcause == -1) c->mepc += 4;
+
 		Event ev = {0};
 		switch (c->mcause) {
+			case -1: ev.event = EVENT_YIELD; break;
 			default: ev.event = EVENT_ERROR; break;
 		}
 		
@@ -38,7 +43,7 @@ Context *kcontext(Area kstack, void (*entry)(void *), void *arg) {
 	return NULL;
 }
 
-//TODO: implement ecall in NEMU inst.c
+// FIXME: i use a7 a5 for mcause tmply
 void yield() {
 #ifdef __riscv_e
 	asm volatile("li a5, -1; ecall");

@@ -114,3 +114,7 @@ word_t isa_reg_str2val(const char *s) {
 	printf("reg name error\n");
     return 0;
 }
+
+
+
+

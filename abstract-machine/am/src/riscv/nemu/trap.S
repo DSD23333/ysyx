@@ -69,7 +69,7 @@ __am_asm_trap:
 	csrr t1, mstatus
 	csrr t2, mepc
 
-	// write the gpr(csr) to stack
+	// write the gpr(which is from csr) to stack
 	STORE t0, OFFSET_CAUSE(sp)
 	STORE t1, OFFSET_STATUS(sp)
 	STORE t2, OFFSET_EPC(sp)

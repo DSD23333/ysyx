@@ -1,36 +1,35 @@
-/***************************************************************************************
-* Copyright (c) 2014-2024 Zihao Yu, Nanjing University
-*
-* NEMU is licensed under Mulan PSL v2.
-* You can use this software according to the terms and conditions of the Mulan PSL v2.
-* You may obtain a copy of Mulan PSL v2 at:
-*          http://license.coscl.org.cn/MulanPSL2
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*
-* See the Mulan PSL v2 for more details.
-***************************************************************************************/
-
 #ifndef __ISA_RISCV_H__
 #define __ISA_RISCV_H__
 
 #include <common.h>
 
-// CPU state
+// NOTE: since in PA we only use these 4 CSR, and we can use 0 1 2 5 as idx
+// 0x300 mstatus
+// 1100000000
+// 0x341 mepc
+// 1101000001
+// 0x342 mcause
+// 1101000010
+// 0x305 mtvec
+// 1100000101
+#define IDX_MSTATUS 0
+#define IDX_MEPC    1
+#define IDX_MCAUSE  2
+#define IDX_MTVEC   5
+
+// CPU state (PC gpr csr)
 typedef struct {
   word_t gpr[MUXDEF(CONFIG_RVE, 16, 32)];
+  IFDEF(CONFIG_ISA_riscv, word_t csr[6]);
   vaddr_t pc;
 } MUXDEF(CONFIG_RV64, riscv64_CPU_state, riscv32_CPU_state);
 
-// info of current isa in Decode struct
-// in RV there is only a inst
-// and when read inst into this struct it is little endian
+// Decode info
 typedef struct {
   uint32_t inst;
 } MUXDEF(CONFIG_RV64, riscv64_ISADecodeInfo, riscv32_ISADecodeInfo);
 
+// mmu check
 #define isa_mmu_check(vaddr, len, type) (MMU_DIRECT)
 
 #endif
