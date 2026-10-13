@@ -98,6 +98,10 @@ void isa_reg_display() {
     for(i = 0+1; i < 32+1; i++){
         printf("reg[%s] = 0x%08x\n",regs_table_forprint[i], cpu.gpr[i-1]); //NOTE: -1
     }
+	printf("mstatus: 0x%08x\n", cpu.csr[0]);
+	printf("mepc   : 0x%08x\n", cpu.csr[1]);
+	printf("mcause : 0x%08x\n", cpu.csr[2]);
+	printf("mtvec  : 0x%08x\n", cpu.csr[5]);
     printf("\n");
 }
 

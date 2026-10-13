@@ -29,11 +29,14 @@ static const uint32_t img [] = {
 
 // rst reg
 static void restart() {
-  /* Set the initial program counter. */
-  cpu.pc = RESET_VECTOR;
+	/* Set the initial program counter. */
+	cpu.pc = RESET_VECTOR;
 
-  /* The zero register is always 0. */
-  cpu.gpr[0] = 0;
+	/* The zero register is always 0. */
+	cpu.gpr[0] = 0;
+
+	// init IDX_MSTATUS for difftest
+	cpu.csr[IDX_MSTATUS] = 0x1800;
 }
 
 void init_isa() {

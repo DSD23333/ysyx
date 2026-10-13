@@ -74,8 +74,7 @@ __am_asm_trap:
 	STORE t1, OFFSET_STATUS(sp)
 	STORE t2, OFFSET_EPC(sp)
 
-	//TODO: where do we read this masked bit?
-	# set mstatus.MPRV to pass difftest
+	#NOTE: set mstatus.MPRV to pass difftest
 	li a0, (1 << 17)
 	or t1, t1, a0
 	csrw mstatus, t1
@@ -83,8 +82,9 @@ __am_asm_trap:
 	mv a0, sp // this pass the arg to __am_irq_handle which is Context *c
 	call __am_irq_handle
 	
+	//TODO: why not recover mcause??
 	LOAD t1, OFFSET_STATUS(sp)
-	LOAD t2, OFFSET_EPC(sp)
+	LOAD t2, OFFSET_EPC(sp) // NOTE: if ecall we do epc+4 in stack(struct)
 	csrw mstatus, t1
 	csrw mepc, t2
 	

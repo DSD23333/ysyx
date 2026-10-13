@@ -38,6 +38,7 @@ static debug_module_config_t difftest_dm_config = {
 
 struct diff_context_t {
   word_t gpr[MUXDEF(CONFIG_RVE, 16, 32)];
+  word_t csr[6];
   word_t pc;
 };
 
@@ -59,6 +60,12 @@ void sim_t::diff_get_regs(void* diff_context) {
   for (int i = 0; i < NR_GPR; i++) {
     ctx->gpr[i] = state->XPR[i];
   }
+
+  ctx->csr[0] =  state->mstatus->read();
+  ctx->csr[1] =  state->mepc   ->read();
+  ctx->csr[2] =  state->mcause ->read();
+  ctx->csr[5] =  state->mtvec  ->read();
+
   ctx->pc = state->pc;
 }
 
@@ -68,6 +75,17 @@ void sim_t::diff_set_regs(void* diff_context) {
     state->XPR.write(i, (sword_t)ctx->gpr[i]);
   }
   state->pc = ctx->pc;
+
+  state->mstatus ->write(ctx->csr[0]);
+  // state->mepc    ->write(ctx->csr[1]);
+  // state->mcause  ->write(ctx->csr[2]);
+  // state->mtvec   ->write(ctx->csr[5]);
+
+  // printf("pc: ref%08lx dut%08x\n",state->pc, ctx->pc);
+  // printf("st: ref%08lx dut%08x\n",state->mstatus->read(), ctx->csr[0]);
+  // printf("epc: ref%08lx dut%08x\n",state->mepc->read(), ctx->csr[1]);
+  // printf("cau: ref%08lx dut%08x\n",state->mcause->read(), ctx->csr[2]);
+  // printf("vec: ref%08lx dut%08x\n",state->mtvec->read(), ctx->csr[5]);
 }
 
 void sim_t::diff_memcpy(reg_t dest, void* src, size_t n) {

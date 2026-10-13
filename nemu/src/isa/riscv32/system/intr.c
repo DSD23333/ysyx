@@ -17,8 +17,13 @@
 #include "../local-include/reg.h"
 
 word_t isa_raise_intr(word_t NO, vaddr_t epc) {
-	csr(IDX_MCAUSE) = NO;
-	csr(IDX_MEPC)   = epc;
+	csr(IDX_MCAUSE)  = NO;
+	csr(IDX_MEPC)    = epc;
+
+	// NOTE: this works but can we do this??
+	csr(IDX_MSTATUS) = 0x1800;
+	// NOTE: this works but can we do this??
+
 	return csr(IDX_MTVEC);
 }
 

@@ -10,15 +10,17 @@
 #include <stdint.h> // for uintptr_t type
 
 struct Context {
-	uintptr_t 
-		gpr[NR_REGS],
-		mcause,
-		mstatus,
-		mepc;
-
-	//TODO: in .S what is *pdir ?
-	void *pdir;
+	union{
+		uintptr_t gpr[NR_REGS];
+		void *pdir;
+	};
+	uintptr_t mcause;
+	uintptr_t mstatus;
+	uintptr_t mepc;
 };
+
+
+
 
 //TODO: what is this?
 #ifdef __riscv_e
