@@ -1,4 +1,5 @@
 #include <common.h>
+#include <cpu/decode.h>
 #include <nemu-utils/read_trace.h>
 
 #define UNIT_NUM 16
@@ -9,12 +10,12 @@ void init_itrace(){
 
 }
 
-void itrace(paddr_t addr){
+void itrace(Decode *s){
 
 #ifndef CONFIG_ITRACE
     return;
 #endif
-	array[head] = addr;
+	array[head] = s->pc;
 	head = (head + 1) % UNIT_NUM;
 }
 

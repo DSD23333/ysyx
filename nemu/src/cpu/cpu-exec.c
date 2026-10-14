@@ -44,18 +44,19 @@ static void check_wp(){
 }
 
 //NOTE: the Decode struct save the cc info well like the PC of inst
-static void trace(Decode *_this, vaddr_t dnpc) __attribute_used__;
-static void trace(Decode *_this, vaddr_t dnpc) {
+static void trace(Decode *_this) __attribute_used__;
+static void trace(Decode *_this) {
 #if defined CONFIG_LOG
     if(g_nr_guest_inst >= CONFIG_LOG_INST_ST && g_nr_guest_inst <= CONFIG_LOG_INST_ED){
         log_write("%s\n", _this->logbuf);
     }
 #endif
     IFDEF(CONFIG_DEAD_LOOP_CAP, dead_loop_check(_this));
-    IFDEF(CONFIG_ITRACE, itrace(_this->pc));
-    IFDEF(CONFIG_MTRACE, mtrace(_this));
+    IFDEF(CONFIG_ITRACE, itrace(_this));
     IFDEF(CONFIG_ETRACE, etrace(_this));
-    IFDEF(CONFIG_DTRACE, dtrace(NULL, _this->logbuf));
+    IFDEF(CONFIG_MTRACE, mtrace(_this));
+	// FIXME:
+    // IFDEF(CONFIG_DTRACE, dtrace(NULL, _this->logbuf));
     IFDEF(CONFIG_FTRACE, ftrace(_this));
 }
 
@@ -78,7 +79,7 @@ static void execute(uint64_t n) {
 		IFDEF(CONFIG_TRACE,      if(can_stdout) print_extern_disasm_line(s.pc));
 
         IFDEF(CONFIG_WATCHPOINT, check_wp());
-        IFDEF(CONFIG_TRACE,      trace(&s, cpu.pc));
+        IFDEF(CONFIG_TRACE,      trace(&s));
         IFDEF(CONFIG_DIFFTEST,   difftest_step(s.pc, cpu.pc));
         if (nemu_state.state != NEMU_RUNNING) break;
 
