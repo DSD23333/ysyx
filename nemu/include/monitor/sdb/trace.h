@@ -13,7 +13,6 @@ void etrace(Decode *s);
 void print_etrace();
 
 void init_mtrace();
-void set_mtrace(uint32_t st, uint32_t ed);
 void mtrace(Decode *s);
 void print_mtrace();
 

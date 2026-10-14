@@ -126,13 +126,6 @@ static int cmd_itrace(char *arg){
     return 0;
 }
 
-static int cmd_set_mtrace(char *arg){
-	paddr_t st = 0; paddr_t ed = 0;
-    if(parse(arg, "xx", &st, &ed)==0){
-		set_mtrace(st, ed);
-    }
-    return 0;
-}
 static int cmd_mtrace(char *arg){
     print_mtrace();
     return 0;
@@ -176,7 +169,6 @@ static struct {
   { "w", "w expr", cmd_w },
   { "d", "d idx", cmd_d },
   { "itrace", "print the iring buf", cmd_itrace},
-  { "set_mtrace", "enter hi and low addr for mtrace range", cmd_set_mtrace},
   { "mtrace", "print the mring buf", cmd_mtrace},
   { "dtrace", "print the dring buf", cmd_dtrace},
   { "ftrace", "show the func trace", cmd_ftrace},
