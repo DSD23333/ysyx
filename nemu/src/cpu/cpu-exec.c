@@ -1,5 +1,6 @@
 #include <nemu-utils/timer.h>
 #include <nemu-utils/disasm.h>
+#include <nemu-utils/read_trace.h>
 
 #include <host/difftest.h>
 #include <host/nemu-state.h>
@@ -42,6 +43,7 @@ static void check_wp(){
     }
 }
 
+//NOTE: the Decode struct save the cc info well like the PC of inst
 static void trace(Decode *_this, vaddr_t dnpc) __attribute_used__;
 static void trace(Decode *_this, vaddr_t dnpc) {
 #if defined CONFIG_LOG
@@ -50,7 +52,7 @@ static void trace(Decode *_this, vaddr_t dnpc) {
     }
 #endif
     IFDEF(CONFIG_DEAD_LOOP_CAP, dead_loop_check(_this));
-    IFDEF(CONFIG_ITRACE, itrace(_this->logbuf));
+    IFDEF(CONFIG_ITRACE, itrace(_this->pc));
     IFDEF(CONFIG_MTRACE, mtrace(_this));
     IFDEF(CONFIG_ETRACE, etrace(_this));
     IFDEF(CONFIG_DTRACE, dtrace(NULL, _this->logbuf));
@@ -73,8 +75,7 @@ static void execute(uint64_t n) {
         exec_once(&s, cpu.pc);
 
         g_nr_guest_inst ++;
-		IFDEF(CONFIG_TRACE,      log_disasm(&s));
-		IFDEF(CONFIG_TRACE,      if(can_stdout) printf("%s\n", s.logbuf));
+		IFDEF(CONFIG_TRACE,      if(can_stdout) print_extern_disasm_line(s.pc));
 
         IFDEF(CONFIG_WATCHPOINT, check_wp());
         IFDEF(CONFIG_TRACE,      trace(&s, cpu.pc));

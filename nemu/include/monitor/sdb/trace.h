@@ -6,7 +6,7 @@
 
 #define UNIT_SIZE 128
 void init_itrace();
-void itrace(char *str);
+void itrace(paddr_t addr);
 void print_itrace();
 
 void init_mtrace();

@@ -26,7 +26,7 @@ void init_extern_disasm(char *filename){
 
 void print_extern_disasm_line(paddr_t addr){
 	if(addr < CONFIG_MBASE || addr >= CONFIG_MBASE + CONFIG_MSIZE){
-		printf("error addr to read\n");
+		printf("error addr[0x%08x] to read\n", addr);
 	};
 	int line = (addr - CONFIG_MBASE) / 4;
 
