@@ -15,7 +15,8 @@ LDFLAGS   += --defsym=_pmem_start=0x80000000 --defsym=_entry_offset=0x0
 LDFLAGS   += --gc-sections -e _start
 
 NEMUFLAGS += -l $(shell dirname $(IMAGE).elf)/$(NAME)-nemu-log.txt \
-			 -e $(IMAGE).elf
+			 -e $(IMAGE).elf \
+			 -t $(IMAGE).trace
 
 ifeq ($(BATCH),y)
 NEMUFLAGS += -b

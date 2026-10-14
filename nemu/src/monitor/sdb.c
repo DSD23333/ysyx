@@ -24,6 +24,8 @@
 #include <readline/readline.h>
 #include <readline/history.h>
 
+#include <nemu-utils/read_trace.h>
+
 #include <monitor/sdb/sdb_cmd_parser.h>
 #include <monitor/sdb/expr.h>
 #include <monitor/sdb/watchpoint.h>
@@ -149,6 +151,14 @@ static int cmd_etrace(char *arg){
     return 0;
 }
 
+static int cmd_read(char *arg){
+	paddr_t addr = 0;
+    if(parse(arg, "x", &addr)==0){
+    	print_extern_disasm_line(addr);
+    }
+    return 0;
+}
+
 // ================== table & help =========================
 static struct {
   const char *name;
@@ -171,6 +181,7 @@ static struct {
   { "dtrace", "print the dring buf", cmd_dtrace},
   { "ftrace", "show the func trace", cmd_ftrace},
   { "etrace", "show the sys trace", cmd_etrace},
+  { "read", "show disasm of any safe addr", cmd_read},
 };
 
 #define NR_CMD ARRLEN(cmd_table)

@@ -3,6 +3,7 @@
 #include <nemu-utils/timer.h>
 #include <nemu-utils/log.h>
 #include <nemu-utils/disasm.h>
+#include <nemu-utils/read_trace.h>
 
 #include <host/difftest.h>
 #include <monitor/sdb/sdb.h>
@@ -23,6 +24,7 @@ static char *log_file     = NULL;
 static char *img_file     = NULL;
 static char *diff_so_file = NULL;
 static char *elf_file     = NULL;
+static char *disasm_trace = NULL;
 static int  difftest_port = 1234;
 
 static int parse_args(int argc, char *argv[]) {
@@ -30,18 +32,20 @@ static int parse_args(int argc, char *argv[]) {
     {"batch"    , no_argument      , NULL, 'b'},
     {"log"      , required_argument, NULL, 'l'},
     {"elf"      , required_argument, NULL, 'e'},
+    {"trac_asm" , required_argument, NULL, 't'},
     {"diff"     , required_argument, NULL, 'd'},
     {"port"     , required_argument, NULL, 'p'},
     {0          , 0                , NULL,  0 },
   };
   int o;
 
-  while ( (o = getopt_long(argc, argv, "-bl:e:d:p:", table, NULL)) != -1) {
+  while ( (o = getopt_long(argc, argv, "-bl:e:t:d:p:", table, NULL)) != -1) {
     switch (o) {
       case 'b': sdb_set_batch_mode(); break;
       case 'p': sscanf(optarg, "%d", &difftest_port); break;
       case 'l': log_file = optarg; break;
       case 'e': elf_file = optarg; break;
+      case 't': disasm_trace = optarg; break;
       case 'd': diff_so_file = optarg; break;
       case 1:   img_file = optarg; return 0;
       default:
@@ -71,6 +75,7 @@ void init_monitor(int argc, char *argv[]) {
   long img_size = load_img(img_file); // if(img_file) load img to the mem
 
   IFDEF(CONFIG_TRACE,    init_disasm());
+  IFDEF(CONFIG_TRACE,    init_extern_disasm(disasm_trace));
   IFDEF(CONFIG_FTRACE,   load_elf(elf_file));
   IFDEF(CONFIG_DIFFTEST, init_difftest(diff_so_file, img_size, difftest_port));
   IFDEF(CONFIG_DEVICE,   init_device());
