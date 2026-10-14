@@ -1,56 +1,38 @@
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-
 #include <common.h>
 #include <memory/paddr.h>
+#include <cpu/decode.h>
+#include <nemu-utils/read_trace.h>
 
-#define BUF_SIZE 64
-struct unit{
+struct unit {
     const char *name;
-    char disasm_inst[BUF_SIZE];
+    paddr_t paddr;
 };
 
-typedef struct unit unit ;
+typedef struct unit unit;
 
 #define UNIT_NUM 16
-#define UNIT_SIZE sizeof(unit)
-
-static unit *dringbuf = NULL;
-static unit *cur_head = NULL;
-static unit *buf_end = NULL;
+static unit dringbuf[UNIT_NUM] = {0};
+static int head = 0;
 
 void init_dtrace(){
-    dringbuf = calloc(UNIT_NUM, UNIT_SIZE);
-    cur_head = dringbuf;
-    buf_end  = dringbuf + (UNIT_NUM - 1);
 }
 
-//NOTE: in a complete trace operation this func will be call twice.
-// one is in map.c for map->name 
-// other is in cpu-exec.c for logbuf
-void dtrace(const char *name, char *logbuf){
+void dtrace(const char *name, Decode *s){
 #if defined(CONFIG_DTRACE)
-	static int map_flag = 0;
+    static int map_flag = 0;
 
-    if(name != NULL && logbuf == NULL){
-		map_flag = 1;
-        cur_head->name = name;
+    if(name != NULL && s == NULL){
+        map_flag = 1;
+        dringbuf[head].name = name;
         return;
     }
 
-	if(logbuf != NULL && name == NULL && map_flag == 1){
-		map_flag = 0;
-
-		snprintf(cur_head->disasm_inst, UNIT_SIZE, "%s", logbuf);
-		if(cur_head == buf_end){
-			cur_head = dringbuf; // set to start
-		}
-		else {
-			cur_head += 1;
-		}
-	}
-
+    if(s != NULL && name == NULL && map_flag == 1){
+        map_flag = 0;
+        dringbuf[head].paddr = s->pc;
+        
+        head = (head + 1) % UNIT_NUM;
+    }
 #endif
 }
 
@@ -60,28 +42,29 @@ void print_dtrace(){
     return;
 #endif
 
-    // this will not happen
-    if(dringbuf == NULL){printf("dringbuf no init!\n");}
-
-    unit *print_start_ptr = NULL;
-    if(cur_head->name == NULL){ // in early stage
-        print_start_ptr = dringbuf;
-        while (print_start_ptr != cur_head) {
-            printf("device: %10s @%s\n", print_start_ptr->name, print_start_ptr->disasm_inst );
-            print_start_ptr += 1;
+    if(dringbuf[UNIT_NUM - 1].paddr == 0){ 
+        if(dringbuf[0].name == NULL && dringbuf[0].paddr == 0) {
+            printf("no dtrace\n");
+            return;
         }
-
-    }else { // when covering happen
-        print_start_ptr = cur_head;
-        do{
-            printf("device: %10s @%s\n", print_start_ptr->name, print_start_ptr->disasm_inst );
-
-            if(print_start_ptr == buf_end){
-                print_start_ptr = dringbuf;
+        int print_head = 0;
+        while (print_head != head) {
+            if (dringbuf[print_head].name != NULL) {
+                printf("device: %10s @", dringbuf[print_head].name);
+                print_extern_disasm_line(dringbuf[print_head].paddr);
             }
-            else {
-                print_start_ptr += 1;
+            print_head++;
+        }
+    } 
+    else {
+        int print_head = head;
+        int st = print_head;
+        do {
+            if (dringbuf[print_head].name != NULL) {
+                printf("device: %10s @", dringbuf[print_head].name);
+                print_extern_disasm_line(dringbuf[print_head].paddr);
             }
-        } while(print_start_ptr != cur_head);
+            print_head = (print_head + 1) % UNIT_NUM;
+        } while(print_head != st);
     }
 }

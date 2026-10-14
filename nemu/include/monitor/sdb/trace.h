@@ -21,7 +21,7 @@ void ftrace(Decode *s);
 void print_ftrace();
 
 void init_dtrace();
-void dtrace(const char *name, char *logbuf);
+void dtrace(const char *name, Decode *s);
 void print_dtrace();
 
 void init_dead_loop();

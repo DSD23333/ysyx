@@ -56,7 +56,7 @@ static void trace(Decode *_this) {
     IFDEF(CONFIG_ETRACE, etrace(_this));
     IFDEF(CONFIG_MTRACE, mtrace(_this));
 	// FIXME:
-    // IFDEF(CONFIG_DTRACE, dtrace(NULL, _this->logbuf));
+    IFDEF(CONFIG_DTRACE, dtrace(NULL, _this));
     IFDEF(CONFIG_FTRACE, ftrace(_this));
 }
 
