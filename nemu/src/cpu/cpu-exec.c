@@ -52,6 +52,7 @@ static void trace(Decode *_this, vaddr_t dnpc) {
     IFDEF(CONFIG_DEAD_LOOP_CAP, dead_loop_check(_this));
     IFDEF(CONFIG_ITRACE, itrace(_this->logbuf));
     IFDEF(CONFIG_MTRACE, mtrace(_this));
+    IFDEF(CONFIG_ETRACE, etrace(_this));
     IFDEF(CONFIG_DTRACE, dtrace(NULL, _this->logbuf));
     IFDEF(CONFIG_FTRACE, ftrace(_this));
 }

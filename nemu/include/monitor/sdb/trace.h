@@ -22,6 +22,10 @@ void init_dtrace();
 void dtrace(const char *name, char *logbuf);
 void print_dtrace();
 
+void init_etrace();
+void etrace(Decode *s);
+void print_etrace();
+
 void init_dead_loop();
 void dead_loop_check(Decode *s);
 

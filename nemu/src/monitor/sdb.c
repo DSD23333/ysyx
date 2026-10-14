@@ -144,6 +144,10 @@ static int cmd_ftrace(char *arg){
     print_ftrace();
     return 0;
 }
+static int cmd_etrace(char *arg){
+    print_etrace();
+    return 0;
+}
 
 // ================== table & help =========================
 static struct {
@@ -166,6 +170,7 @@ static struct {
   { "mtrace", "print the mring buf", cmd_mtrace},
   { "dtrace", "print the dring buf", cmd_dtrace},
   { "ftrace", "show the func trace", cmd_ftrace},
+  { "etrace", "show the sys trace", cmd_etrace},
 };
 
 #define NR_CMD ARRLEN(cmd_table)
@@ -204,8 +209,9 @@ void init_sdb() {
     init_regex();
 
 	IFDEF(CONFIG_WATCHPOINT,    init_wp_pool());
-    IFDEF(CONFIG_ITRACE,      init_itrace());
-    IFDEF(CONFIG_MTRACE,      init_mtrace());
+    IFDEF(CONFIG_ITRACE,        init_itrace());
+    IFDEF(CONFIG_MTRACE,        init_mtrace());
+    IFDEF(CONFIG_ETRACE,        init_etrace());
     IFDEF(CONFIG_FTRACE,        init_ftrace());
     IFDEF(CONFIG_DTRACE,        init_dtrace());
     IFDEF(CONFIG_DEAD_LOOP_CAP, init_dead_loop());

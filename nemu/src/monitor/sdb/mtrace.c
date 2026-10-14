@@ -1,6 +1,3 @@
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
 #include <generated/autoconf.h>
 #include <common.h>
 #include <memory/paddr.h>

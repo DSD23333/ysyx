@@ -116,13 +116,22 @@ config CC_ASAN
   default n
 endmenu
 
+menu "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-"
+endmenu
+	
+
 # TRACE ===============================================================
 menu "TRACE"
 
 config TRACE
-  depends on TARGET_NATIVE_ELF && ENGINE_INTERPRETER
-  bool "Enable tracer"
-  default y
+	depends on TARGET_NATIVE_ELF && ENGINE_INTERPRETER
+	bool "Enable tracer"
+	default y
+
+config INST_LOG_BUF_SIZE
+	depends on TRACE
+	int "INST_LOG_BUF_SIZE"
+	default 64
 
 config LOG
   depends on TRACE
@@ -157,6 +166,11 @@ config FTRACE
 config DTRACE
   depends on TRACE
   bool "DTRACE"
+  default n
+
+config ETRACE
+  depends on TRACE
+  bool "ETRACE"
   default n
 
 config DEAD_LOOP_CAP
@@ -219,6 +233,8 @@ menu "Watchpoint"
 	default n
 endmenu
 
+menu "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-"
+endmenu
 
 if MODE_SYSTEM
 source "src/memory/Kconfig"
