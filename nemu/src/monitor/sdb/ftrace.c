@@ -23,6 +23,9 @@ extern func_symbol_tab func_tab;
 //NOTE: extern var type def end
 
 
+// FIXME: add free func when nemu exit
+// FIXME: add free func when nemu exit
+// FIXME: add free func when nemu exit
 
 struct addr_pair {
     uint32_t low;
