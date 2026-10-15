@@ -1,10 +1,3 @@
-# Makefile for Navy Applications and Libraries
-
-### *Get a more readable version of this Makefile* by `make html` (requires python-markdown)
-html:
-	cat Makefile | sed 's/^\([^#]\)/    \1/g' | markdown_py > Makefile.html
-.PHONY: html
-
 ## 1. Basic Setup and Checks
 
 ### Default to build an application
@@ -32,6 +25,17 @@ endif
 
 ### Checks end here
 endif
+
+
+
+
+
+
+
+
+
+
+
 
 ## 2. General Compilation Targets
 
@@ -62,13 +66,23 @@ endif
 LIBS_INC := $(sort $(LIBS) $(LIB_DEP))
 
 ifeq ($(MAKECMDGOALS),archive)
-LIBS := $(LIB_DEP) # overwrite here to only build and archive the dependent libraries
+LIBS := $(LIB_DEP) # overwrite here to only build and archive the dependent libraries when building some lib(which need other libs)
 endif
 
 ### Files to be linked: object files (`.o`) and libraries (`.a`)
 OBJS      = $(addprefix $(DST_DIR)/, $(addsuffix .o, $(basename $(SRCS))))
 LIBS     := $(sort $(LIBS)) # lazy evaluation ("=") causes infinite recursions
 LINKAGE  += $(OBJS)  # library archives are added by LIB_TEMPLATE below
+
+
+
+
+
+
+
+
+
+
 
 ## 3. General Compilation Flags
 
