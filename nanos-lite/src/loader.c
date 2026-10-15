@@ -14,11 +14,29 @@
 Elf_Ehdr elf_head = {};
 Elf_Phdr pro_head = {}; // which is update in for loop
 
+#if defined(__ISA_AM_NATIVE__)
+# define EXPECT_TYPE EM_X86_64
+#elif defined(__ISA_RISCV32__) || defined (__ISA_RISCV32E__) || defined (__ISA_RISCV64__)
+# define EXPECT_TYPE EM_RISCV
+#else
+# error Unsupported ISA
+#endif
+
 // FIXME: add pcb and file name feature
 static uintptr_t loader(PCB *pcb, const char *filename) {
 
 	// read the elf head
 	ramdisk_read(&elf_head, 0, sizeof(Elf_Ehdr));
+
+	// check magic (the type changing below is awesome)
+	assert(*(uint32_t *)elf_head.e_ident == 0x464c457f);
+
+	// check ISA
+	uint16_t ISA = elf_head.e_machine;
+
+	if(EXPECT_TYPE != ISA) panic("ISA ERROR");
+
+
 
 	// read pro_head info form elf_head
 	int pro_head_num = elf_head.e_phnum;

@@ -28,6 +28,7 @@ void print_etrace(){
 #endif
 	if(array[0] == 0) {printf("no inst\n"); return;}
 
+
 	int print_head;
 	if(array[UNIT_NUM - 1] == 0){ // in early stage , no covering
 		print_head = 0;

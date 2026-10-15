@@ -27,6 +27,7 @@ void init_extern_disasm(char *filename){
 void print_extern_disasm_line(paddr_t addr){
 	if(addr < CONFIG_MBASE || addr >= CONFIG_MBASE + CONFIG_MSIZE){
 		printf("error addr[0x%08x] to read\n", addr);
+		return;
 	};
 	int line = (addr - CONFIG_MBASE) / 4;
 
@@ -37,6 +38,7 @@ void print_extern_disasm_line(paddr_t addr){
     }
     
     if (fgets(line_space, line_len + 1, f) == NULL) {
+		printf("addr[0x%08x]may in app not in host program(OS or baremetal program)\n", addr);
         line_space[0] = '\0';
     }
 
