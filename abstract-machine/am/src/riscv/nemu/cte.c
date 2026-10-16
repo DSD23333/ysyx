@@ -2,9 +2,30 @@
 #include <riscv/riscv.h>
 #include <klib.h>
 
-static Context* (*user_handler)(Event, Context*) = NULL;
+enum {
+  SYS_exit,
+  SYS_yield,
+  SYS_open,
+  SYS_read,
+  SYS_write,
+  SYS_kill,
+  SYS_getpid,
+  SYS_close,
+  SYS_lseek,
+  SYS_brk,
+  SYS_fstat,
+  SYS_time,
+  SYS_signal,
+  SYS_execve,
+  SYS_fork,
+  SYS_link,
+  SYS_unlink,
+  SYS_wait,
+  SYS_times,
+  SYS_gettimeofday
+};
 
-#define SYS_yield 1
+static Context* (*user_handler)(Event, Context*) = NULL;
 
 Context* __am_irq_handle(Context *c) {
 	if (user_handler) {
@@ -16,9 +37,12 @@ Context* __am_irq_handle(Context *c) {
 		// switch (c->mcause) {
 			// case 0xb: ev.event = EVENT_YIELD; break;
 
-		switch (c->gpr[17]) { // a7 in RV
-			case SYS_yield: ev.event = EVENT_YIELD; break;
-			default:        ev.event = EVENT_ERROR; break;
+		switch (c->GPR1) { // a7 in RV
+			// FIXME: can we assign it to EVENT_NULL?
+			case SYS_exit : ev.event = EVENT_NULL;    break;
+			case SYS_yield: ev.event = EVENT_SYSCALL; break;
+			case -1       : ev.event = EVENT_YIELD;   break;
+			default:        ev.event = EVENT_ERROR;   break;
 		}
 		
 		c = user_handler(ev, c);
