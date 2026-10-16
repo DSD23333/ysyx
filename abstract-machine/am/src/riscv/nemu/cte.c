@@ -38,9 +38,10 @@ Context* __am_irq_handle(Context *c) {
 			// case 0xb: ev.event = EVENT_YIELD; break;
 
 		switch (c->GPR1) { // a7 in RV
-			// FIXME: can we assign it to EVENT_NULL?
+			// FIXME: can we assign it to EVENT_NULL EVENT_IRQ_IODEV
 			case SYS_exit : ev.event = EVENT_NULL;    break;
 			case SYS_yield: ev.event = EVENT_SYSCALL; break;
+			case SYS_write: ev.event = EVENT_IRQ_IODEV; break;
 			case -1       : ev.event = EVENT_YIELD;   break;
 			default:        ev.event = EVENT_ERROR;   break;
 		}
