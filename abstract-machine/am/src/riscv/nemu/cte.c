@@ -2,19 +2,23 @@
 #include <riscv/riscv.h>
 #include <klib.h>
 
-// NOTE: this is the OS handler which recv the Context and trap Event
 static Context* (*user_handler)(Event, Context*) = NULL;
 
-//TODO: what is "irp" means?
+#define SYS_yield 1
+
 Context* __am_irq_handle(Context *c) {
 	if (user_handler) {
-		// software deals with ecall epc
+		// NOTE: software deals with ecall epc
 		if(c->mcause == 0xb) c->mepc += 4;
 
 		Event ev = {0};
-		switch (c->mcause) {
-			case 0xb: ev.event = EVENT_YIELD; break;
-			default: ev.event = EVENT_ERROR; break;
+
+		// switch (c->mcause) {
+			// case 0xb: ev.event = EVENT_YIELD; break;
+
+		switch (c->gpr[17]) { // a7 in RV
+			case SYS_yield: ev.event = EVENT_YIELD; break;
+			default:        ev.event = EVENT_ERROR; break;
 		}
 		
 		c = user_handler(ev, c);
