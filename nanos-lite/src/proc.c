@@ -29,9 +29,7 @@ void init_proc() {
 
 	Log("Initializing processes...");
 
-	// load program here
-	// FIXME: add pcb and file name feature
-	naive_uload(NULL, NULL);
+	naive_uload(NULL, "/bin/file-test");
 }
 
 Context* schedule(Context *prev) {

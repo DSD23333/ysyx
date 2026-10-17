@@ -1,4 +1,4 @@
-#HAS_NAVY = 1
+HAS_NAVY = 1
 RAMDISK_FILE = build/ramdisk.img
 
 NAME = nanos-lite
@@ -8,9 +8,11 @@ include $(AM_HOME)/Makefile
 ifeq ($(ARCH),native)
 ISA = am_native
 else
+	#TODO: can we use printf in OS?
 INC_PATH += include $(NAVY_HOME)/libs/libc/include
 endif
 
+# TODO: why
 ./src/resources.S: $(RAMDISK_FILE)
 	@touch $@
 
@@ -28,7 +30,7 @@ update:
 	$(MAKE) -s -C $(NAVY_HOME) ISA=$(ISA) ramdisk
 	@ln -sf $(NAVY_HOME)/build/ramdisk.img $(RAMDISK_FILE)
 	@ln -sf $(NAVY_HOME)/build/ramdisk.h src/files.h
-	@ln -sf $(NAVY_HOME)/libs/libos/src/syscall.h src/syscall.h
+	@ln -sf $(NAVY_HOME)/libs/libos/src/syscall.h src/syscall.h #TODO: why???
 
 .PHONY: update
 endif

@@ -57,31 +57,26 @@ intptr_t _syscall_(intptr_t type, intptr_t a0, intptr_t a1, intptr_t a2) {
 	return ret;
 }
 
+// NOTE: some func just ret the value of _syscall_ func
+// while others need to do more if statement
 void _exit(int status) {
 	_syscall_(SYS_exit, status, 0, 0);
 	while (1);
 }
 
 int _open(const char *path, int flags, mode_t mode) {
-	_exit(SYS_open);
-	return 0;
+	return _syscall_(SYS_open, (uintptr_t)path, flags, mode);
 }
 
 int _write(int fd, void *buf, size_t count) {
-	if(_syscall_(SYS_write, fd, (intptr_t)buf, count) == 0){
-		return count;
-	}
-	else {
-		return -1;
-	}
+	return _syscall_(SYS_write, fd, (intptr_t)buf, count);
 }
 
 void *_sbrk(intptr_t increment) {
-	static void* brk = NULL;
 	extern void* _end;
-	if(brk == NULL) brk = &_end;
-
+	static void* brk = &_end;
 	void *old = brk;
+
 	if(_syscall_(SYS_brk, (uintptr_t)&brk, increment, 0) == 0) {
 		return old;
 	}
@@ -91,18 +86,17 @@ void *_sbrk(intptr_t increment) {
 }
 
 int _read(int fd, void *buf, size_t count) {
-	_exit(SYS_read);
-	return 0;
+	return _syscall_(SYS_read, fd, (uintptr_t)buf, count);
 }
 
 int _close(int fd) {
-	_exit(SYS_close);
+	_syscall_(SYS_close, fd , 0, 0);
 	return 0;
 }
 
+// FIXME: can we do this in riscv32? ret a size_t in a gpr?
 off_t _lseek(int fd, off_t offset, int whence) {
-	_exit(SYS_lseek);
-	return 0;
+	return _syscall_(SYS_lseek, fd, offset, whence);
 }
 
 int _gettimeofday(struct timeval *tv, struct timezone *tz) {
