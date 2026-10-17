@@ -34,14 +34,12 @@ Context* __am_irq_handle(Context *c) {
 
 		Event ev = {0};
 
-		// switch (c->mcause) {
-			// case 0xb: ev.event = EVENT_YIELD; break;
-
 		switch (c->GPR1) { // a7 in RV
 			// FIXME: can we assign it to EVENT_NULL EVENT_IRQ_IODEV
-			case SYS_exit : ev.event = EVENT_NULL;    break;
+			case SYS_exit : ev.event = EVENT_SYSCALL; break;
 			case SYS_yield: ev.event = EVENT_SYSCALL; break;
-			case SYS_write: ev.event = EVENT_IRQ_IODEV; break;
+			case SYS_write: ev.event = EVENT_SYSCALL; break;
+			case SYS_brk  : ev.event = EVENT_SYSCALL; break;
 			case -1       : ev.event = EVENT_YIELD;   break;
 			default:        ev.event = EVENT_ERROR;   break;
 		}
@@ -58,8 +56,6 @@ extern void __am_asm_trap(void);
 
 bool cte_init(Context*(*handler)(Event, Context*)) {
 	// initialize exception entry
-	// NOTE: csrw write the __am_asm_trap func "addr" to trap vec
-	// "r" means tell the compiler to write the addr to a gpr then pass to this asm
 	asm volatile("csrw mtvec, %0" : : "r"(__am_asm_trap));
 
 	// register event handler
