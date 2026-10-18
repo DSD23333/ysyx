@@ -25,7 +25,6 @@ static uint64_t boot_time = 0;
 
 uint64_t get_UNIX_time() {
 #if defined(CONFIG_TIMER_GETTIMEOFDAY)
-
 	struct timeval now;
 	gettimeofday(&now, NULL);
 	uint64_t us = now.tv_sec * 1000000 + now.tv_usec;
