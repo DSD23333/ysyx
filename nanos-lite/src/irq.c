@@ -46,6 +46,15 @@ static Context* do_event(Event e, Context* c) {
 				*(uintptr_t *)(c->GPR2) += c->GPR3;  // brk add
 				c->GPRx = 0;
 			}
+			if(c->GPR1 == SYS_gettimeofday){
+				uint64_t us = io_read(AM_TIMER_UPTIME).us;
+				uint64_t sec = us / 1000000;
+				uint64_t usec= us % 1000000;
+				long *struct_member = (long*)(c->GPR2);
+				struct_member[0] = sec;
+				struct_member[1] = usec;
+				c->GPRx = 0;
+			}
 			if(c->GPR1 == SYS_open){
 				printf(RED "open [%s]\n" RESET,(char *)c->GPR2);
 				c->GPRx = fs_open((char *)c->GPR2, c->GPR3, c->GPR4);

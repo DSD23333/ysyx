@@ -94,14 +94,12 @@ int _close(int fd) {
 	return 0;
 }
 
-// FIXME: can we do this in riscv32? ret a size_t in a gpr?
 off_t _lseek(int fd, off_t offset, int whence) {
 	return _syscall_(SYS_lseek, fd, offset, whence);
 }
 
 int _gettimeofday(struct timeval *tv, struct timezone *tz) {
-	_exit(SYS_gettimeofday);
-	return 0;
+	return _syscall_(SYS_gettimeofday, (uintptr_t)tv, (uintptr_t)tz, 0);
 }
 
 int _execve(const char *fname, char * const argv[], char *const envp[]) {
