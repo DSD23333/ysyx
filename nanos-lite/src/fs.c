@@ -14,7 +14,7 @@ typedef struct {
 	size_t cursor;
 } Finfo;
 
-enum {FD_STDIN, FD_STDOUT, FD_STDERR, FD_FB};
+enum {FD_STDIN, FD_STDOUT, FD_STDERR, FD_EVENT, FD_FB};
 
 size_t invalid_read(void *buf, size_t offset, size_t len) {
 	panic("should not reach here");
@@ -28,20 +28,20 @@ size_t invalid_write(const void *buf, size_t offset, size_t len) {
 
 /* This is the information about all files in disk. */
 static Finfo file_table[] __attribute__((used)) = {
-	[FD_STDIN]	= {"stdin" , 0, 0, invalid_read, invalid_write},
-	[FD_STDOUT] = {"stdout", 0, 0, invalid_read, serial_write },
-	[FD_STDERR] = {"stderr", 0, 0, invalid_read, serial_write },
+	[FD_STDIN ]	= {"stdin"     , 0, 0, invalid_read, invalid_write},
+	[FD_STDOUT] = {"stdout"    , 0, 0, invalid_read, serial_write },
+	[FD_STDERR] = {"stderr"    , 0, 0, invalid_read, serial_write },
+	[FD_EVENT ] = {"/dev/event", 0, 0, events_read , invalid_write},
+	// TODO: initialize the size of /dev/fb
 #include "files.h"
 };
 
 static int file_num = 0;
 void init_fs() {
-	// count the files
-	// TODO: if new virtural file is added, this need change
 	file_num = sizeof(file_table) / sizeof(Finfo);
 
 	// add ramdisk read & write func ptr and init cursor for the rest
-	for (int i = 3; i < file_num; i ++){
+	for (int i = 4; i < file_num; i ++){
 		file_table[i].read  = ramdisk_read;
 		file_table[i].write = ramdisk_write;
 		file_table[i].cursor= 0;
@@ -63,7 +63,7 @@ int fs_open(const char *pathname, int flags, int mode){
 
 size_t fs_read(int fd, void *buf, size_t len){
 	// check open and boundary
-	if(fd != 0 && fd != 1 && fd != 2){
+	if(fd != 0 && fd != 1 && fd != 2 && fd != 3){
 		if(file_table[fd].cursor + len > file_table[fd].size) {
 			return -1;
 		}
