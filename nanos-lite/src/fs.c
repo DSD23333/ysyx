@@ -1,5 +1,6 @@
 #include <fs.h>
 #include <ramdisk.h>
+#include <device.h>
 
 typedef size_t (*ReadFn) (void *buf, size_t offset, size_t len);
 typedef size_t (*WriteFn) (const void *buf, size_t offset, size_t len);
@@ -27,15 +28,16 @@ size_t invalid_write(const void *buf, size_t offset, size_t len) {
 
 /* This is the information about all files in disk. */
 static Finfo file_table[] __attribute__((used)) = {
-	[FD_STDIN]	= {"stdin", 0, 0, invalid_read, invalid_write},
-	[FD_STDOUT] = {"stdout", 0, 0, invalid_read, invalid_write},
-	[FD_STDERR] = {"stderr", 0, 0, invalid_read, invalid_write},
+	[FD_STDIN]	= {"stdin" , 0, 0, invalid_read, invalid_write},
+	[FD_STDOUT] = {"stdout", 0, 0, invalid_read, serial_write },
+	[FD_STDERR] = {"stderr", 0, 0, invalid_read, serial_write },
 #include "files.h"
 };
 
 static int file_num = 0;
 void init_fs() {
 	// count the files
+	// TODO: if new virtural file is added, this need change
 	file_num = sizeof(file_table) / sizeof(Finfo);
 
 	// add ramdisk read & write func ptr and init cursor for the rest
@@ -54,9 +56,6 @@ int fs_open(const char *pathname, int flags, int mode){
 		if(strcmp(pathname, file_table[i].name) == 0){
 			return i;
 		}
-		else {
-			continue;
-		}
 	}
 	panic("file can not be found [%s]\n", pathname);
 	return -1;
@@ -64,8 +63,10 @@ int fs_open(const char *pathname, int flags, int mode){
 
 size_t fs_read(int fd, void *buf, size_t len){
 	// check open and boundary
-	if(file_table[fd].cursor + len > file_table[fd].size) {
-		return -1;
+	if(fd != 0 && fd != 1 && fd != 2){
+		if(file_table[fd].cursor + len > file_table[fd].size) {
+			return -1;
+		}
 	}
 
 	size_t count = file_table[fd].read(buf, file_table[fd].disk_offset + file_table[fd].cursor, len);
@@ -75,8 +76,10 @@ size_t fs_read(int fd, void *buf, size_t len){
 
 size_t fs_write(int fd, const void *buf, size_t len){
 	// check open and boundary
-	if(file_table[fd].cursor + len > file_table[fd].size) {
-		return -1;
+	if(fd != 0 && fd != 1 && fd != 2){
+		if(file_table[fd].cursor + len > file_table[fd].size) {
+			return -1;
+		}
 	}
 
 	size_t count = file_table[fd].write(buf, file_table[fd].disk_offset + file_table[fd].cursor, len);
@@ -85,11 +88,13 @@ size_t fs_write(int fd, const void *buf, size_t len){
 }
 
 size_t fs_lseek(int fd, size_t offset, int whence){
+	if(fd == 0 || fd == 1 || fd == 2) panic("file can not seek");
+
 	switch (whence) {
 		case SEEK_SET: file_table[fd].cursor  = offset; break;
 		case SEEK_CUR: file_table[fd].cursor += offset; break;
 		case SEEK_END: file_table[fd].cursor  = file_table[fd].size + offset; break;
-		default:;
+		default: panic("error whence type");
 	}
 	return file_table[fd].cursor;
 }

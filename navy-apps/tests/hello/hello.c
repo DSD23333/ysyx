@@ -3,6 +3,7 @@
 
 int main() {
 	size_t count = write(1, "Hello World!\n", 13);
+	// printf("hi ysyx, i'm dsd, nice to meet you!\n");
 	if(count == 13) printf("hi ysyx, i'm dsd, nice to meet you!\n");
   
 
