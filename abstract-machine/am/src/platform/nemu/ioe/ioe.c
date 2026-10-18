@@ -7,8 +7,9 @@ void __am_audio_init();
 
 void __am_input_keybrd(AM_INPUT_KEYBRD_T *);
 
-void __am_timer_rtc(AM_TIMER_RTC_T *);
+void __am_timer_rtc   (AM_TIMER_RTC_T *);
 void __am_timer_uptime(AM_TIMER_UPTIME_T *);
+void __am_timer_UNIX  (AM_TIMER_UNIX_T *);
 
 void __am_gpu_config(AM_GPU_CONFIG_T *);
 void __am_gpu_status(AM_GPU_STATUS_T *);
@@ -33,6 +34,7 @@ static void *lut[128] = {
   [AM_TIMER_CONFIG] = __am_timer_config,
   [AM_TIMER_RTC   ] = __am_timer_rtc,
   [AM_TIMER_UPTIME] = __am_timer_uptime,
+  [AM_TIMER_UNIX  ] = __am_timer_UNIX,
 
   [AM_INPUT_CONFIG] = __am_input_config,
   [AM_INPUT_KEYBRD] = __am_input_keybrd,

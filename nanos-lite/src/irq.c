@@ -47,12 +47,10 @@ static Context* do_event(Event e, Context* c) {
 				c->GPRx = 0;
 			}
 			if(c->GPR1 == SYS_gettimeofday){
-				uint64_t us = io_read(AM_TIMER_UPTIME).us;
-				uint64_t sec = us / 1000000;
-				uint64_t usec= us % 1000000;
+				AM_TIMER_UNIX_T unix_us = io_read(AM_TIMER_UNIX);
 				long *struct_member = (long*)(c->GPR2);
-				struct_member[0] = sec;
-				struct_member[1] = usec;
+				struct_member[0] = unix_us.tv_sec;
+				struct_member[1] = unix_us.tv_usec;
 				c->GPRx = 0;
 			}
 			if(c->GPR1 == SYS_open){

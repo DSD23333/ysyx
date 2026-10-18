@@ -19,29 +19,30 @@ AM_DEVREG( 3, UART_RX,      RD, char data);
 AM_DEVREG( 4, TIMER_CONFIG, RD, bool present, has_rtc);
 AM_DEVREG( 5, TIMER_RTC,    RD, int year, month, day, hour, minute, second);
 AM_DEVREG( 6, TIMER_UPTIME, RD, uint64_t us);
+AM_DEVREG( 7, TIMER_UNIX  , RD, long tv_sec, tv_usec);
 
-AM_DEVREG( 7, INPUT_CONFIG, RD, bool present);
-AM_DEVREG( 8, INPUT_KEYBRD, RD, bool keydown; int keycode);
+AM_DEVREG( 8, INPUT_CONFIG, RD, bool present);
+AM_DEVREG( 9, INPUT_KEYBRD, RD, bool keydown; int keycode);
 
-AM_DEVREG( 9, GPU_CONFIG,   RD, bool present, has_accel; int width, height, vmemsz);
-AM_DEVREG(10, GPU_STATUS,   RD, bool ready); // this may not used in nemu
-AM_DEVREG(11, GPU_FBDRAW,   WR, int x, y; void *pixels; int w, h; bool sync);
-AM_DEVREG(12, GPU_MEMCPY,   WR, uint32_t dest; void *src; int size); // this may not used in nemu
-AM_DEVREG(13, GPU_RENDER,   WR, uint32_t root); // this may not used in nemu
+AM_DEVREG(10, GPU_CONFIG,   RD, bool present, has_accel; int width, height, vmemsz);
+AM_DEVREG(11, GPU_STATUS,   RD, bool ready); // this may not used in nemu
+AM_DEVREG(12, GPU_FBDRAW,   WR, int x, y; void *pixels; int w, h; bool sync);
+AM_DEVREG(13, GPU_MEMCPY,   WR, uint32_t dest; void *src; int size); // this may not used in nemu
+AM_DEVREG(14, GPU_RENDER,   WR, uint32_t root); // this may not used in nemu
 
-AM_DEVREG(14, AUDIO_CONFIG, RD, bool present; int bufsize);
-AM_DEVREG(15, AUDIO_CTRL,   WR, int freq, channels, samples);
-AM_DEVREG(16, AUDIO_STATUS, RD, int count);
-AM_DEVREG(17, AUDIO_PLAY,   WR, Area buf);
+AM_DEVREG(15, AUDIO_CONFIG, RD, bool present; int bufsize);
+AM_DEVREG(16, AUDIO_CTRL,   WR, int freq, channels, samples);
+AM_DEVREG(17, AUDIO_STATUS, RD, int count);
+AM_DEVREG(18, AUDIO_PLAY,   WR, Area buf);
 
-AM_DEVREG(18, DISK_CONFIG,  RD, bool present; int blksz, blkcnt);
-AM_DEVREG(19, DISK_STATUS,  RD, bool ready);
-AM_DEVREG(20, DISK_BLKIO,   WR, bool write; void *buf; int blkno, blkcnt);
+AM_DEVREG(19, DISK_CONFIG,  RD, bool present; int blksz, blkcnt);
+AM_DEVREG(20, DISK_STATUS,  RD, bool ready);
+AM_DEVREG(21, DISK_BLKIO,   WR, bool write; void *buf; int blkno, blkcnt);
 
-AM_DEVREG(21, NET_CONFIG,   RD, bool present);
-AM_DEVREG(22, NET_STATUS,   RD, int rx_len, tx_len);
-AM_DEVREG(23, NET_TX,       WR, Area buf);
-AM_DEVREG(24, NET_RX,       WR, Area buf);
+AM_DEVREG(22, NET_CONFIG,   RD, bool present);
+AM_DEVREG(23, NET_STATUS,   RD, int rx_len, tx_len);
+AM_DEVREG(24, NET_TX,       WR, Area buf);
+AM_DEVREG(25, NET_RX,       WR, Area buf);
 
 // Input
 
