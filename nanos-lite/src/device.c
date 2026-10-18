@@ -23,14 +23,13 @@ size_t serial_write(const void *buf, size_t offset, size_t len) {
 }
 
 size_t events_read(void *buf, size_t offset, size_t len) {
+	size_t count = 0;
 	AM_INPUT_KEYBRD_T am_k;
 	am_k = io_read(AM_INPUT_KEYBRD);
-	if(am_k.keydown){
-		printf("kd = %d code = %d\n", am_k.keydown, am_k.keycode);
+	if(am_k.keycode != AM_KEY_NONE){
+		count = snprintf(buf, len, "%s %s\n", am_k.keydown?"kd":"ku", keyname[am_k.keycode]);
 	}
-
-	// TODO:ret num of bytes read in
-	return 0;
+	return count;
 }
 
 size_t dispinfo_read(void *buf, size_t offset, size_t len) {

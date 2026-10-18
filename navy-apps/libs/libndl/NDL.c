@@ -24,10 +24,10 @@ static int event_fd;
 // 读出一条事件信息, 将其写入`buf`中, 最长写入`len`字节
 // 若读出了有效的事件, 函数返回1, 否则返回0
 int NDL_PollEvent(char *buf, int len) {
-	read(event_fd, buf, len);
-	// TODO:
-	if(1){
-		return 0;
+	size_t count = read(event_fd, buf, len);
+	if(count != 0){
+		// printf("%s", buf);
+		return 1;
 	}
 	return 0;
 }
@@ -73,9 +73,10 @@ int NDL_Init(uint32_t flags) {
 	// time init
 	gettimeofday(&UNIX_time, NULL);
 	base_usec  = UNIX_time.tv_sec * 1000000 + UNIX_time.tv_usec;
+
 	// open /dev/event file
+	// NOTE: flag and mode is useless in nanos-lite
 	event_fd = open("/dev/event", O_RDONLY, S_IRUSR);
-	printf("file fd = %d\n", event_fd);
 
 	if (getenv("NWM_APP")) {
 		evtdev = 3;

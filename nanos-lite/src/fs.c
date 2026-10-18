@@ -62,21 +62,26 @@ int fs_open(const char *pathname, int flags, int mode){
 }
 
 size_t fs_read(int fd, void *buf, size_t len){
-	// check open and boundary
-	if(fd != 0 && fd != 1 && fd != 2 && fd != 3){
-		if(file_table[fd].cursor + len > file_table[fd].size) {
-			return -1;
-		}
+	if(fd == 0 || fd == 1 || fd == 2 || fd == 3){
+		return  file_table[fd].read(buf, 0, len); // offset is useless here
 	}
 
-	size_t count = file_table[fd].read(buf, file_table[fd].disk_offset + file_table[fd].cursor, len);
+	// check open and boundary
+	if(file_table[fd].cursor == file_table[fd].size) return 0; // EOF
+
+	size_t count = len; // default
+	if(file_table[fd].cursor + len > file_table[fd].size) count = file_table[fd].size - file_table[fd].cursor; // if file can not provide len
+
+	count = file_table[fd].read(buf, file_table[fd].disk_offset + file_table[fd].cursor, count); // update the count if other error happen
+
 	file_table[fd].cursor += count;
 	return count;
 }
 
+// FIXME: like fs_read
 size_t fs_write(int fd, const void *buf, size_t len){
 	// check open and boundary
-	if(fd != 0 && fd != 1 && fd != 2){
+	if(fd != 0 && fd != 1 && fd != 2 && fd != 3){
 		if(file_table[fd].cursor + len > file_table[fd].size) {
 			return -1;
 		}
