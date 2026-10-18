@@ -13,7 +13,7 @@ static void rtc_io_handler(uint32_t offset, int len, bool is_write) {
     //NOTE: i believe this is a bug
 
     if (!is_write) {
-        uint64_t us = get_time();
+        uint64_t us = get_UNIX_time();
 
         //NOTE: little endian of 2 32bits reg
         rtc_port_base[0] = (uint32_t)us;
