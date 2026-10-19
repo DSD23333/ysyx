@@ -14,7 +14,8 @@ typedef struct {
 	size_t cursor;
 } Finfo;
 
-enum {FD_STDIN, FD_STDOUT, FD_STDERR, FD_EVENT, FD_FB};
+enum {FD_STDIN, FD_STDOUT, FD_STDERR, FD_EVENT, FD_FBCTR, FD_FB, FD_DISPLAY_INFO, FD_END};
+static int device_file_idx_max = FD_END;
 
 size_t invalid_read(void *buf, size_t offset, size_t len) {
 	panic("should not reach here");
@@ -32,7 +33,10 @@ static Finfo file_table[] __attribute__((used)) = {
 	[FD_STDOUT] = {"stdout"    , 0, 0, invalid_read, serial_write },
 	[FD_STDERR] = {"stderr"    , 0, 0, invalid_read, serial_write },
 	[FD_EVENT ] = {"/dev/event", 0, 0, events_read , invalid_write},
-	// TODO: initialize the size of /dev/fb
+	[FD_FBCTR ] = {"/dev/fbctr", 0, 0, invalid_read, invalid_write},
+	[FD_FB    ] = {"/dev/fb",    0, 0, invalid_read, invalid_write},
+	[FD_DISPLAY_INFO] = {"/proc/dispinfo", 0, 0, dispinfo_read, invalid_write},
+	[FD_END]	= {"END"       , 0, 0, invalid_read, invalid_write},
 #include "files.h"
 };
 
@@ -41,7 +45,7 @@ void init_fs() {
 	file_num = sizeof(file_table) / sizeof(Finfo);
 
 	// add ramdisk read & write func ptr and init cursor for the rest
-	for (int i = 4; i < file_num; i ++){
+	for (int i = device_file_idx_max + 1; i < file_num; i ++){
 		file_table[i].read  = ramdisk_read;
 		file_table[i].write = ramdisk_write;
 		file_table[i].cursor= 0;
@@ -62,8 +66,8 @@ int fs_open(const char *pathname, int flags, int mode){
 }
 
 size_t fs_read(int fd, void *buf, size_t len){
-	if(fd == 0 || fd == 1 || fd == 2 || fd == 3){
-		return  file_table[fd].read(buf, 0, len); // offset is useless here
+	if(fd <= device_file_idx_max){
+		return file_table[fd].read(buf, 0, len); // offset is useless here
 	}
 
 	// check open and boundary
@@ -93,7 +97,7 @@ size_t fs_write(int fd, const void *buf, size_t len){
 }
 
 size_t fs_lseek(int fd, size_t offset, int whence){
-	if(fd == 0 || fd == 1 || fd == 2) panic("file can not seek");
+	if(fd <= FD_DISPLAY_INFO) panic("file can not seek");
 
 	switch (whence) {
 		case SEEK_SET: file_table[fd].cursor  = offset; break;
