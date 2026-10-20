@@ -14,6 +14,8 @@
 #define DEFAULT_BMASK 0x000000ff
 #define DEFAULT_AMASK 0xff000000
 
+#include <stdint.h>
+
 typedef struct {
 	int16_t x, y;
 	uint16_t w, h;

@@ -5,6 +5,7 @@
 #include <unistd.h>
 #include <sys/time.h>
 #include <fcntl.h>
+#include <assert.h>
 
 static int evtdev = -1;
 static int fbdev = -1;
@@ -74,8 +75,13 @@ void NDL_OpenCanvas(int *w, int *h) {
 
 // 向画布`(x, y)`坐标处绘制`w*h`的矩形图像, 并将该绘制区域同步到屏幕上
 // 图像像素按行优先方式存储在`pixels`中, 每个像素用32位整数以`00RRGGBB`的方式描述颜色
+// FIXME: check the passing args for seg error
 void NDL_DrawRect(uint32_t *pixels, int x, int y, int w, int h) {
-	for(int i = 0; i <= w * (h -1) ; i+=w){ // first uint32_t unit idx of each line of block
+	if(x < 0 || y  < 0 || h <= 0 || w <= 0) {
+		printf("error args in %s\n", __FUNCTION__);
+		assert(0);
+	}
+	for(int i = 0; i <= w * (h - 1) ; i+=w){ // first uint32_t unit idx of each line of block
 		lseek(5, i / w * screen_w, SEEK_SET);
 		write(5, pixels + i, w * 4);
 	}

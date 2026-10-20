@@ -3,18 +3,55 @@
 #include <assert.h>
 #include <string.h>
 #include <stdlib.h>
-
+#include <stdio.h>
+// NOTE: if rect of src is NULL, cpy the whole src
+// NOTE: if dest rect is NULL, cpy to (0, 0), in any case the w and h of dest rect is useless
 void SDL_BlitSurface(SDL_Surface *src, SDL_Rect *srcrect, SDL_Surface *dst, SDL_Rect *dstrect) {
+	// check before cpy
 	assert(dst && src);
 	assert(dst->format->BitsPerPixel == src->format->BitsPerPixel);
+
+	int x1, y1, blk_w, blk_h;
+	if(srcrect == NULL){
+		x1 = 0; y1 = 0; blk_w = src->w; blk_h = src->h;
+	} else {
+		x1    = srcrect->x; y1    = srcrect->y;
+		blk_w = srcrect->w; blk_h = srcrect->h;
+	}
+
+	int x2, y2;
+	if(dstrect == NULL){
+		x2 = 0; y2 = 0;
+	} else {
+		x2 = dstrect->x; y2 = dstrect->y;
+	}
+
+	// consider clipping to update the blk_h and blk_w
+	if(x2 + blk_w > dst->w) blk_w = dst->w - x2;
+	if(y2 + blk_h > dst->h) blk_h = dst->h - y2;
+
+	int pix_byte = src->format->BytesPerPixel;
+
+	for(int i = 0; i < blk_h; i++){
+		uint8_t *src_row = src->pixels + (i + y1) * src->pitch + x1 * pix_byte;
+		uint8_t *dst_row = dst->pixels + (i + y2) * dst->pitch + x2 * pix_byte;
+		
+		memcpy(dst_row, src_row, blk_w * pix_byte);
+	}
 }
 
 void SDL_FillRect(SDL_Surface *dst, SDL_Rect *dstrect, uint32_t color) {
 	printf("%s no implement", __FUNCTION__);
 }
 
+// FIXME: add lock if statement
+// If 'x', 'y', 'w' and 'h' are all 0, SDL_UpdateRect will update the entire screen ( canvas in NDL ?? )
 void SDL_UpdateRect(SDL_Surface *s, int x, int y, int w, int h) {
-	printf("%s no implement", __FUNCTION__);
+	if(x == 0 && y == 0 && w == 0 && h == 0){
+		NDL_DrawRect((uint32_t*)(s->pixels), 0, 0, s->w, s->h);
+	} else {
+		NDL_DrawRect((uint32_t*)(s->pixels), x, y, w, h);
+	}
 }
 
 // APIs below are already implemented.
