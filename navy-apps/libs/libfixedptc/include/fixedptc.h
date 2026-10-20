@@ -79,8 +79,8 @@ extern "C" {
 #endif
 
 #if FIXEDPT_BITS == 32
-typedef int32_t fixedpt;
-typedef	int64_t	fixedptd;
+typedef int32_t fixedpt;  // float
+typedef	int64_t	fixedptd; // double
 typedef	uint32_t fixedptu;
 typedef	uint64_t fixedptud;
 #elif FIXEDPT_BITS == 64
@@ -125,38 +125,57 @@ typedef	__uint128_t fixedptud;
  * Putting them only in macros will effectively make them optional. */
 #define fixedpt_tofloat(T) ((float) ((T)*((float)(1)/(float)(1L << FIXEDPT_FBITS))))
 
+
 /* Multiplies a fixedpt number with an integer, returns the result. */
 static inline fixedpt fixedpt_muli(fixedpt A, int B) {
-	return 0;
+	return (A * B);
 }
 
 /* Divides a fixedpt number with an integer, returns the result. */
 static inline fixedpt fixedpt_divi(fixedpt A, int B) {
-	return 0;
+	return (A / B);
 }
 
 /* Multiplies two fixedpt numbers, returns the result. */
 static inline fixedpt fixedpt_mul(fixedpt A, fixedpt B) {
-	return 0;
+	return (A * B) / 256;
 }
 
 
 /* Divides two fixedpt numbers, returns the result. */
 static inline fixedpt fixedpt_div(fixedpt A, fixedpt B) {
-	return 0;
+	return (A / B) * 256;
 }
 
 static inline fixedpt fixedpt_abs(fixedpt A) {
-	return 0;
+	return ((A) < 0 ? -(A) : (A));
 }
-
 static inline fixedpt fixedpt_floor(fixedpt A) {
-	return 0;
+	if ((A & 0xff) == 0) return A;
+
+	if ((int)A > 0) {
+		return A & ~0xff;
+	} else {
+		int tmp = fixedpt_toint(A);
+		tmp -= 1;
+		return fixedpt_fromint(tmp);
+	}
 }
 
 static inline fixedpt fixedpt_ceil(fixedpt A) {
-	return 0;
+	if ((A & 0xff) == 0) return A;
+
+	if ((int)A > 0) {
+		int tmp = fixedpt_toint(A);
+		tmp += 1;
+		return fixedpt_fromint(tmp);
+	} else {
+		return A & ~0xff;
+	}
 }
+
+
+
 
 /*
  * Note: adding and substracting fixedpt numbers can be done by using
