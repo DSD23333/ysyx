@@ -32,17 +32,39 @@ size_t events_read(void *buf, size_t offset, size_t len) {
 	return count;
 }
 
+uint32_t *frame_buf = NULL; // init with malloc in fs.c
+static int screen_w = 0;
+static int screen_h = 0;
+
 size_t dispinfo_read(void *buf, size_t offset, size_t len) {
-	AM_GPU_CONFIG_T am_gpu = io_read(AM_GPU_CONFIG);
-	return snprintf(buf, len, "WIDTH:%d\nHEIGHT:%d", am_gpu.width, am_gpu.height);
+	return snprintf(buf, len, "WIDTH:%d\nHEIGHT:%d", screen_w, screen_h);
+	return 0;
+}
+
+size_t fbctl_write(const void *buf, size_t offset, size_t len){
+	panic("func %s no implement", __FUNCTION__);
 	return 0;
 }
 
 size_t fb_write(const void *buf, size_t offset, size_t len) {
-	return 0;
+
+	// NOTE: len is the num of byte not uint32_t
+	memcpy(frame_buf + offset, buf, len);
+
+	// update the whole fb as convention
+	io_write(AM_GPU_FBDRAW, 0, 0, frame_buf, screen_w, screen_h, true);
+
+	return len;
 }
 
 void init_device() {
 	Log("Initializing devices...");
 	ioe_init();
+
+	// read some device info with AM API when OS init
+	AM_GPU_CONFIG_T am_gpu = io_read(AM_GPU_CONFIG);
+	screen_w = am_gpu.width; screen_h = am_gpu.height;
 }
+
+
+

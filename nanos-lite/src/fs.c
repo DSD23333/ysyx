@@ -1,6 +1,7 @@
 #include <fs.h>
 #include <ramdisk.h>
 #include <device.h>
+#include <common.h>
 
 typedef size_t (*ReadFn) (void *buf, size_t offset, size_t len);
 typedef size_t (*WriteFn) (const void *buf, size_t offset, size_t len);
@@ -14,7 +15,7 @@ typedef struct {
 	size_t cursor;
 } Finfo;
 
-enum {FD_STDIN, FD_STDOUT, FD_STDERR, FD_EVENT, FD_FBCTR, FD_FB, FD_DISPLAY_INFO, FD_END};
+enum {FD_STDIN, FD_STDOUT, FD_STDERR, FD_EVENT, FD_FBCTL, FD_FB, FD_DISPLAY_INFO, FD_END};
 static int device_file_idx_max = FD_END;
 
 size_t invalid_read(void *buf, size_t offset, size_t len) {
@@ -29,14 +30,15 @@ size_t invalid_write(const void *buf, size_t offset, size_t len) {
 
 /* This is the information about all files in disk. */
 static Finfo file_table[] __attribute__((used)) = {
-	[FD_STDIN ]	= {"stdin"     , 0, 0, invalid_read, invalid_write},
-	[FD_STDOUT] = {"stdout"    , 0, 0, invalid_read, serial_write },
-	[FD_STDERR] = {"stderr"    , 0, 0, invalid_read, serial_write },
-	[FD_EVENT ] = {"/dev/event", 0, 0, events_read , invalid_write},
-	[FD_FBCTR ] = {"/dev/fbctr", 0, 0, invalid_read, invalid_write},
-	[FD_FB    ] = {"/dev/fb",    0, 0, invalid_read, invalid_write},
-	[FD_DISPLAY_INFO] = {"/proc/dispinfo", 0, 0, dispinfo_read, invalid_write},
-	[FD_END]	= {"END"       , 0, 0, invalid_read, invalid_write},
+	[FD_STDIN ]	= {"stdin"     , 0, 0, invalid_read, invalid_write, -1},
+	[FD_STDOUT] = {"stdout"    , 0, 0, invalid_read, serial_write,  -1},
+	[FD_STDERR] = {"stderr"    , 0, 0, invalid_read, serial_write,  -1},
+	[FD_EVENT ] = {"/dev/event", 0, 0, events_read , invalid_write, -1},
+	[FD_FBCTL ] = {"/dev/fbctr", 0, 0, invalid_read, fbctl_write,   -1},
+	[FD_FB    ] = {"/dev/fb",    0, 0, invalid_read, fb_write,       0}, // TODO: support lseek
+	[FD_DISPLAY_INFO] = {"/proc/dispinfo", 0, 0, dispinfo_read, invalid_write, -1},
+	[FD_END]	= {"END"       , 0, 0, invalid_read, invalid_write, -1},
+ 
 #include "files.h"
 };
 
@@ -51,7 +53,15 @@ void init_fs() {
 		file_table[i].cursor= 0;
 	}
 
-	// TODO: initialize the size of /dev/fb
+	// init fb
+	AM_GPU_CONFIG_T am_gpu = io_read(AM_GPU_CONFIG);
+	extern uint32_t *frame_buf;
+	int pix_num = am_gpu.width * am_gpu.height;
+	frame_buf = malloc(pix_num * 4);
+	file_table[FD_FB].size = pix_num * 4;
+	for(int i = 0; i < pix_num; i ++){
+		frame_buf[i] = 0x00ff0000; // set red for debug
+	}
 }
 
 // flags and mode is useless in nanos-lite
@@ -66,9 +76,7 @@ int fs_open(const char *pathname, int flags, int mode){
 }
 
 size_t fs_read(int fd, void *buf, size_t len){
-	if(fd <= device_file_idx_max){
-		return file_table[fd].read(buf, 0, len); // offset is useless here
-	}
+	if(file_table[fd].read == invalid_read) panic("this file can not read");
 
 	// check open and boundary
 	if(file_table[fd].cursor == file_table[fd].size) return 0; // EOF
@@ -82,22 +90,23 @@ size_t fs_read(int fd, void *buf, size_t len){
 	return count;
 }
 
-// FIXME: like fs_read
 size_t fs_write(int fd, const void *buf, size_t len){
-	// check open and boundary
-	if(fd != 0 && fd != 1 && fd != 2 && fd != 3){
-		if(file_table[fd].cursor + len > file_table[fd].size) {
-			return -1;
-		}
-	}
+	if(file_table[fd].write == invalid_write) panic("this file can not write");
 
-	size_t count = file_table[fd].write(buf, file_table[fd].disk_offset + file_table[fd].cursor, len);
-	file_table[fd].cursor += count;
+	if(fd == FD_STDOUT || fd == FD_STDERR) return file_table[fd].write(buf, 0, len); // if serial
+
+
+	size_t count = len; // default
+	if(file_table[fd].cursor + len > file_table[fd].size) count = file_table[fd].size - file_table[fd].cursor; // if len is to large
+
+	count = file_table[fd].write(buf, file_table[fd].disk_offset + file_table[fd].cursor, count); // if more error happen in write count, update count
+
+	file_table[fd].cursor += count; // the final count
 	return count;
 }
 
 size_t fs_lseek(int fd, size_t offset, int whence){
-	if(fd <= FD_DISPLAY_INFO) panic("file can not seek");
+	if(file_table[fd].cursor == -1) panic("file can not seek");
 
 	switch (whence) {
 		case SEEK_SET: file_table[fd].cursor  = offset; break;
@@ -105,6 +114,7 @@ size_t fs_lseek(int fd, size_t offset, int whence){
 		case SEEK_END: file_table[fd].cursor  = file_table[fd].size + offset; break;
 		default: panic("error whence type");
 	}
+	if(file_table[fd].cursor < 0) panic("seek error");
 	return file_table[fd].cursor;
 }
 
