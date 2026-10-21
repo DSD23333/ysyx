@@ -48,11 +48,14 @@ size_t fbctl_write(const void *buf, size_t offset, size_t len){
 
 size_t fb_write(const void *buf, size_t offset, size_t len) {
 
+	// NOTE: pass -1 in NDL once we finish the new data write then we need to AM write!
+	if(len == -1){
+		io_write(AM_GPU_FBDRAW, 0, 0, frame_buf, screen_w, screen_h, true);
+		return 0;
+	}
+
 	// NOTE: len is the num of byte not uint32_t
 	memcpy(frame_buf + offset, buf, len);
-
-	// update the whole fb as convention
-	io_write(AM_GPU_FBDRAW, 0, 0, frame_buf, screen_w, screen_h, true);
 
 	return len;
 }
