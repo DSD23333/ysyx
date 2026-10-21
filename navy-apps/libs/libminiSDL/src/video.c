@@ -71,25 +71,56 @@ void SDL_FillRect(SDL_Surface *dst, SDL_Rect *dstrect, uint32_t color) {
     for (int i = 0; i < h; i++) {
         uint8_t *row = pixels + (y + i) * pitch + x * pix_byte;
 
-        if (pix_byte == 4) {
+		if (pix_byte == 1) {
+            memset(row, (uint8_t)color, w);
+        }
+		else if (pix_byte == 4) {
             uint32_t *dest32 = (uint32_t *)row;
             for (int j = 0; j < w; j++) {
                 dest32[j] = color;
             }
         } 
+		//TODO: add more
     }
 }
 
 // If 'x', 'y', 'w' and 'h' are all 0, SDL_UpdateRect will update the entire screen ( canvas in NDL ?? )
 void SDL_UpdateRect(SDL_Surface *s, int x, int y, int w, int h) {
-	if(x == 0 && y == 0 && w == 0 && h == 0){
-		NDL_DrawRect((uint32_t*)(s->pixels), 0, 0, s->w, s->h);
-	} else {
-		NDL_DrawRect((uint32_t*)(s->pixels), x, y, w, h);
-	}
+    if (x == 0 && y == 0 && w == 0 && h == 0) {
+        x = 0;
+        y = 0;
+        w = s->w;
+        h = s->h;
+    }
+
+    if (s->format->BitsPerPixel == 8) {
+        assert(s->format->palette);
+        
+        uint32_t *buf = malloc(w * h * sizeof(uint32_t));
+        assert(buf);
+
+        SDL_Color *colors = s->format->palette->colors;
+        uint8_t *src_pixels = s->pixels;
+
+        for (int i = 0; i < h; i++) {
+            uint8_t *src_row = src_pixels + (y + i) * s->pitch + x;
+            uint32_t *dst_row = buf + i * w;
+            for (int j = 0; j < w; j++) {
+                uint8_t idx = src_row[j];
+                SDL_Color c = colors[idx];
+                dst_row[j] = ((uint32_t)c.r << 16) | ((uint32_t)c.g << 8) | c.b;
+            }
+        }
+
+        NDL_DrawRect(buf, x, y, w, h);
+        free(buf);
+    } 
+    else {
+        NDL_DrawRect((uint32_t*)(s->pixels), x, y, w, h);
+    }
 }
 
-// APIs below are already implemented.
+// APIs below are already implement\ned.
 
 static inline int maskToShift(uint32_t mask) {
 	switch (mask) {
@@ -267,10 +298,10 @@ uint32_t SDL_MapRGBA(SDL_PixelFormat *fmt, uint8_t r, uint8_t g, uint8_t b, uint
 }
 
 int SDL_LockSurface(SDL_Surface *s) {
-	printf("%s no implement", __FUNCTION__);
+	printf("%s no implement\n", __FUNCTION__);
 	return 0;
 }
 
 void SDL_UnlockSurface(SDL_Surface *s) {
-	printf("%s no implement", __FUNCTION__);
+	printf("%s no implement\n", __FUNCTION__);
 }

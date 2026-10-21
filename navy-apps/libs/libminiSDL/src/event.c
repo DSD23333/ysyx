@@ -16,10 +16,13 @@ int SDL_PushEvent(SDL_Event *ev) {
 
 // NOTE: the idea of this public func is provided by ai, i mess up the API relationship
 // the code of parsing NDL char[] is mine
+// the keystate array is for SDL_GetKeyState
+#define MAX_KEYS 256
+static uint8_t keystate[MAX_KEYS] = {0};
 static int _sdl_fetch_event(SDL_Event *event) {
 	char buf[24];
 	if (NDL_PollEvent(buf, sizeof(buf)) != 1) {
-		return 0;
+		return 0; 
 	}
 
 	char key[16];
@@ -34,17 +37,22 @@ static int _sdl_fetch_event(SDL_Event *event) {
 		event->type = SDL_KEYDOWN;
 		event->key.type = SDL_KEYDOWN;
 		event->key.keysym.sym = idx;
+
+		if (idx < MAX_KEYS) keystate[idx] = 1; // set 1 
+
 	} else if (strncmp(buf, "ku", 2) == 0) {
 		event->type = SDL_KEYUP;
 		event->key.type = SDL_KEYUP;
 		event->key.keysym.sym = idx;
+
+		if (idx < MAX_KEYS) keystate[idx] = 0; // clean
+
 	} else {
-		return 0;
+		return 0; 
 	}
 
 	return 1;
 }
-
 int SDL_PollEvent(SDL_Event *ev) {
 	if (ev == NULL) return 0;
 	return _sdl_fetch_event(ev);
@@ -65,6 +73,8 @@ int SDL_PeepEvents(SDL_Event *ev, int numevents, int action, uint32_t mask) {
 }
 
 uint8_t* SDL_GetKeyState(int *numkeys) {
-	printf("%s no implement\n", __FUNCTION__);
-	return NULL;
+	if (numkeys != NULL) {
+		*numkeys = sizeof(keyname) / sizeof(char *);
+	}
+	return keystate;
 }

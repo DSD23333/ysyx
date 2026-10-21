@@ -14,15 +14,15 @@ char *SDL_GetError() {
 }
 
 int SDL_SetError(const char* fmt, ...) {
-	printf("%s no implement", __FUNCTION__);
+	printf("%s no implement\n", __FUNCTION__);
 	return -1;
 }
 
 int SDL_ShowCursor(int toggle) {
-	printf("%s no implement", __FUNCTION__);
+	printf("%s no implement\n", __FUNCTION__);
 	return 0;
 }
 
 void SDL_WM_SetCaption(const char *title, const char *icon) {
-	printf("%s no implement", __FUNCTION__);
+	printf("%s no implement\n", __FUNCTION__);
 }

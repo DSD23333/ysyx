@@ -42,7 +42,7 @@ size_t dispinfo_read(void *buf, size_t offset, size_t len) {
 }
 
 size_t fbctl_write(const void *buf, size_t offset, size_t len){
-	panic("func %s no implement", __FUNCTION__);
+	panic("func %s no implement\n", __FUNCTION__);
 	return 0;
 }
 

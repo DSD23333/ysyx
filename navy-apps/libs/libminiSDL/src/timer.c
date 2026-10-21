@@ -3,12 +3,12 @@
 #include <stdio.h>
 
 SDL_TimerID SDL_AddTimer(uint32_t interval, SDL_NewTimerCallback callback, void *param) {
-	printf("%s no implement", __FUNCTION__);
+	printf("%s no implement\n", __FUNCTION__);
 	return NULL;
 }
 
 int SDL_RemoveTimer(SDL_TimerID id) {
-	printf("%s no implement", __FUNCTION__);
+	printf("%s no implement\n", __FUNCTION__);
 	return 1;
 }
 
@@ -17,5 +17,5 @@ uint32_t SDL_GetTicks() {
 }
 
 void SDL_Delay(uint32_t ms) {
-	printf("%s no implement", __FUNCTION__);
+	printf("%s no implement\n", __FUNCTION__);
 }
