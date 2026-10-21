@@ -22,7 +22,7 @@ static struct timeval UNIX_time;
 uint32_t NDL_GetTicks() {
 	gettimeofday(&UNIX_time, NULL);
 	uint64_t now = UNIX_time.tv_sec * 1000000 + UNIX_time.tv_usec;
-	return (now - base_usec) / 1000;
+	return (now - base_usec) / 1000; // ms
 }
 
 
@@ -78,13 +78,15 @@ void NDL_OpenCanvas(int *w, int *h) {
 // 向画布`(x, y)`坐标处绘制`w*h`的矩形图像, 并将该绘制区域同步到屏幕上
 // 图像像素按行优先方式存储在`pixels`中, 每个像素用32位整数以`00RRGGBB`的方式描述颜色
 void NDL_DrawRect(uint32_t *pixels, int x, int y, int w, int h) {
+
 	if(x < 0 || y  < 0 || h <= 0 || w <= 0) {
 		printf("error args in %s\n", __FUNCTION__);
 		assert(0);
 	}
-	for(int i = 0; i <= w * (h - 1) ; i+=w){ // first uint32_t unit idx of each line of block
-		lseek(5, i / w * screen_w, SEEK_SET);
-		write(5, pixels + i, w * 4);
+
+	for(int i = 0; i < h; i++){
+		lseek(5, (y+i) * screen_w + x, SEEK_SET);
+		write(5, pixels+ i*w, w*4);
 	}
 
 	// pass -1 to OS, call it to io_write as convention!!!

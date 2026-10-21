@@ -17,5 +17,7 @@ uint32_t SDL_GetTicks() {
 }
 
 void SDL_Delay(uint32_t ms) {
-	printf("%s no implement\n", __FUNCTION__);
+	uint32_t base = SDL_GetTicks();
+	while (SDL_GetTicks() - base < ms) {
+	}
 }
