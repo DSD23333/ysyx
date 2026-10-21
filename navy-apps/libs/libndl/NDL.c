@@ -16,6 +16,8 @@ static int canvas_w = 0, canvas_h = 0;
 
 static uint64_t base_usec	= 0;
 static struct timeval UNIX_time;
+
+
 // NOTE: NDL_GetTicks ret porgram time
 uint32_t NDL_GetTicks() {
 	gettimeofday(&UNIX_time, NULL);

@@ -221,7 +221,7 @@ $(CLEAN_ALL):
 .PHONY: clean-all $(CLEAN_ALL)
 
 ### Build fsimg and ramdisk for Nanos-lite
-APPS = nslider
+APPS = menu nslider nterm
 # TESTS = dummy hello file-test timer-test event-test bmp-test
 TESTS = 
 

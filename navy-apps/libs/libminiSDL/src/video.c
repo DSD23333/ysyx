@@ -41,7 +41,43 @@ void SDL_BlitSurface(SDL_Surface *src, SDL_Rect *srcrect, SDL_Surface *dst, SDL_
 }
 
 void SDL_FillRect(SDL_Surface *dst, SDL_Rect *dstrect, uint32_t color) {
-	printf("%s no implement", __FUNCTION__);
+    if (!dst || !dst->pixels) return;
+
+    int x, y, w, h;
+
+    if (dstrect == NULL) {
+        x = 0;
+        y = 0;
+        w = dst->w;
+        h = dst->h;
+    } else {
+        x = dstrect->x;
+        y = dstrect->y;
+        w = dstrect->w;
+        h = dstrect->h;
+    }
+
+    if (x < 0) { w += x; x = 0; }
+    if (y < 0) { h += y; y = 0; }
+    if (x + w > dst->w) { w = dst->w - x; }
+    if (y + h > dst->h) { h = dst->h - y; }
+
+    if (w <= 0 || h <= 0) return;
+
+    int pix_byte = dst->format->BytesPerPixel;
+    uint8_t *pixels = dst->pixels;
+    int pitch = dst->pitch;
+
+    for (int i = 0; i < h; i++) {
+        uint8_t *row = pixels + (y + i) * pitch + x * pix_byte;
+
+        if (pix_byte == 4) {
+            uint32_t *dest32 = (uint32_t *)row;
+            for (int j = 0; j < w; j++) {
+                dest32[j] = color;
+            }
+        } 
+    }
 }
 
 // If 'x', 'y', 'w' and 'h' are all 0, SDL_UpdateRect will update the entire screen ( canvas in NDL ?? )
