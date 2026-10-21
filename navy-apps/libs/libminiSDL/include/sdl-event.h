@@ -12,6 +12,8 @@
 
 #define enumdef(k) SDLK_##k,
 
+#include <stdint.h>
+
 enum SDL_Keys {
   SDLK_NONE = 0,
   _KEYS(enumdef)
@@ -47,6 +49,7 @@ typedef struct {
   void *data2;
 } SDL_UserEvent;
 
+// NOTE: this is a simpified version
 typedef union {
   uint8_t type;
   SDL_KeyboardEvent key;

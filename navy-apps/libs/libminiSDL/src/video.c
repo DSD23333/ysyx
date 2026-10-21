@@ -44,7 +44,6 @@ void SDL_FillRect(SDL_Surface *dst, SDL_Rect *dstrect, uint32_t color) {
 	printf("%s no implement", __FUNCTION__);
 }
 
-// FIXME: add lock if statement
 // If 'x', 'y', 'w' and 'h' are all 0, SDL_UpdateRect will update the entire screen ( canvas in NDL ?? )
 void SDL_UpdateRect(SDL_Surface *s, int x, int y, int w, int h) {
 	if(x == 0 && y == 0 && w == 0 && h == 0){
