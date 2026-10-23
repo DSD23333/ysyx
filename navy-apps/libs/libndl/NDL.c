@@ -22,7 +22,8 @@ static struct timeval UNIX_time;
 uint32_t NDL_GetTicks() {
 	gettimeofday(&UNIX_time, NULL);
 	uint64_t now = UNIX_time.tv_sec * 1000000 + UNIX_time.tv_usec;
-	return (now - base_usec) / 1000; // ms
+	uint32_t ticks = (now - base_usec) / 1000;
+	return ticks; // ms
 }
 
 

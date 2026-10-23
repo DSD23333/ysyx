@@ -84,8 +84,8 @@ void SDL_FillRect(SDL_Surface *dst, SDL_Rect *dstrect, uint32_t color) {
     }
 }
 
-// If 'x', 'y', 'w' and 'h' are all 0, SDL_UpdateRect will update the entire screen ( canvas in NDL ?? )
 void SDL_UpdateRect(SDL_Surface *s, int x, int y, int w, int h) {
+	// If 'x', 'y', 'w' and 'h' are all 0, SDL_UpdateRect will update the entire screen canvas in NDL
     if (x == 0 && y == 0 && w == 0 && h == 0) {
         x = 0;
         y = 0;
@@ -93,9 +93,11 @@ void SDL_UpdateRect(SDL_Surface *s, int x, int y, int w, int h) {
         h = s->h;
     }
 
+	// 8 bits color
     if (s->format->BitsPerPixel == 8) {
         assert(s->format->palette);
         
+		// TEST: can malloc work right in PA3?
         uint32_t *buf = malloc(w * h * sizeof(uint32_t));
         assert(buf);
 
@@ -115,10 +117,21 @@ void SDL_UpdateRect(SDL_Surface *s, int x, int y, int w, int h) {
         NDL_DrawRect(buf, x, y, w, h);
         free(buf);
     } 
+	// 32bits color
     else {
         NDL_DrawRect((uint32_t*)(s->pixels), x, y, w, h);
     }
 }
+
+
+
+
+
+
+
+
+
+
 
 // APIs below are already implemented.
 

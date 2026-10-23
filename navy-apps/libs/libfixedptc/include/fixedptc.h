@@ -93,7 +93,10 @@ typedef	__uint128_t fixedptud;
 #endif
 
 #ifndef FIXEDPT_WBITS
-#define FIXEDPT_WBITS	24
+// NOTE: 8位的小数部分会在pal里带来精度损失
+// #define FIXEDPT_WBITS	24
+// 改为 16 位 就可以, 但是整数的上限减小  变为65535
+#define FIXEDPT_WBITS	16
 #endif
 
 #if FIXEDPT_WBITS >= FIXEDPT_BITS
@@ -136,43 +139,45 @@ static inline fixedpt fixedpt_divi(fixedpt A, int B) {
 	return (A / B);
 }
 
-/* Multiplies two fixedpt numbers, returns the result. */
-static inline fixedpt fixedpt_mul(fixedpt A, fixedpt B) {
-	return (A * B) / 256;
+static inline fixedpt fixedpt_mul(fixedpt A, fixedpt B){
+	return (((fixedptd)A * (fixedptd)B) >> FIXEDPT_FBITS);
 }
 
+static inline fixedpt fixedpt_div(fixedpt A, fixedpt B)
+{
+    const fixedptd scale =
+        (fixedptd)1 << FIXEDPT_FBITS;
 
-/* Divides two fixedpt numbers, returns the result. */
-static inline fixedpt fixedpt_div(fixedpt A, fixedpt B) {
-	return (A / B) * 256;
+    fixedptd numerator = (fixedptd)A * scale;
+
+    return (fixedpt)(numerator / (fixedptd)B);
 }
+
 
 static inline fixedpt fixedpt_abs(fixedpt A) {
 	return ((A) < 0 ? -(A) : (A));
 }
-static inline fixedpt fixedpt_floor(fixedpt A) {
-	if ((A & 0xff) == 0) return A;
 
-	if ((int)A > 0) {
-		return A & ~0xff;
-	} else {
-		int tmp = fixedpt_toint(A);
-		tmp -= 1;
-		return fixedpt_fromint(tmp);
-	}
+static inline fixedpt fixedpt_floor(fixedpt A) {
+    return (A & ~FIXEDPT_FMASK);
 }
 
 static inline fixedpt fixedpt_ceil(fixedpt A) {
-	if ((A & 0xff) == 0) return A;
-
-	if ((int)A > 0) {
-		int tmp = fixedpt_toint(A);
-		tmp += 1;
-		return fixedpt_fromint(tmp);
-	} else {
-		return A & ~0xff;
-	}
+    return ((A + FIXEDPT_FMASK) & ~FIXEDPT_FMASK);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
