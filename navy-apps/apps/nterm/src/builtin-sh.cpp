@@ -27,7 +27,8 @@ static void sh_handle_cmd(const char *cmd) {
 	int len = strlen(cmd);
 	strncpy( str, cmd, len - 1);
 
-	execve(str, 0, 0);
+	char *args[2] = {str, NULL};
+	execvp(str, args);
 }
 
 void builtin_sh_run() {
