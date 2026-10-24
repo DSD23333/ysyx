@@ -67,7 +67,7 @@ int _execve(const char *fname, char * const argv[], char *const envp[]) {
 	return _syscall_(SYS_execve, (uintptr_t)fname, (uintptr_t)argv, (uintptr_t)envp);
 }
 void _exit(int status) {
-	_syscall_(SYS_execve, (uintptr_t)"/bin/menu", 0, 0);
+	_syscall_(SYS_execve, (uintptr_t)"/bin/nterm", 0, 0);
 	while (1);
 }
 
