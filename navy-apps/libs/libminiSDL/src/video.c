@@ -4,9 +4,18 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
+
+extern void CallbackHelper();
+
+
+
 // NOTE: if rect of src is NULL, cpy the whole src
 // NOTE: if dest rect is NULL, cpy to (0, 0), in any case the w and h of dest rect is useless
 void SDL_BlitSurface(SDL_Surface *src, SDL_Rect *srcrect, SDL_Surface *dst, SDL_Rect *dstrect) {
+	CallbackHelper();
+
+
+
 	// check before cpy
 	assert(dst && src);
 	assert(dst->format->BitsPerPixel == src->format->BitsPerPixel);
@@ -41,6 +50,10 @@ void SDL_BlitSurface(SDL_Surface *src, SDL_Rect *srcrect, SDL_Surface *dst, SDL_
 }
 
 void SDL_FillRect(SDL_Surface *dst, SDL_Rect *dstrect, uint32_t color) {
+	CallbackHelper();
+
+
+
     if (!dst || !dst->pixels) return;
 
     int x, y, w, h;
@@ -85,6 +98,9 @@ void SDL_FillRect(SDL_Surface *dst, SDL_Rect *dstrect, uint32_t color) {
 }
 
 void SDL_UpdateRect(SDL_Surface *s, int x, int y, int w, int h) {
+	CallbackHelper();
+
+
 	// If 'x', 'y', 'w' and 'h' are all 0, SDL_UpdateRect will update the entire screen canvas in NDL
     if (x == 0 && y == 0 && w == 0 && h == 0) {
         x = 0;

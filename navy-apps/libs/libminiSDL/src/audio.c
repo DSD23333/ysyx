@@ -30,7 +30,9 @@ int SDL_OpenAudio(SDL_AudioSpec *desired, SDL_AudioSpec *obtained) {
 	NDL_OpenAudio(desired->freq, desired->channels, desired->samples);
 	audio_callback    = desired->callback;
 	audio_callback_ms = (desired->samples * 1000) / desired->freq;
-	audio_callback_len= desired->samples * desired->channels * desired->format / 8; // NOTE: we need to div 8 to get the byte count, this is hardcode
+
+	// NOTE: we need to div 8 to get the byte count, this is hardcode
+	audio_callback_len= desired->samples * desired->channels * desired->format / 8;
 	SDL_stream = (uint8_t *)malloc(audio_callback_len);
 	return 0;
 }

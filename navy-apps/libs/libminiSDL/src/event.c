@@ -10,6 +10,11 @@ static const char *keyname[] = {
 	_KEYS(keyname)
 };
 
+extern void CallbackHelper();
+
+
+
+
 int SDL_PushEvent(SDL_Event *ev) {
 	return 0;
 }
@@ -54,7 +59,6 @@ static int _sdl_fetch_event(SDL_Event *event) {
 	return 1;
 }
 
-extern void CallbackHelper();
 int SDL_PollEvent(SDL_Event *ev) {
 	CallbackHelper();
 
@@ -66,6 +70,7 @@ int SDL_WaitEvent(SDL_Event *event) {
 	if (event == NULL) return 0;
 
 	while (_sdl_fetch_event(event) == 0) {
+		CallbackHelper();
 	}
 
 	return 1;
@@ -77,6 +82,8 @@ int SDL_PeepEvents(SDL_Event *ev, int numevents, int action, uint32_t mask) {
 }
 
 uint8_t* SDL_GetKeyState(int *numkeys) {
+	CallbackHelper();
+
 	if (numkeys != NULL) {
 		*numkeys = sizeof(keyname) / sizeof(char *);
 	}
