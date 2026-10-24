@@ -15,7 +15,8 @@ typedef struct {
 	size_t cursor;
 } Finfo;
 
-enum {FD_STDIN, FD_STDOUT, FD_STDERR,
+enum {
+	FD_STDIN, FD_STDOUT, FD_STDERR,
 	FD_EVENT,
 	FD_FBCTL, FD_FB, FD_DISPLAY_INFO,
 	FD_SBCTL, FD_SB,
@@ -83,11 +84,11 @@ int fs_open(const char *pathname, int flags, int mode){
 
 
 
-
-
-// NOTE: for seek no-support file, we do not manage the cursor.
 size_t fs_read(int fd, void *buf, size_t len){
 	if(file_table[fd].read == invalid_read) panic("this file can not read");
+
+	// NOTE: for seek no-support file, we do not manage the cursor and operate them directly
+	if(fd == FD_DISPLAY_INFO || fd == FD_EVENT) return file_table[fd].read(buf, 0, len);
 
 	// check open and boundary
 	if(file_table[fd].cursor == file_table[fd].size) return 0; // EOF
@@ -108,7 +109,7 @@ size_t fs_read(int fd, void *buf, size_t len){
 size_t fs_write(int fd, const void *buf, size_t len){
 	if(file_table[fd].write == invalid_write) panic("this file can not write");
  
-	// NOTE: for seek no-support file, we do not manage the cursor.
+	// NOTE: for seek no-support file, we do not manage the cursor and operate them directly
 	if(fd == FD_STDOUT || fd == FD_STDERR || fd == FD_SBCTL || fd == FD_SB) return file_table[fd].write(buf, 0, len);
 
 

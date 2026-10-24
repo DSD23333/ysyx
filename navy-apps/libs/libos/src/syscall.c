@@ -4,6 +4,7 @@
 #include <assert.h>
 #include <time.h>
 #include "syscall.h"
+#include <stdio.h>
 
 // helper macros
 #define _concat(x, y) x ## y
@@ -59,8 +60,6 @@ intptr_t _syscall_(intptr_t type, intptr_t a0, intptr_t a1, intptr_t a2) {
 
 
 
-// NOTE: some func just ret the value of _syscall_ func
-// while others need to do more if statement
 void _exit(int status) {
 	_syscall_(SYS_exit, status, 0, 0);
 	while (1);

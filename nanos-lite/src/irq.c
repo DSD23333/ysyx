@@ -35,7 +35,6 @@ static Context* do_event(Event e, Context* c) {
 		}
 		case EVENT_SYSCALL:
 		{
-			// TODO:
 			if(c->GPR1 == SYS_execve){
 				const char *fname = (char *)c->GPR2;
 				// char * const argv = (char *)c->GPR3; // ignore yet

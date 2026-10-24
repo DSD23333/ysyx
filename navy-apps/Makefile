@@ -221,7 +221,7 @@ $(CLEAN_ALL):
 .PHONY: clean-all $(CLEAN_ALL)
 
 ### Build fsimg and ramdisk for Nanos-lite
-APPS  = menu nplayer pal bird
+APPS  = menu nplayer pal bird nslider nterm
 TESTS = cpp-test
 
 fsimg: $(addprefix apps/, $(APPS)) $(addprefix tests/, $(TESTS))

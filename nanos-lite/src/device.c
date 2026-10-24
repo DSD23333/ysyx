@@ -53,9 +53,10 @@ uint32_t *frame_buf = NULL; // init with malloc in fs.c
 static int screen_w = 0;
 static int screen_h = 0;
 
+// FIXME: in sub programe we cant reach here
 size_t dispinfo_read(void *buf, size_t offset, size_t len) {
+	printf("we are in %s\n", __FUNCTION__);
 	return snprintf(buf, len, "WIDTH:%d\nHEIGHT:%d", screen_w, screen_h);
-	return 0;
 }
 
 size_t fbctl_write(const void *buf, size_t offset, size_t len){
