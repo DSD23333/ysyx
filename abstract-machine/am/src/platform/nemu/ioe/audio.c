@@ -24,7 +24,9 @@ void __am_audio_config(AM_AUDIO_CONFIG_T *cfg) {
 	cfg->bufsize = sbuf_size;
 }
 
+// as convention we treat this func as audio init so we need to reset sbuf_write_head
 void __am_audio_ctrl(AM_AUDIO_CTRL_T *ctrl) {
+	sbuf_write_head = 0;
 
 	outl(AUDIO_FREQ_ADDR, ctrl->freq);
 	outl(AUDIO_CHANNELS_ADDR, ctrl->channels);

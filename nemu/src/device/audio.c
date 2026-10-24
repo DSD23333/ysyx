@@ -50,6 +50,12 @@ static void sdl_callback(void *userdata, uint8_t *stream, int len) {
 }
 
 static void init_sdl_audio() {
+	// NOTE: if there is a audio sub system before close it, then open a new one
+	SDL_CloseAudio();
+	count = 0;
+	sbuf_read_ptr = 0;
+
+	// open a new one
 	SDL_AudioSpec s = {};
 	s.format = AUDIO_S16SYS;
 	s.userdata = NULL;

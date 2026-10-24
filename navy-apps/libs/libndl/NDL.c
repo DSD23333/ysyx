@@ -109,7 +109,7 @@ void NDL_OpenAudio(int freq, int channels, int samples) {
 }
 
 void NDL_CloseAudio() {
-	// do nothing
+	// do nothing audio reset job is done in AM "before" we open a new audio system
 }
 
 int NDL_PlayAudio(void *buf, int len) {
