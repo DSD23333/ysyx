@@ -24,12 +24,12 @@
 
 Elf_Ehdr elf_head = {};
 Elf_Phdr pro_head = {}; // which is update in for loop
+
 static uintptr_t loader(PCB *pcb, const char *filename) {
 
 	// read the elf head
 	int fd = fs_open(filename, 0, 0);
 	fs_read(fd, &elf_head, sizeof(Elf_Ehdr));
-	// ramdisk_read(&elf_head, 0, sizeof(Elf_Ehdr));
 
 	// check magic (the type changing below is awesome)
 	assert(*(uint32_t *)elf_head.e_ident == 0x464c457f);
@@ -50,7 +50,6 @@ static uintptr_t loader(PCB *pcb, const char *filename) {
 
 		fs_lseek(fd, pro_head_off + i * sizeof(Elf_Phdr), SEEK_SET);
 		fs_read(fd, &pro_head, sizeof(Elf_Phdr));
-		// ramdisk_read(&pro_head, pro_head_off + i * sizeof(Elf_Phdr), sizeof(Elf_Phdr));
 
 		if(pro_head.p_type == PT_LOAD){
 
@@ -58,7 +57,6 @@ static uintptr_t loader(PCB *pcb, const char *filename) {
 			// but if the file has nothing below data segment, it is dangerous!!
 			fs_lseek(fd, pro_head.p_offset, SEEK_SET);
 			fs_read(fd, (void*)pro_head.p_vaddr, pro_head.p_memsz);
-			// ramdisk_read((void*)pro_head.p_vaddr, pro_head.p_offset, pro_head.p_memsz);
 
 			// if necessary set bss to 0
 			if(pro_head.p_filesz != pro_head.p_memsz){
@@ -75,8 +73,6 @@ void naive_uload(PCB *pcb, const char *filename) {
 	uintptr_t entry = loader(pcb, filename);
 
 	Log("Jump to entry = %p", entry);
-
-	// just call it like func!
 	((void(*)())entry) ();
 }
 
