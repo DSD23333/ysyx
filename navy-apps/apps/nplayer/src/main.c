@@ -133,6 +133,7 @@ int main(int argc, char *argv[]) {
 					case SDLK_EQUALS: if (volume <= MAX_VOLUME - 8) volume += 8; break;
 					case SDLK_SPACE:  SDL_PauseAudio(1); break;
 					case SDLK_U:      SDL_PauseAudio(0); break;
+					case SDLK_Q:      goto END;
 				}
 			}
 		}
@@ -141,6 +142,7 @@ int main(int argc, char *argv[]) {
 		// visualize(stream_save, SAMPLES * info.channels);
 	}
 
+END:
 	SDL_CloseAudio();
 	stb_vorbis_close(v);
 	SDL_Quit();
