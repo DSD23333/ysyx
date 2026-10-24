@@ -9,7 +9,7 @@ void __am_input_keybrd(AM_INPUT_KEYBRD_T *);
 
 void __am_timer_rtc   (AM_TIMER_RTC_T *);
 void __am_timer_uptime(AM_TIMER_UPTIME_T *);
-void __am_timer_UNIX  (AM_TIMER_UNIX_T *);
+void __am_timer_UNIX  (AM_TIMER_UNIX_T *); // NOTE: i add this reg
 
 void __am_gpu_config(AM_GPU_CONFIG_T *);
 void __am_gpu_status(AM_GPU_STATUS_T *);

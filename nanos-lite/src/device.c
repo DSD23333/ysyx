@@ -6,6 +6,20 @@
 # define MULTIPROGRAM_YIELD()
 #endif
 
+size_t serial_write(const void *buf, size_t offset, size_t len) {
+	for(size_t i = 0; i < len; i++){
+		putch(*((char*)buf+i));
+	}
+	return len;
+}
+
+
+
+
+
+
+
+
 #define NAME(key) \
 	[AM_KEY_##key] = #key,
 
@@ -14,13 +28,6 @@ static const char *keyname[256] __attribute__((used)) = {
 	AM_KEYS(NAME)
 };
 
-// NOTE: offset and len is useless in stdout and stderr
-size_t serial_write(const void *buf, size_t offset, size_t len) {
-	for(size_t i = 0; i < len; i++){
-		putch(*((char*)buf+i));
-	}
-	return len;
-}
 
 size_t events_read(void *buf, size_t offset, size_t len) {
 	size_t count = 0;
@@ -31,6 +38,16 @@ size_t events_read(void *buf, size_t offset, size_t len) {
 	}
 	return count;
 }
+
+
+
+
+
+
+
+
+
+
 
 uint32_t *frame_buf = NULL; // init with malloc in fs.c
 static int screen_w = 0;
@@ -60,11 +77,62 @@ size_t fb_write(const void *buf, size_t offset, size_t len) {
 	return len;
 }
 
+
+static inline int num_len(int num){
+	int len = 0;
+	while (num) {
+		num /= 10;
+		len ++;
+	}
+	return len;
+}
+
+size_t sbctl_write(const void *buf, size_t offset, size_t len){
+
+	// we want the audio to  work
+	int freq;
+	int channels;
+	int samples;
+	// use atoi in klib to parsing the buf we dont have scan
+	freq = atoi(buf); 
+	buf += num_len(freq);
+
+	channels = atoi(buf); 
+	buf += num_len(channels);
+
+	samples = atoi(buf); 
+	buf += num_len(samples);
+
+	io_write(AM_AUDIO_CTRL, freq, channels, samples);
+	return 0;
+}
+
+size_t sbctl_read(void *buf, size_t offset, size_t len){
+	AM_AUDIO_STATUS_T audio_count = io_read(AM_AUDIO_STATUS);
+	return snprintf(buf, len, "%d", audio_count.count);
+}
+
+size_t sb_write(const void *buf, size_t offset, size_t len){
+	Area area;
+	area.start = (char *)buf;
+	area.end   = (char *)buf + len;
+
+	io_write(AM_AUDIO_PLAY, area);
+	return len;
+}
+
+
+
+
+
+
+
+
 void init_device() {
 	Log("Initializing devices...");
 	ioe_init();
 
-	// read some device info with AM API when OS init
+	// read some device info and set to static var with AM API when OS init
 	AM_GPU_CONFIG_T am_gpu = io_read(AM_GPU_CONFIG);
 	screen_w = am_gpu.width; screen_h = am_gpu.height;
 }

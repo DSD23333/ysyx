@@ -16,8 +16,10 @@ uint32_t SDL_GetTicks() {
 	return NDL_GetTicks();
 }
 
+extern void CallbackHelper();
 void SDL_Delay(uint32_t ms) {
 	uint32_t base = SDL_GetTicks();
 	while (SDL_GetTicks() - base < ms) {
-	}
+		CallbackHelper();
+	}		
 }

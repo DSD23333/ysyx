@@ -17,6 +17,7 @@ else
 libam: ;
 endif
 
+#NOTE: this cheats am-kernel app Makefile that NAVY is am
 default $(MAKECMDGOALS): libam
 	-for f in $(ALL_PATH); do AM_HOME=$(NAVY_HOME) LIBS=libam $(MAKE) -C $$f $(MAKECMDGOALS); done
 

@@ -15,7 +15,11 @@ typedef struct {
 	size_t cursor;
 } Finfo;
 
-enum {FD_STDIN, FD_STDOUT, FD_STDERR, FD_EVENT, FD_FBCTL, FD_FB, FD_DISPLAY_INFO, FD_END};
+enum {FD_STDIN, FD_STDOUT, FD_STDERR,
+	FD_EVENT,
+	FD_FBCTL, FD_FB, FD_DISPLAY_INFO,
+	FD_SBCTL, FD_SB,
+	FD_END};
 static int device_file_idx_max = FD_END;
 
 size_t invalid_read(void *buf, size_t offset, size_t len) {
@@ -34,9 +38,11 @@ static Finfo file_table[] __attribute__((used)) = {
 	[FD_STDOUT] = {"stdout"    , 0, 0, invalid_read, serial_write,  -1},
 	[FD_STDERR] = {"stderr"    , 0, 0, invalid_read, serial_write,  -1},
 	[FD_EVENT ] = {"/dev/event", 0, 0, events_read , invalid_write, -1},
-	[FD_FBCTL ] = {"/dev/fbctr", 0, 0, invalid_read, fbctl_write,   -1},
-	[FD_FB    ] = {"/dev/fb",    0, 0, invalid_read, fb_write,       0}, // TODO: support lseek
+	[FD_FBCTL ] = {"/dev/fbctr", 0, 0, invalid_read, fbctl_write,   -1}, // NOTE: no use yet
+	[FD_FB    ] = {"/dev/fb",    0, 0, invalid_read, fb_write,       0},
 	[FD_DISPLAY_INFO] = {"/proc/dispinfo", 0, 0, dispinfo_read, invalid_write, -1},
+	[FD_SBCTL ]	= {"/dev/sbctl", 0, 0, sbctl_read,   sbctl_write,   -1},
+	[FD_SB    ]	= {"/dev/sb"   , 0, 0, invalid_read, sb_write,      -1},
 	[FD_END]	= {"END"       , 0, 0, invalid_read, invalid_write, -1},
  
 #include "files.h"
@@ -46,14 +52,14 @@ static int file_num = 0;
 void init_fs() {
 	file_num = sizeof(file_table) / sizeof(Finfo);
 
-	// add ramdisk read & write func ptr and init cursor for the rest
+	// add ramdisk type file read & write func ptr and init cursor for the rest
 	for (int i = device_file_idx_max + 1; i < file_num; i ++){
 		file_table[i].read  = ramdisk_read;
 		file_table[i].write = ramdisk_write;
 		file_table[i].cursor= 0;
 	}
 
-	// init fb
+	// init fb with malloc
 	AM_GPU_CONFIG_T am_gpu = io_read(AM_GPU_CONFIG);
 	extern uint32_t *frame_buf;
 	int pix_num = am_gpu.width * am_gpu.height;
@@ -75,6 +81,11 @@ int fs_open(const char *pathname, int flags, int mode){
 	return -1;
 }
 
+
+
+
+
+// NOTE: for seek no-support file, we do not manage the cursor.
 size_t fs_read(int fd, void *buf, size_t len){
 	if(file_table[fd].read == invalid_read) panic("this file can not read");
 
@@ -90,10 +101,15 @@ size_t fs_read(int fd, void *buf, size_t len){
 	return count;
 }
 
+
+
+
+
 size_t fs_write(int fd, const void *buf, size_t len){
 	if(file_table[fd].write == invalid_write) panic("this file can not write");
-
-	if(fd == FD_STDOUT || fd == FD_STDERR) return file_table[fd].write(buf, 0, len); // if serial
+ 
+	// NOTE: for seek no-support file, we do not manage the cursor.
+	if(fd == FD_STDOUT || fd == FD_STDERR || fd == FD_SBCTL || fd == FD_SB) return file_table[fd].write(buf, 0, len);
 
 
 	size_t count = len; // default
@@ -104,6 +120,10 @@ size_t fs_write(int fd, const void *buf, size_t len){
 	file_table[fd].cursor += count; // the final count
 	return count;
 }
+
+
+
+
 
 size_t fs_lseek(int fd, size_t offset, int whence){
 	if(file_table[fd].cursor == -1) panic("file can not seek");
@@ -118,7 +138,17 @@ size_t fs_lseek(int fd, size_t offset, int whence){
 	return file_table[fd].cursor;
 }
 
+
+
+
+
 int fs_close(int fd){
+	// if the file is originally cant seek, do nothing
+	if(file_table[fd].cursor == -1) {
+		return 0;
+	}
+
+	// set cursor as 0
 	file_table[fd].cursor = 0;
 	return 0;
 }
