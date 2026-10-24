@@ -107,6 +107,9 @@ int main(int argc, char *argv[]) {
 	assert(v);
 	info = stb_vorbis_get_info(v);
 
+	printf("app freq %d\n", info.sample_rate);
+	printf("app chan %d\n", info.channels);
+	printf("app samp %d\n", SAMPLES);
 	SDL_AudioSpec spec;
 	spec.freq = info.sample_rate;
 	spec.channels = info.channels;
@@ -126,13 +129,16 @@ int main(int argc, char *argv[]) {
 		while (SDL_PollEvent(&ev)) {
 			if (ev.type == SDL_KEYDOWN) {
 				switch (ev.key.keysym.sym) {
-					case SDLK_MINUS:	if (volume >= 8) volume -= 8; break;
+					case SDLK_MINUS:  if (volume >= 8) volume -= 8; break;
 					case SDLK_EQUALS: if (volume <= MAX_VOLUME - 8) volume += 8; break;
+					case SDLK_SPACE:  SDL_PauseAudio(1); break;
+					case SDLK_U:      SDL_PauseAudio(0); break;
 				}
 			}
 		}
 		SDL_Delay(1000 / FPS);
-		visualize(stream_save, SAMPLES * info.channels);
+		// NOTE: this code take too much time to run
+		// visualize(stream_save, SAMPLES * info.channels);
 	}
 
 	SDL_CloseAudio();

@@ -89,16 +89,19 @@ static inline int num_len(int num){
 
 size_t sbctl_write(const void *buf, size_t offset, size_t len){
 
+	printf("OS %s\n", buf);
 	// we want the audio to  work
 	int freq;
 	int channels;
 	int samples;
-	// use atoi in klib to parsing the buf we dont have scan
+	//NOTE: use atoi in klib to parsing the buf we dont have scan
+	//      we need to plus one to mv over the space.
+	//      we need to pass buf like "xxx xxx xx" as convention
 	freq = atoi(buf); 
-	buf += num_len(freq);
+	buf += num_len(freq) + 1;
 
 	channels = atoi(buf); 
-	buf += num_len(channels);
+	buf += num_len(channels) + 1;
 
 	samples = atoi(buf); 
 	buf += num_len(samples);

@@ -53,7 +53,11 @@ static int _sdl_fetch_event(SDL_Event *event) {
 
 	return 1;
 }
+
+extern void CallbackHelper();
 int SDL_PollEvent(SDL_Event *ev) {
+	CallbackHelper();
+
 	if (ev == NULL) return 0;
 	return _sdl_fetch_event(ev);
 }

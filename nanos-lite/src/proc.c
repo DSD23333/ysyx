@@ -30,6 +30,7 @@ void init_proc() {
 	Log("Initializing processes...");
 
 	naive_uload(NULL, "/bin/nplayer");
+	// naive_uload(NULL, "/bin/pal");
 }
 
 Context* schedule(Context *prev) {
