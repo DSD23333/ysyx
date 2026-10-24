@@ -2,6 +2,9 @@
 #include <SDL.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <assert.h>
+
+#include <wave.h>
 
 
 
@@ -57,19 +60,66 @@ void SDL_PauseAudio(int pause_on) {
 
 
 
-void SDL_MixAudio(uint8_t *dst, uint8_t *src, uint32_t len, int volume) {
-	printf("%s no implement\n", __FUNCTION__);
-}
 
 SDL_AudioSpec *SDL_LoadWAV(const char *file, SDL_AudioSpec *spec, uint8_t **audio_buf, uint32_t *audio_len) {
-	printf("%s no implement\n", __FUNCTION__);
-	return NULL;
+
+	FILE *fp = fopen(file, "r");
+	if(fp == NULL) {
+		printf("file open error in %s\n", __FUNCTION__);
+		assert(0);
+	}
+
+	Wav wav;
+    RIFF_t riff;
+    FMT_t fmt;
+    Data_t data;
+
+	fread(&wav, 1, sizeof(wav), fp);
+
+    riff = wav.riff;
+    fmt  = wav.fmt;
+    data = wav.data;
+
+	spec->freq     = fmt.SampleRate;
+	spec->channels = fmt.NumChannels;
+	spec->samples  = 4096; // default?? 
+
+	if(fmt.BitsPerSample == 8){
+		spec->format = AUDIO_U8;
+	}
+	else if(fmt.BitsPerSample == 16){
+		spec->format = AUDIO_S16;
+	}
+	else {
+		printf("wav fmt parsing error\n");
+		assert(0);
+	}
+	
+	*audio_len = data.Subchunk2Size;
+	uint8_t *wave = malloc(data.Subchunk2Size);
+	*audio_buf = wave;
+
+
+	size_t file_size = 0;
+	fseek(fp, 0, SEEK_END);
+	file_size = ftell(fp);
+	fseek(fp, 0 + file_size - data.Subchunk2Size, SEEK_SET);
+	fread(wave, data.Subchunk2Size, 1, fp);
+
+	fclose(fp);
+	return spec;
 }
 
 void SDL_FreeWAV(uint8_t *audio_buf) {
-	printf("%s no implement\n", __FUNCTION__);
+	free(audio_buf);
 }
 
+// volume is for src FIXME: the volume overflow
+void SDL_MixAudio(uint8_t *dst, uint8_t *src, uint32_t len, int volume) {
+	for(int i = 0; i < len; i++){
+		dst[i] += src[i] * volume / SDL_MIX_MAXVOLUME;
+	}
+}
 
 
 

@@ -221,7 +221,7 @@ $(CLEAN_ALL):
 .PHONY: clean-all $(CLEAN_ALL)
 
 ### Build fsimg and ramdisk for Nanos-lite
-APPS = nplayer pal
+APPS = nplayer pal bird
 # TESTS = dummy hello file-test timer-test event-test bmp-test
 TESTS =  cpp-test
 
