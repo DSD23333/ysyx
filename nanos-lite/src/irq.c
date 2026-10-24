@@ -2,6 +2,7 @@
 #include <utils.h>
 #include <fs.h>
 #include <device.h>
+#include <loader.h>
 
 const char *sys_tab[] = {
   "SYS_exit",
@@ -34,7 +35,15 @@ static Context* do_event(Event e, Context* c) {
 		}
 		case EVENT_SYSCALL:
 		{
-			// printf(RED "SYSCALL arg[0x%08x 0x%08x 0x%08x] TYPE[%s]\n" RESET, c->GPR2, c->GPR3, c->GPR4, sys_tab[c->GPR1]);
+			// TODO:
+			if(c->GPR1 == SYS_execve){
+				const char *fname = (char *)c->GPR2;
+				// char * const argv = (char *)c->GPR3; // ignore yet
+				// char * const envp = (char *)c->GPR4; // ignore yet
+				naive_uload(NULL, fname);
+				halt(0);
+			}
+			// TODO:
 			if(c->GPR1 == SYS_exit){
 				halt(0);
 			}
@@ -42,6 +51,9 @@ static Context* do_event(Event e, Context* c) {
 				yield();
 				c->GPRx = 0;
 			}
+
+
+
 			if(c->GPR1 == SYS_brk){
 				*(uintptr_t *)(c->GPR2) += c->GPR3;  // brk add
 				c->GPRx = 0;
@@ -53,6 +65,9 @@ static Context* do_event(Event e, Context* c) {
 				struct_member[1] = unix_us.tv_usec;
 				c->GPRx = 0;
 			}
+
+
+
 			if(c->GPR1 == SYS_open){
 				c->GPRx = fs_open((char *)c->GPR2, c->GPR3, c->GPR4);
 			}
@@ -69,6 +84,7 @@ static Context* do_event(Event e, Context* c) {
 				fs_close(c->GPR2);
 				c->GPRx = 0;
 			}
+
 			break;
 		}
 		default: panic("Unhandled event ID = %d", e.event);

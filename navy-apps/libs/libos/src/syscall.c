@@ -57,11 +57,19 @@ intptr_t _syscall_(intptr_t type, intptr_t a0, intptr_t a1, intptr_t a2) {
 	return ret;
 }
 
+
+
 // NOTE: some func just ret the value of _syscall_ func
 // while others need to do more if statement
 void _exit(int status) {
 	_syscall_(SYS_exit, status, 0, 0);
 	while (1);
+}
+
+
+// if success _execve does not ret
+int _execve(const char *fname, char * const argv[], char *const envp[]) {
+	return _syscall_(SYS_execve, (uintptr_t)fname, (uintptr_t)argv, (uintptr_t)envp);
 }
 
 int _open(const char *path, int flags, mode_t mode) {
@@ -72,18 +80,6 @@ int _write(int fd, void *buf, size_t count) {
 	return _syscall_(SYS_write, fd, (intptr_t)buf, count);
 }
 
-void *_sbrk(intptr_t increment) {
-	extern void* _end;
-	static void* brk = &_end;
-	void *old = brk;
-
-	if(_syscall_(SYS_brk, (uintptr_t)&brk, increment, 0) == 0) {
-		return old;
-	}
-	else {
-		return (void *)-1;
-	}
-}
 
 int _read(int fd, void *buf, size_t count) {
 	return _syscall_(SYS_read, fd, (uintptr_t)buf, count);
@@ -98,14 +94,26 @@ off_t _lseek(int fd, off_t offset, int whence) {
 	return _syscall_(SYS_lseek, fd, offset, whence);
 }
 
+void *_sbrk(intptr_t increment) {
+	extern void* _end;
+	static void* brk = &_end;
+	void *old = brk;
+
+	if(_syscall_(SYS_brk, (uintptr_t)&brk, increment, 0) == 0) {
+		return old;
+	}
+	else {
+		return (void *)-1;
+	}
+}
 int _gettimeofday(struct timeval *tv, struct timezone *tz) {
 	return _syscall_(SYS_gettimeofday, (uintptr_t)tv, (uintptr_t)tz, 0);
 }
 
-int _execve(const char *fname, char * const argv[], char *const envp[]) {
-	_exit(SYS_execve);
-	return 0;
-}
+
+
+
+
 
 // Syscalls below are not used in Nanos-lite.
 // But to pass linking, they are defined as dummy functions.

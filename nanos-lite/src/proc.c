@@ -29,10 +29,8 @@ void init_proc() {
 
 	Log("Initializing processes...");
 
-	// naive_uload(NULL, "/bin/bird");
-	naive_uload(NULL, "/bin/pal");
-	// naive_uload(NULL, "/bin/dummy");
-	// naive_uload(NULL, "/bin/cpp-test");
+	naive_uload(NULL, "/bin/menu");
+	// naive_uload(NULL, "/bin/pal");
 }
 
 Context* schedule(Context *prev) {

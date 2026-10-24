@@ -9,13 +9,16 @@
 
 
 typedef void (*callback_func) (void *, uint8_t *, int);
-callback_func audio_callback;
+callback_func audio_callback = NULL;
 int audio_callback_ms;
 int audio_callback_len = 0;
 uint8_t *SDL_stream = NULL;
 bool is_pause = 0;
 
 void CallbackHelper(){
+	if(audio_callback == NULL) return;
+
+
 	static uint32_t base = 0;
 	if(base == 0) base = SDL_GetTicks();
 
