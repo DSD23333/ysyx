@@ -81,6 +81,7 @@ __am_asm_trap:
 
 	mv a0, sp // this pass the arg to __am_irq_handle which is Context *c
 	call __am_irq_handle
+	mv sp, a0 // recv the func ret as new sp
 	
 	//TODO: why not recover mcause??
 	LOAD t1, OFFSET_STATUS(sp)

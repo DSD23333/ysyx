@@ -57,7 +57,6 @@ Context* __am_irq_handle(Context *c) {
 		assert(c != NULL);
 	}
 
-	// in init stage we just return the c
 	return c;
 }
 
@@ -74,7 +73,9 @@ bool cte_init(Context*(*handler)(Event, Context*)) {
 }
 
 Context *kcontext(Area kstack, void (*entry)(void *), void *arg) {
-	return NULL;
+	Context *c = kstack.start;
+	c->mepc    = (uintptr_t)entry;
+	return c;
 }
 
 void yield() {

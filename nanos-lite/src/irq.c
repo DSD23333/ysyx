@@ -42,10 +42,11 @@ static Context* do_event(Event e, Context* c) {
 				naive_uload(NULL, fname);
 				halt(0);
 			}
-			// TODO:
 			if(c->GPR1 == SYS_exit){
 				halt(0);
 			}
+
+
 			if(c->GPR1 == SYS_yield){
 				yield();
 				c->GPRx = 0;
