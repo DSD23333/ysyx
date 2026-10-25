@@ -45,7 +45,7 @@ void *memmove(void *dst, const void *src, size_t n) {
     return dst;
 }
 
-void *mempcpy(void *dst, const void *src, size_t n){
+static void *mempcpy(void *dst, const void *src, size_t n){
     return memcpy(dst, src, n) + n;
 }
 
@@ -74,7 +74,7 @@ size_t strlen(const char *s) {
     }
     return count;
 }
-size_t strnlen(const char *s, size_t n) {
+static size_t strnlen(const char *s, size_t n) {
     size_t count = 0;
     for(size_t i = 0; i < n; i++){
         if(s[i] == '\0') {
@@ -87,14 +87,14 @@ size_t strnlen(const char *s, size_t n) {
     return count;
 }
 
-char *stpcpy(char *dst, const char *src) {
+static char *stpcpy(char *dst, const char *src) {
     char *p;
     p = mempcpy(dst, src, strlen(src));
     *p = '\0';
     return p;
 }
 
-char *stpncpy(char *dst, const char *src, size_t dsize) {
+static char *stpncpy(char *dst, const char *src, size_t dsize) {
     size_t dlen;
     dlen = strnlen(src, dsize);
     return memset(mempcpy(dst, src, dlen), 0, dsize - dlen);
