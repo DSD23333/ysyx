@@ -83,9 +83,8 @@ __am_asm_trap:
 	call __am_irq_handle
 	mv sp, a0 // recv the func ret as new sp
 	
-	//TODO: why not recover mcause??
 	LOAD t1, OFFSET_STATUS(sp)
-	LOAD t2, OFFSET_EPC(sp) // NOTE: if ecall we do epc+4 in stack(struct)
+	LOAD t2, OFFSET_EPC(sp) // NOTE: if ecall we do epc+4 in __am_irq_handle
 	csrw mstatus, t1
 	csrw mepc, t2
 	

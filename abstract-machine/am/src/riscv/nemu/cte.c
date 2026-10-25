@@ -74,7 +74,11 @@ bool cte_init(Context*(*handler)(Event, Context*)) {
 
 Context *kcontext(Area kstack, void (*entry)(void *), void *arg) {
 	Context *c = kstack.start;
-	c->mepc    = (uintptr_t)entry;
+
+	// just init the very first ret pc(actually the entry)
+	c->mepc = (uintptr_t)entry;
+	c->GPR2 = (uintptr_t)arg;
+
 	return c;
 }
 
