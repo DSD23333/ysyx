@@ -73,13 +73,20 @@ bool cte_init(Context*(*handler)(Event, Context*)) {
 }
 
 Context *kcontext(Area kstack, void (*entry)(void *), void *arg) {
-	Context *c = kstack.start;
+
+	// set some where near stack end as Context
+	Context *cp = (Context *)(kstack.end - sizeof(Context));
+
+	// set stack start as cp
+	kstack.start = cp;
 
 	// just init the very first ret pc(actually the entry)
-	c->mepc = (uintptr_t)entry;
-	c->GPR2 = (uintptr_t)arg;
+	cp->mepc = (uintptr_t)entry;
 
-	return c;
+	// a0
+	cp->GPR2 = (uintptr_t)arg;
+
+	return cp;
 }
 
 void yield() {
