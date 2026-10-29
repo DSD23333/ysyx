@@ -97,15 +97,6 @@ Context *kcontext(Area kstack, void (*entry)(void *), void *arg) {
 	// a0
 	cp->GPR2    = (uintptr_t)arg;
 
-	// NOTE: code below is for rt-thread
-	package_arg *pack = (package_arg *)arg;
-	// a1
-	cp->GPR3    = (uintptr_t)pack->tentry;
-	// a2
-	cp->GPR4    = (uintptr_t)pack->parameter;
-	// a3
-	cp->gpr[13] = (uintptr_t)pack->texit;
-
 	return cp;
 }
 
