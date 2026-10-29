@@ -34,7 +34,7 @@ Context* __am_irq_handle(Context *c) {
 
 		Event ev = {0};
 
-		switch (c->GPR1) { // a7 in RV
+		switch (c->GPR1) { // a7 in RV which store the SYS-IDX
 
 			case SYS_open : ev.event = EVENT_SYSCALL; break;
 			case SYS_read : ev.event = EVENT_SYSCALL; break;
@@ -48,8 +48,12 @@ Context* __am_irq_handle(Context *c) {
 			case SYS_exit   : ev.event = EVENT_SYSCALL; break;
 			case SYS_execve : ev.event = EVENT_SYSCALL; break;
 
+			// this still no use
 			case SYS_yield: ev.event = EVENT_SYSCALL; break;
+
+			// this is yield()'s res which goto handler
 			case -1       : ev.event = EVENT_YIELD;   break;
+
 			default:        ev.event = EVENT_ERROR;   break;
 		}
 		
@@ -72,19 +76,35 @@ bool cte_init(Context*(*handler)(Event, Context*)) {
 	return true;
 }
 
+// for pack func
+typedef struct {
+	void *tentry;
+	void *parameter;
+	void *texit;
+} package_arg;
+
 Context *kcontext(Area kstack, void (*entry)(void *), void *arg) {
 
 	// set some where near stack end as Context
 	Context *cp = (Context *)(kstack.end - sizeof(Context));
 
-	// set stack start as cp
-	kstack.start = cp;
-
 	// just init the very first ret pc(actually the entry)
 	cp->mepc = (uintptr_t)entry;
 
+	// set mstatus
+	cp->mstatus = 0x1800;
+
 	// a0
-	cp->GPR2 = (uintptr_t)arg;
+	cp->GPR2    = (uintptr_t)arg;
+
+	// NOTE: code below is for rt-thread
+	package_arg *pack = (package_arg *)arg;
+	// a1
+	cp->GPR3    = (uintptr_t)pack->tentry;
+	// a2
+	cp->GPR4    = (uintptr_t)pack->parameter;
+	// a3
+	cp->gpr[13] = (uintptr_t)pack->texit;
 
 	return cp;
 }

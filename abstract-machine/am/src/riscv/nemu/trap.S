@@ -79,7 +79,7 @@ __am_asm_trap:
 	or t1, t1, a0
 	csrw mstatus, t1
 
-	mv a0, sp // this pass the arg to __am_irq_handle which is Context *c
+	mv a0, sp // this pass the arg to __am_irq_handle which is Context *c which is the one trap just now
 	call __am_irq_handle
 	mv sp, a0 // recv the func ret as new sp
 	
