@@ -92,6 +92,20 @@ module top(
         .registers(registers)
     );
 
+
+    /* verilator lint_off UNUSEDSIGNAL */
+	wire [31:0] w_csr;
+	wire [11:0] w_csr_addr;
+    /* verilator lint_on UNUSEDSIGNAL */
+	CSR i_CSR (
+		.clk  (clk),
+		.reset(rst),
+		.addr (w_csr_addr),
+		.csr (w_csr)
+	);
+
+
+
     wire [31:0] ALU_A;
     Mux_Alu_A mux_alu_a(
         .ALUAsrc(ALUAsrc),

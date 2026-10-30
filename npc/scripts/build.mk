@@ -2,7 +2,7 @@
 TOP=top
 BINARY=$(VERI_OUTPUT)/V$(TOP)
 
-VSRCS = $(shell find $(WORK_DIR)/vsrc -name "*.v")
+VSRCS = $(shell find $(WORK_DIR)/vsrc -name "*.v" -o -name "*.sv")
 
 SIM_CSRCS             += $(shell find $(WORK_DIR)/src -name "*.c" -or -name "*.cpp")
 SIM_CSRCS_INCLUDE     += -I $(WORK_DIR)/include
