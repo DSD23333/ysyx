@@ -120,6 +120,7 @@ module top(
 		.CSR_ALUctr(CSR_ALUctr),
 		.A          (rs1),
 		.B          (w_csr),
+
 		.result     (w_CSR_ALU_res)
 	);
 

@@ -207,8 +207,8 @@ module Decoder (
 				end
 				else begin
 					case (func3)
-						3'b001:begin DatatoReg = `CSR; CsrWr = `WRITE; CSR_ALUctr = `CSR_ALU_A ; end // CSRRW
-						3'b010:begin DatatoReg = `CSR; CsrWr = `WRITE; CSR_ALUctr = `CSR_ALU_OR; end // CSRRS
+						3'b001:begin DatatoReg = `CSR; RegWr = `WRITE; CsrWr = `WRITE; CSR_ALUctr = `CSR_ALU_A ; end // CSRRW
+						3'b010:begin DatatoReg = `CSR; RegWr = `WRITE; CsrWr = `WRITE; CSR_ALUctr = `CSR_ALU_OR; end // CSRRS
 						default:;
 					endcase
 				end
