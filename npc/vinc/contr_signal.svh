@@ -47,8 +47,9 @@
 `define AND        4'b0111
 
 // NOTE: DatetoReg
-`define ALU        1'b0
-`define MEM        1'b1
+`define ALU        2'd0
+`define MEM        2'd1
+`define CSR        2'd2
 
 // NOTE: common write en
 `define WRITE     1'b1

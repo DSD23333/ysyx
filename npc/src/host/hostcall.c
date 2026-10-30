@@ -9,7 +9,7 @@ enum {ECALL=1, EBREAK};
 
 void Esystem(char flag){
 
-    if(top->rst == 0 && flag != 0) {
+    if(top->reset == 0 && flag != 0) {
         if(flag == EBREAK){
             npc_state.state = NPC_END;
             npc_state.halt_pc = top->PC;

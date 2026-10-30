@@ -36,9 +36,9 @@ void sim_init() {
 
     // do some reset work
     top->clk = 1;
-    top->rst = 1;
+    top->reset = 1;
     for (int i = 2; i > 0; i--) {exec_once();}
-    top->rst = 0;
+    top->reset = 0;
 	IFDEF(CONFIG_DIFFTEST, update_cpu_state());
     Log("sim init done");
 }

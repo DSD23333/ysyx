@@ -1,33 +1,31 @@
 module top(
-    clk, rst,
+    clk, reset,
     PC,
 	inst,
     registers
 );
     input clk;
-    input rst;
+    input reset;
 
 
 
 // ==============================
-    wire [31:0]Addr_rst = 32'h80000000;
+    wire [31:0] Addr_rst = 32'h80000000;
     wire [31:0] NextPC;
+
     output wire [31:0] PC;
     PC pc(
         .PC(PC),
 
         .clk(clk),
-        .rst(rst),
+        .rst(reset),
         .Addr_rst(Addr_rst),
         .NextPC(NextPC)
     );
 
-    /* verilator lint_off UNUSEDSIGNAL */
     output wire [31:0] inst;
-    /* verilator lint_on UNUSEDSIGNAL */
-
     Rom my_rom(
-        .rst(rst),
+        .rst(reset),
         .Addr_rst(Addr_rst),
         .PC(PC),
         .inst(inst)
@@ -35,33 +33,39 @@ module top(
 
 
     wire [2:0] ExtOP;
+    wire [1:0] DatatoReg;
     wire       RegWr;
-    wire [2:0] Branch;
-    wire       DatatoReg;
+    wire       CsrWr;
     wire       MemWr;
     wire [2:0] MemOP;
+
     wire       ALUAsrc;
     wire [1:0] ALUBsrc;
     wire [3:0] ALUctr;
+
+    wire [2:0] Branch;
+
     /* verilator lint_off UNUSEDSIGNAL */
     wire [7:0] Eflag;
     /* verilator lint_on UNUSEDSIGNAL */
 
-    Contr_Gen contr_gen(
-        .op(inst[6:2]),     // the low 2 bits is useless
-        .func3(inst[14:12]),
-        .func7_5(inst[30]), // the 5th bit of func7
-        .inst_20(inst[20]),
+    Decoder i_Decoder(
+		.inst(inst),
 
         .ExtOP(ExtOP),
-        .RegWr(RegWr),
-        .Branch(Branch),
         .DatatoReg(DatatoReg),
+
+        .RegWr(RegWr),
+        .CsrWr(CsrWr),
         .MemWr(MemWr),
+
         .MemOP(MemOP),
         .ALUAsrc(ALUAsrc),
         .ALUBsrc(ALUBsrc),
         .ALUctr(ALUctr),
+
+        .Branch(Branch),
+
         .Eflag(Eflag)
     );
 
@@ -77,10 +81,11 @@ module top(
     wire [31:0] busW;
     wire [31:0] rs1;
     wire [31:0] rs2;
+
     output wire [31:0] registers [31:0];
     Reg_file reg_file(
         .clk(clk),
-        .rst(rst),
+        .rst(reset),
         .Ra(inst[19:15]),
         .Rb(inst[24:20]),
         .Rw(inst[11:7]),
@@ -95,13 +100,15 @@ module top(
 
     /* verilator lint_off UNUSEDSIGNAL */
 	wire [31:0] w_csr;
-	wire [11:0] w_csr_addr;
     /* verilator lint_on UNUSEDSIGNAL */
 	CSR i_CSR (
 		.clk  (clk),
-		.reset(rst),
-		.addr (12'hF12),
-		.csr (w_csr)
+		.reset(reset),
+		.addr (inst[31:20]),
+		.CsrWr(CsrWr),
+		.data (0), // FIXME:
+
+		.csr  (w_csr)
 	);
 
 
@@ -172,6 +179,7 @@ module top(
     Mux_BusW mux_busw(
         .Alu_res(Result),
         .ram_data(ram_data),
+		.csr_data(w_csr),
         .DatatoReg(DatatoReg),
 
         .busW(busW)

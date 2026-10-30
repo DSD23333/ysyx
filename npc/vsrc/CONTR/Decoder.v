@@ -1,38 +1,51 @@
 `include "contr_signal.svh"
 
-module Contr_Gen (
-    input  wire [4:0] op,       // since we use 32I, and the low 2 bits is useless
-    input  wire [2:0] func3,      // func3
-    input  wire       func7_5,    // func7[5]
-    input  wire       inst_20,    // inst[20] for system
+module Decoder (
+    /* verilator lint_off UNUSEDSIGNAL */
+	input [31: 0] inst,
+    /* verilator lint_on UNUSEDSIGNAL */
 
     // contr signal
     output reg  [2:0] ExtOP,
+    output reg  [1:0] DatatoReg,
+    output reg        CsrWr,
     output reg        RegWr,
-    output reg  [2:0] Branch,
-    output reg        DatatoReg,
     output reg        MemWr,
     output reg  [2:0] MemOP,
     output reg        ALUAsrc,
     output reg  [1:0] ALUBsrc,
     output reg  [3:0] ALUctr,
+
+    output reg  [2:0] Branch,
     
     // for ecall and ebreak
     output reg  [7:0] Eflag
 );
 
+    wire [4:0] op     ;
+    wire [2:0] func3  ;
+    wire       func7_5;
+
+	assign op      = inst[6:2];
+	assign func3   = inst[14:12];
+	assign func7_5 = inst[30];
+
     always @(*) begin
         // every time init with default to avoid latch
 		// this consider as nop which just goto pc + 4
         ExtOP     = `immI;           // immI
-        RegWr     = `NOT_WRITE;      // not write
-        Branch    = `branch_normal;  // PC + 4
         DatatoReg = `ALU;            // choose ALU res
+        RegWr     = `NOT_WRITE;      // not write
         MemWr     = `NOT_WRITE;      // not write
+		CsrWr     = `NOT_WRITE;
         MemOP     = `len_W;          // load word
+
         ALUAsrc   = `RS1;
         ALUBsrc   = `RS2;
         ALUctr    = `ADD;
+
+        Branch    = `branch_normal;  // PC + 4
+
         Eflag     = 8'h00;
 
         case (op)
@@ -175,16 +188,26 @@ module Contr_Gen (
                     3'b010: MemOP = `len_W; // sw
                     default: MemOP = `len_W;
                 endcase
+
             end
 
             // -------------------------------------------------------------
             // ecall & ebreak (11100)
             // -------------------------------------------------------------
             5'b11100: begin
-                case(inst_20)
-                    1'b0: begin Eflag = 8'h01; Esystem(Eflag); end // ecall
-                    1'b1: begin Eflag = 8'h02; Esystem(Eflag); end // ebreak
-                endcase
+				if (inst[31: 7] == 0) begin
+                    Eflag = 8'h01; Esystem(Eflag); // ecall
+				end
+				else if (inst[31: 7] == 8192) begin
+                	Eflag = 8'h02; Esystem(Eflag); // ebreak
+				end
+				else begin
+					case (func3)
+						3'b001:begin DatatoReg = `CSR; end // CSRRW
+						3'b010:begin DatatoReg = `CSR; end // CSRRS
+						default:;
+					endcase
+				end
             end
 
             default: begin
