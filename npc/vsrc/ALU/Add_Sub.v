@@ -1,13 +1,14 @@
 // 32 bits 2's comp add & sub
-module Add_Sub_32 (A, B, Cin, Carry, Zero, Overflow, Result);
-    input [31:0] A;
-    input [31:0] B;
-    input [0:0]  Cin; // 0: ADD, 1: SUB
+module Add_Sub (
+    input [31:0] A,
+    input [31:0] B,
+    input [0:0]  Cin, // 0: ADD, 1: SUB
 
-    output reg [31:0] Result;
-    output reg [0:0]  Carry;
-    output reg [0:0]  Zero;
-    output reg [0:0]  Overflow;
+    output reg [31:0] Result,
+    output reg [0:0]  Carry,
+    output reg [0:0]  Zero,
+    output reg [0:0]  Overflow
+);
 
     wire [31:0] B_xor;
 

@@ -1,12 +1,12 @@
-module ALU(ALUctr, A, B, Less, Zero, ALUout);
-    input [3:0] ALUctr;
+module ALU(
+    input [3:0] ALUctr,
+    input [31:0] A,
+    input [31:0] B,
 
-    input [31:0] A;
-    input [31:0] B;
-
-    output reg [0:0] Less;
-    output reg [0:0] Zero;
-    output reg [31:0] ALUout;
+    output reg [0:0] Less,
+    output reg [0:0] Zero,
+    output reg [31:0] ALUout
+);
 
 
     wire [0:0] AorL; // 0 is A
