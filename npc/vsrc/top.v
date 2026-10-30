@@ -100,7 +100,7 @@ module top(
 	CSR i_CSR (
 		.clk  (clk),
 		.reset(rst),
-		.addr (w_csr_addr),
+		.addr (12'hF12),
 		.csr (w_csr)
 	);
 
