@@ -46,6 +46,10 @@
 `define OR         4'b0110
 `define AND        4'b0111
 
+// NOTE: CSR_ALUctr
+`define CSR_ALU_A          4'b0000
+`define CSR_ALU_OR         4'b0001
+
 // NOTE: DatetoReg
 `define ALU        2'd0
 `define MEM        2'd1

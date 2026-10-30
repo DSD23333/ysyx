@@ -42,6 +42,7 @@ module top(
     wire       ALUAsrc;
     wire [1:0] ALUBsrc;
     wire [3:0] ALUctr;
+    wire [3:0] CSR_ALUctr;
 
     wire [2:0] Branch;
 
@@ -63,6 +64,8 @@ module top(
         .ALUAsrc(ALUAsrc),
         .ALUBsrc(ALUBsrc),
         .ALUctr(ALUctr),
+		.CSR_ALUctr(CSR_ALUctr),
+
 
         .Branch(Branch),
 
@@ -101,16 +104,24 @@ module top(
     /* verilator lint_off UNUSEDSIGNAL */
 	wire [31:0] w_csr;
     /* verilator lint_on UNUSEDSIGNAL */
+	wire [31: 0] w_CSR_ALU_res;
+
 	CSR i_CSR (
 		.clk  (clk),
 		.reset(reset),
 		.addr (inst[31:20]),
 		.CsrWr(CsrWr),
-		.data (0), // FIXME:
+		.data (w_CSR_ALU_res),
 
 		.csr  (w_csr)
 	);
 
+	CSR_ALU i_CSR_ALU (
+		.CSR_ALUctr(CSR_ALUctr),
+		.A          (rs1),
+		.B          (w_csr),
+		.result     (w_CSR_ALU_res)
+	);
 
 
     wire [31:0] ALU_A;

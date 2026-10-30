@@ -8,13 +8,17 @@ module Decoder (
     // contr signal
     output reg  [2:0] ExtOP,
     output reg  [1:0] DatatoReg,
+
     output reg        CsrWr,
     output reg        RegWr,
     output reg        MemWr,
     output reg  [2:0] MemOP,
+
     output reg        ALUAsrc,
     output reg  [1:0] ALUBsrc,
     output reg  [3:0] ALUctr,
+
+    output reg  [3:0] CSR_ALUctr,
 
     output reg  [2:0] Branch,
     
@@ -203,8 +207,8 @@ module Decoder (
 				end
 				else begin
 					case (func3)
-						3'b001:begin DatatoReg = `CSR; end // CSRRW
-						3'b010:begin DatatoReg = `CSR; end // CSRRS
+						3'b001:begin DatatoReg = `CSR; CsrWr = `WRITE; CSR_ALUctr = `CSR_ALU_A ; end // CSRRW
+						3'b010:begin DatatoReg = `CSR; CsrWr = `WRITE; CSR_ALUctr = `CSR_ALU_OR; end // CSRRS
 						default:;
 					endcase
 				end
