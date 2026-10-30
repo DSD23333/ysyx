@@ -5,14 +5,14 @@
 `define immB 3'b011
 `define immJ 3'b100
 
-// NOTE: branch
+// NOTE: branch and jump
 `define branch_normal 3'b000
-`define jal          3'b001
-`define jalr         3'b010
-`define beq          3'b100
-`define bneq         3'b101
-`define bless        3'b110
-`define bbig         3'b111
+`define jal           3'b001
+`define jalr          3'b010
+`define beq           3'b100
+`define bneq          3'b101
+`define bless         3'b110
+`define bbig          3'b111
 
 // NOTE: MemOP
 `define len_B  3'b000
@@ -41,14 +41,21 @@
 `define B          4'b0011
 `define XOR        4'b0100
 `define LOGIC_R    4'b0101
-`define ARITH_L    4'b1101
+`define ARITH_R    4'b1101
 
 `define OR         4'b0110
 `define AND        4'b0111
 
+// NOTE: DatetoReg
+`define ALU        1'b0
+`define MEM        1'b1
+
+// NOTE: common write en
+`define WRITE     1'b1
+`define NOT_WRITE 1'b0
 
 
-
+// NOTE: for system flag
 
 
 

@@ -37,7 +37,7 @@ module ALU_Control(
                 AorL = 1;
                 LorR = 1;
             end
-            `ARITH_L: begin
+            `ARITH_R: begin
                 AorL = 0;
                 LorR = 1;
             end

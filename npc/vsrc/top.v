@@ -37,7 +37,7 @@ module top(
     wire [2:0] ExtOP;
     wire       RegWr;
     wire [2:0] Branch;
-    wire       MemtoReg;
+    wire       DatatoReg;
     wire       MemWr;
     wire [2:0] MemOP;
     wire       ALUAsrc;
@@ -56,7 +56,7 @@ module top(
         .ExtOP(ExtOP),
         .RegWr(RegWr),
         .Branch(Branch),
-        .MemtoReg(MemtoReg),
+        .DatatoReg(DatatoReg),
         .MemWr(MemWr),
         .MemOP(MemOP),
         .ALUAsrc(ALUAsrc),
@@ -158,7 +158,7 @@ module top(
     Mux_BusW mux_busw(
         .Alu_res(Result),
         .ram_data(ram_data),
-        .MemtoReg(MemtoReg),
+        .DatatoReg(DatatoReg),
 
         .busW(busW)
     );

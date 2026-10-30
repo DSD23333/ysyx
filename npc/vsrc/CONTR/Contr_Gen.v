@@ -10,7 +10,7 @@ module Contr_Gen (
     output reg  [2:0] ExtOP,
     output reg        RegWr,
     output reg  [2:0] Branch,
-    output reg        MemtoReg,
+    output reg        DatatoReg,
     output reg        MemWr,
     output reg  [2:0] MemOP,
     output reg        ALUAsrc,
@@ -23,67 +23,56 @@ module Contr_Gen (
 
     always @(*) begin
         // every time init with default to avoid latch
-        ExtOP    = `immI;
-        RegWr    = 1'b0;
-        Branch   = `branch_normal;
-        MemtoReg = 1'b0;
-        MemWr    = 1'b0;
-        MemOP    = `len_W;
-        ALUAsrc  = `RS1;
-        ALUBsrc  = `RS2;
-        ALUctr   = `ADD;
-
-        Eflag    = 8'h00;
+		// this consider as nop which just goto pc + 4
+        ExtOP     = `immI;           // immI
+        RegWr     = `NOT_WRITE;      // not write
+        Branch    = `branch_normal;  // PC + 4
+        DatatoReg = `ALU;            // choose ALU res
+        MemWr     = `NOT_WRITE;      // not write
+        MemOP     = `len_W;          // load word
+        ALUAsrc   = `RS1;
+        ALUBsrc   = `RS2;
+        ALUctr    = `ADD;
+        Eflag     = 8'h00;
 
         case (op)
             // -------------------------------------------------------------
             // LUI (01101) & AUIPC (00101)
             // -------------------------------------------------------------
+
             5'b01101: begin // lui
-                ExtOP    = `immU;
-                RegWr    = 1'b1;
-                Branch   = `branch_normal;
-                MemtoReg = 1'b0;
-                MemWr    = 1'b0;
-                MemOP    = `len_W;
-                ALUAsrc  = `RS1;
-                ALUBsrc  = `IMM;
-                ALUctr   = `B;
+				ExtOP     = `immU;
+				RegWr     = `WRITE;
+                ALUAsrc   = `RS1;
+                ALUBsrc   = `IMM;
+                ALUctr    = `B;
             end
             5'b00101: begin // auipc
-                ExtOP    = `immU;
-                RegWr    = 1'b1;
-                Branch   = `branch_normal;
-                MemtoReg = 1'b0;
-                MemWr    = 1'b0;
-                MemOP    = `len_W;
-                ALUAsrc  = `PC;
-                ALUBsrc  = `IMM;
-                ALUctr   = `ADD;
+				ExtOP     = `immU;
+				RegWr     = `WRITE;
+                ALUAsrc   = `PC;
+                ALUBsrc   = `IMM;
+                ALUctr    = `ADD;
             end
 
             // -------------------------------------------------------------
-            // I-Type ALU  (00100)
+            // I-Type ALU-I  (00100)
             // -------------------------------------------------------------
             5'b00100: begin
                 ExtOP    = `immI;
-                RegWr    = 1'b1;
-                Branch   = `branch_normal;
-                MemtoReg = 1'b0;
-                MemWr    = 1'b0;
-                MemOP    = `len_W;
+                RegWr    = `WRITE;
                 ALUAsrc  = `RS1;
                 ALUBsrc  = `IMM;
 
                 case (func3)
-                    3'b000: ALUctr = `ADD;
-                    3'b010: ALUctr = `LESS_S;
-                    3'b011: ALUctr = `LESS_U;
-                    3'b100: ALUctr = `XOR;
-                    3'b110: ALUctr = `OR;
-                    3'b111: ALUctr = `AND;
-                    3'b001: ALUctr = `SHIFT_L;
-                    3'b101: ALUctr = (func7_5) ? `ARITH_L : `LOGIC_R; // srai / srli
+                    3'b000:  ALUctr = `ADD;
+                    3'b010:  ALUctr = `LESS_S;
+                    3'b011:  ALUctr = `LESS_U;
+                    3'b100:  ALUctr = `XOR;
+                    3'b110:  ALUctr = `OR;
+                    3'b111:  ALUctr = `AND;
+                    3'b001:  ALUctr = `SHIFT_L;
+                    3'b101:  ALUctr = (func7_5) ? `ARITH_R : `LOGIC_R; // srai / srli
                     default: ALUctr = `ADD;
                 endcase
             end
@@ -92,24 +81,20 @@ module Contr_Gen (
             // R-Type ALU (01100)
             // -------------------------------------------------------------
             5'b01100: begin
-                ExtOP    = `immI; // 默认值
-                RegWr    = 1'b1;
-                Branch   = `branch_normal;
-                MemtoReg = 1'b0;
-                MemWr    = 1'b0;
-                MemOP    = `len_W;
-                ALUAsrc  = `RS1;
-                ALUBsrc  = `RS2;
+                ExtOP     = `immI;
+                RegWr     = `WRITE;
+                ALUAsrc   = `RS1;
+                ALUBsrc   = `RS2;
 
                 case (func3)
-                    3'b000: ALUctr = (func7_5) ? `SUB : `ADD; // sub / add
-                    3'b001: ALUctr = `SHIFT_L;
-                    3'b010: ALUctr = `LESS_S;
-                    3'b011: ALUctr = `LESS_U;
-                    3'b100: ALUctr = `XOR;
-                    3'b101: ALUctr = (func7_5) ? `ARITH_L : `LOGIC_R; // sra / srl
-                    3'b110: ALUctr = `OR;
-                    3'b111: ALUctr = `AND;
+                    3'b000: ALUctr  = (func7_5) ? `SUB : `ADD; // sub / add
+                    3'b001: ALUctr  = `SHIFT_L;
+                    3'b010: ALUctr  = `LESS_S;
+                    3'b011: ALUctr  = `LESS_U;
+                    3'b100: ALUctr  = `XOR;
+                    3'b101: ALUctr  = (func7_5) ? `ARITH_R : `LOGIC_R; // sra / srl
+                    3'b110: ALUctr  = `OR;
+                    3'b111: ALUctr  = `AND;
                     default: ALUctr = `ADD;
                 endcase
             end
@@ -118,39 +103,29 @@ module Contr_Gen (
             // JAL (11011) & JALR (11001)
             // -------------------------------------------------------------
             5'b11011: begin // jal
-                ExtOP    = `immJ;
-                RegWr    = 1'b1;
-                Branch   = `jal;
-                MemtoReg = 1'b0;
-                MemWr    = 1'b0;
-                MemOP    = `len_W;
-                ALUAsrc  = `PC;
-                ALUBsrc  = `FOUR;
-                ALUctr   = `ADD;
+                ExtOP     = `immJ;
+                RegWr     = `WRITE;
+                Branch    = `jal;
+                ALUAsrc   = `PC;
+                ALUBsrc   = `FOUR;
+                ALUctr    = `ADD;
             end
             5'b11001: begin // jalr
-                ExtOP    = `immI;
-                RegWr    = 1'b1;
-                Branch   = `jalr;
-                MemtoReg = 1'b0;
-                MemWr    = 1'b0;
-                MemOP    = `len_W;
-                ALUAsrc  = `PC;
-                ALUBsrc  = `FOUR;
-                ALUctr   = `ADD;
+                ExtOP     = `immI;
+                RegWr     = `WRITE;
+                Branch    = `jalr;
+                ALUAsrc   = `PC;
+                ALUBsrc   = `FOUR;
+                ALUctr    = `ADD;
             end
 
             // -------------------------------------------------------------
-            // B-Type (11000)
+            // Branch (11000)
             // -------------------------------------------------------------
             5'b11000: begin
-                ExtOP    = `immB;
-                RegWr    = 1'b0;
-                MemtoReg = 1'b0;
-                MemWr    = 1'b0;
-                MemOP    = `len_W;
-                ALUAsrc  = `RS1;
-                ALUBsrc  = `RS2;
+                ExtOP     = `immB;
+                ALUAsrc   = `RS1;
+                ALUBsrc   = `RS2;
 
                 case (func3)
                     3'b000: begin Branch = `beq;   ALUctr = `LESS_S; end
@@ -167,14 +142,12 @@ module Contr_Gen (
             // Load  (00000)
             // -------------------------------------------------------------
             5'b00000: begin
-                ExtOP    = `immI;
-                RegWr    = 1'b1;
-                Branch   = `branch_normal;
-                MemtoReg = 1'b1;
-                MemWr    = 1'b0;
-                ALUAsrc  = `RS1;
-                ALUBsrc  = `IMM;
-                ALUctr   = `ADD;
+                ExtOP     = `immI;
+                RegWr     = `WRITE;
+                DatatoReg = `MEM;
+                ALUAsrc   = `RS1;
+                ALUBsrc   = `IMM;
+                ALUctr    = `ADD;
 
                 case (func3)
                     3'b000: MemOP = `len_B;  // lb
@@ -191,10 +164,7 @@ module Contr_Gen (
             // -------------------------------------------------------------
             5'b01000: begin
                 ExtOP    = `immS;
-                RegWr    = 1'b0;
-                Branch   = `branch_normal;
-                MemtoReg = 1'b0;
-                MemWr    = 1'b1;
+                MemWr    = `WRITE;
                 ALUAsrc  = `RS1;
                 ALUBsrc  = `IMM;
                 ALUctr   = `ADD;
@@ -212,28 +182,14 @@ module Contr_Gen (
             // -------------------------------------------------------------
             5'b11100: begin
                 case(inst_20)
-                    1'b0: begin
-                        Eflag = 8'h01; // ecall
-                        Esystem(Eflag);
-                    end
-                    1'b1: begin
-                        Eflag = 8'h02; // ebreak
-                        Esystem(Eflag);
-                    end
+                    1'b0: begin Eflag = 8'h01; Esystem(Eflag); end // ecall
+                    1'b1: begin Eflag = 8'h02; Esystem(Eflag); end // ebreak
                 endcase
             end
 
             default: begin
-                ExtOP    = `immI;
-                RegWr    = 1'b0;
-                Branch   = `branch_normal;
-                MemtoReg = 1'b0;
-                MemWr    = 1'b0;
-                MemOP    = `len_W;
-                ALUAsrc  = `RS1;
-                ALUBsrc  = `RS2;
-                ALUctr   = `ADD;
-                Eflag    = 8'h00;
+				// do nothing, since we avoid latch at the begining of this
+				// case blk
             end
         endcase
     end
