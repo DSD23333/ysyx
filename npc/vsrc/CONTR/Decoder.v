@@ -21,8 +21,7 @@ module Decoder (
 
     output reg        CsrWr,
     output reg  [3:0] CSR_ALUctr,
-    output reg  [3:0] CSR_addr_sel,
-	output reg  [1:0] csr_jump
+	output reg  [3:0] trap
 );
 
     wire [4:0] op     ;
@@ -50,9 +49,8 @@ module Decoder (
         ALUctr    = `ADD;
 
 		CsrWr        = `NOT_WRITE;
-		CSR_addr_sel = `CSR_ADDR_USE_INST;
 		CSR_ALUctr   = `CSR_ALU_A;
-		csr_jump     = `NOCSR_INT;
+		trap         = `NO_TRAP;
 		// NOTE: this is the default signal, always remember them in mind!!
 
 
@@ -204,13 +202,10 @@ module Decoder (
             // -------------------------------------------------------------
             5'b11100: begin
 				if (inst[31: 7] == 0) begin // ecall
-					CSR_addr_sel = `CSR_ADDR_USE_MEPC;
-					CSR_ALUctr   = `CSR_ALU_PC;
-					CsrWr        = `WRITE;
-					csr_jump     = `ECALL_INT;
+					trap = `ECALL_INT;
 				end
 				else if (inst[31: 7] == 6307840) begin // mret
-					csr_jump     = `MRET_INT;
+					trap = `MRET_INT;
 				end
 				else if (inst[31: 7] == 8192) begin // ebreak
                 	Esystem(8'h02);

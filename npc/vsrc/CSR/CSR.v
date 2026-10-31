@@ -6,6 +6,10 @@ module CSR (
 	input CsrWr,
 	input [31: 0] data,
 
+	input [3 : 0] trap,
+	input [31: 0] trap_cause,
+	input [31: 0] trap_pc,
+
 	output reg [31: 0] csr,
 	output wire[31: 0] w_mtvec,
 	output wire[31: 0] w_mepc
@@ -39,6 +43,7 @@ end
 
 // write
 always_ff @(posedge clk) begin
+	// NOTE: reset
 	if(reset) begin
 		mcycle <= 0;
 		mstatus<= 32'h1800;
@@ -46,6 +51,7 @@ always_ff @(posedge clk) begin
 		mcycle <= mcycle + 64'd1;
 	end
 
+	// NOTE: normal csr logic
 	if(CsrWr) begin
 		case (addr) 
 			`CSR_ADDR_MSTATUS: mstatus <= data;
@@ -55,7 +61,13 @@ always_ff @(posedge clk) begin
 			default:;
 		endcase
 	end
-end
 
+	// NOTE: trap logic
+	case (trap)
+		`ECALL_INT: begin mstatus <= trap_cause; mepc <= trap_pc; end
+		default:;
+	endcase
+
+end
 
 endmodule

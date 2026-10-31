@@ -49,11 +49,6 @@
 // NOTE: CSR_ALUctr
 `define CSR_ALU_A          4'b0000
 `define CSR_ALU_OR         4'b0001
-`define CSR_ALU_PC         4'b0010
-
-// NOTE: CSR_addr_src
-`define CSR_ADDR_USE_INST      4'b0000
-`define CSR_ADDR_USE_MEPC      4'b0001
 
 // NOTE: csr addr
 `define CSR_ADDR_MCYCLE        12'hB00  // mcycle[31:0]
@@ -65,10 +60,10 @@
 `define CSR_ADDR_MEPC          12'h341  // mepc
 `define CSR_ADDR_MCAUSE        12'h342  // mcause
 
-// NOTE: ecall
-`define NOCSR_INT 2'b00
-`define ECALL_INT 2'b01
-`define MRET_INT  2'b10
+// NOTE: trap
+`define NO_TRAP   4'b0000
+`define ECALL_INT 4'b0001
+`define MRET_INT  4'b0010
 
 
 

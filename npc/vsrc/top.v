@@ -46,8 +46,7 @@ module top(
 
     wire       CsrWr;
     wire [3:0] CSR_ALUctr;
-    wire [3:0] CSR_addr_sel;
-	wire [1:0] w_csr_jump;
+	wire [3:0] w_trap;
 
 
     Decoder i_Decoder(
@@ -66,8 +65,7 @@ module top(
         .ALUctr(ALUctr),
 
 		.CSR_ALUctr(CSR_ALUctr),
-		.CSR_addr_sel(CSR_addr_sel),
-		.csr_jump (w_csr_jump),
+		.trap (w_trap),
 
 
         .Branch(Branch)
@@ -102,19 +100,21 @@ module top(
     );
 
 
-	wire [31:0] w_csr;
+	wire [31:0]  w_csr;
 	wire [31: 0] w_CSR_ALU_res;
-	wire [11: 0] w_CSR_addr;
 	wire [31: 0] w_mtvec;
 	wire [31: 0] w_mepc;
 
 	CSR i_CSR (
 		.clk  (clk),
 		.reset(reset),
-		.addr (w_CSR_addr),
+		.addr (inst[31:20]),
 		.CsrWr(CsrWr),
 		.data (w_CSR_ALU_res),
 
+		.trap      (w_trap),
+		.trap_pc   (PC),
+		.trap_cause(32'hb), // FIXME: this is hardcode
 		.csr  (w_csr),      // port driven by addr
 		.w_mtvec (w_mtvec), // port not driven by addr
 		.w_mepc  (w_mepc )  // port not driven by addr
@@ -124,15 +124,8 @@ module top(
 		.CSR_ALUctr(CSR_ALUctr),
 		.rs1       (rs1),
 		.csr       (w_csr),
-		.PC        (PC),
 
 		.result     (w_CSR_ALU_res)
-	);
-	CSR_addr_MUX i_CSR_addr_MUX (
-		.CSR_addr_sel(CSR_addr_sel),
-		.inst31_20   (inst[31:20]),
-
-		.CSR_addr    (w_CSR_addr)
 	);
 
 
@@ -187,7 +180,7 @@ module top(
 
 		.mtvec(w_mtvec),
 		.mepc (w_mepc),
-		.csr_jump(w_csr_jump),
+		.trap(w_trap),
 
         .NextPC(NextPC)
     );
