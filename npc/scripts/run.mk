@@ -12,7 +12,6 @@ ARGS += -b
 endif
 
 
-
 .PHONY:run
 run: $(BINARY) $(DIFF_REF_SO)
 	$(info $(RED)running...$(RESET))
@@ -25,9 +24,4 @@ gdb: $(BINARY) $(DIFF_REF_SO)
 wave:
 	$(info $(RED)showing wave...$(RESET))
 	@gtkwave dump.fst -a gtkwave_setup.gtkw
-
-.PHONY: clean
-clean:
-	rm -rf dump.fst
-	rm -rf $(VERI_OUTPUT)
 

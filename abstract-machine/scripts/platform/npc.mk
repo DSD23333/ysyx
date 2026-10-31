@@ -25,7 +25,11 @@ image: image-dep
 	@$(OBJCOPY) -S --set-section-flags .bss=alloc,contents -O binary $(IMAGE).elf $(IMAGE).bin
 
 run: insert-arg
-	$(MAKE) -C $(NPC_HOME) run IMAGE=$(abspath $(IMAGE).bin) ELF=$(abspath $(IMAGE).elf) \
+	$(MAKE) \
+		-C $(NPC_HOME) \
+		run \
+		IMAGE=$(abspath $(IMAGE).bin) \
+		ELF=$(abspath $(IMAGE).elf) \
 		LOG=$(shell dirname $(IMAGE).elf)/$(NAME)-npc-log.txt \
 		BATCH=$(BATCH)
 
