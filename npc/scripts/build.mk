@@ -22,14 +22,15 @@ lint:
 verilate: $(VSRCS) $(SIM_CSRCS)
 	$(info $(RED)verilate...$(RESET))
 	@mkdir -p $(VERI_OUTPUT)
-	@verilator --top-module $(TOP)\
+	@verilator \
+		--top-module $(TOP)\
 		-Wall --trace-fst --x-assign 0 --x-initial 0\
-		-CFLAGS "-O3 -g $(SIM_CSRCS_INCLUDE) $(SIM_CFLAGS) -Wno-write-strings" \
-		-LDFLAGS "$(SIM_CSRCS_LIBS)" \
 		-cc $(VSRCS)\
 		-I$(WORK_DIR)/vinc\
-		--exe $(SIM_CSRCS)\
-		--Mdir $(VERI_OUTPUT)
+		--Mdir $(VERI_OUTPUT) \
+		-CFLAGS "-O3 -g $(SIM_CSRCS_INCLUDE) $(SIM_CFLAGS) -Wno-write-strings" \
+		-LDFLAGS "$(SIM_CSRCS_LIBS)" \
+		--exe $(SIM_CSRCS)
 
 
 .DEFAULT_GOAL = app

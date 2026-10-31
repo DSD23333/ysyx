@@ -1,42 +1,37 @@
 module top(
-    clk, reset,
-    PC,
-	inst,
-    registers
+    input clk,
+    input reset,
+
+    output wire [31:0] PC,
+    output wire [31:0] inst,
+    output wire [31:0] registers [31:0]
 );
-    input clk;
-    input reset;
 
-
-
-// ==============================
     wire [31:0] Addr_rst = 32'h80000000;
     wire [31:0] NextPC;
 
-    output wire [31:0] PC;
-    PC pc(
-        .PC(PC),
-
+    PC_Reg i_PC_Reg(
         .clk(clk),
         .rst(reset),
         .Addr_rst(Addr_rst),
-        .NextPC(NextPC)
+        .NextPC(NextPC),
+
+        .PC(PC)
     );
 
-    output wire [31:0] inst;
-    Rom my_rom(
+    Rom i_Rom(
         .rst(reset),
         .Addr_rst(Addr_rst),
         .PC(PC),
+
         .inst(inst)
     );
 
 
     wire [2:0] ExtOP;
-    wire       RegWr;
-    wire [1:0] DatatoReg;
-    wire       MemWr;
-    wire [2:0] MemOP;
+
+    wire       RegWr; wire [1:0] DatatoReg;
+    wire       MemWr; wire [2:0] MemOP;
 
     wire       ALUAsrc;
     wire [1:0] ALUBsrc;
@@ -44,31 +39,25 @@ module top(
 
     wire [2:0] Branch;
 
-    wire       CsrWr;
-    wire [3:0] CSR_ALUctr;
+    wire       CsrWr; wire [3:0] CSR_ALUctr;
 	wire [3:0] w_trap;
-
 
     Decoder i_Decoder(
 		.inst(inst),
 
         .ExtOP(ExtOP),
-        .DatatoReg(DatatoReg),
 
-        .RegWr(RegWr),
-        .CsrWr(CsrWr),
-        .MemWr(MemWr),
+        .RegWr(RegWr), .DatatoReg(DatatoReg),
+        .MemWr(MemWr), .MemOP(MemOP),
 
-        .MemOP(MemOP),
         .ALUAsrc(ALUAsrc),
         .ALUBsrc(ALUBsrc),
         .ALUctr(ALUctr),
 
-		.CSR_ALUctr(CSR_ALUctr),
-		.trap (w_trap),
+        .Branch(Branch),
 
-
-        .Branch(Branch)
+        .CsrWr(CsrWr), .CSR_ALUctr(CSR_ALUctr),
+		.trap (w_trap)
     );
 
     wire [31:0] imm;
@@ -84,7 +73,6 @@ module top(
     wire [31:0] rs1;
     wire [31:0] rs2;
 
-    output wire [31:0] registers [31:0];
     Reg_file reg_file(
         .clk(clk),
         .rst(reset),
@@ -114,7 +102,8 @@ module top(
 
 		.trap      (w_trap),
 		.trap_pc   (PC),
-		.trap_cause(32'hb), // FIXME: this is hardcode
+		.trap_cause(32'hb), // FIXME: this is hardcode for ecall
+
 		.csr  (w_csr),      // port driven by addr
 		.w_mtvec (w_mtvec), // port not driven by addr
 		.w_mepc  (w_mepc )  // port not driven by addr
@@ -150,7 +139,7 @@ module top(
     wire [0:0] Less;
     wire [0:0] Zero;
     wire [31:0] Result;
-    ALU alu(
+    ALU i_ALU(
         .ALUctr(ALUctr),
         .A(ALU_A),
         .B(ALU_B),
@@ -171,7 +160,7 @@ module top(
         .PCBsrc(PCBsrc)
     );
 
-    PC_Gen pc_gen(
+    PC_Gen i_PC_Gen(
         .PCAsrc(PCAsrc), .PCBsrc(PCBsrc),
 
         .imm(imm),
@@ -186,7 +175,7 @@ module top(
     );
 
     wire [31:0] ram_data;
-    Ram my_ram(
+    Ram i_Ram(
         .clk(clk),
         .WrEn(MemWr),
         .MemOP(MemOP),
@@ -196,7 +185,7 @@ module top(
         .DataOut(ram_data)
     );
 
-    Mux_BusW mux_busw(
+    Mux_BusW i_Mux_BusW(
         .Alu_res(Result),
         .ram_data(ram_data),
 		.csr_data(w_csr),

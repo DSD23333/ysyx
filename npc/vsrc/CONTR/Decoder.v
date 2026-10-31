@@ -92,7 +92,7 @@ module Decoder (
                     3'b111:  ALUctr = `AND;
                     3'b001:  ALUctr = `SHIFT_L;
                     3'b101:  ALUctr = (func7_5) ? `ARITH_R : `LOGIC_R; // srai / srli
-                    default: ALUctr = `ADD;
+                    default:;
                 endcase
             end
 
@@ -114,7 +114,7 @@ module Decoder (
                     3'b101: ALUctr  = (func7_5) ? `ARITH_R : `LOGIC_R; // sra / srl
                     3'b110: ALUctr  = `OR;
                     3'b111: ALUctr  = `AND;
-                    default: ALUctr = `ADD;
+                    default:;
                 endcase
             end
 
@@ -153,7 +153,7 @@ module Decoder (
                     3'b101: begin Branch = `bbig;  ALUctr = `LESS_S; end 
                     3'b110: begin Branch = `bless; ALUctr = `LESS_U; end 
                     3'b111: begin Branch = `bbig;  ALUctr = `LESS_U; end 
-                    default: begin Branch = `branch_normal; ALUctr = `ADD; end
+                    default:;
                 endcase
             end
 
@@ -174,7 +174,7 @@ module Decoder (
                     3'b010: MemOP = `len_W;  // lw
                     3'b100: MemOP = `len_BU; // lbu
                     3'b101: MemOP = `len_HU; // lhu
-                    default: MemOP = `len_W;
+                    default:;
                 endcase
             end
 
@@ -192,7 +192,7 @@ module Decoder (
                     3'b000: MemOP = `len_B; // sb
                     3'b001: MemOP = `len_H; // sh
                     3'b010: MemOP = `len_W; // sw
-                    default: MemOP = `len_W;
+                    default:;
                 endcase
 
             end
@@ -201,22 +201,20 @@ module Decoder (
             // ecall & ebreak (11100)
             // -------------------------------------------------------------
             5'b11100: begin
-				if (inst[31: 7] == 0) begin // ecall
-					trap = `ECALL_INT;
-				end
-				else if (inst[31: 7] == 6307840) begin // mret
-					trap = `MRET_INT;
-				end
-				else if (inst[31: 7] == 8192) begin // ebreak
-                	Esystem(8'h02);
-				end
-				else begin
-					case (func3)
-						3'b001:begin DatatoReg = `CSR; RegWr = `WRITE; CsrWr = `WRITE; CSR_ALUctr = `CSR_ALU_A ; end // CSRRW
-						3'b010:begin DatatoReg = `CSR; RegWr = `WRITE; CsrWr = `WRITE; CSR_ALUctr = `CSR_ALU_OR; end // CSRRS
-						default:;
-					endcase
-				end
+				case(inst[31: 7])
+					25'd0      : begin trap = `ECALL_INT; end // ecall
+					25'd6307840: begin trap = `MRET_INT;  end // mret
+					25'd8192   : begin Esystem(8'h02);    end // ebreak
+
+					// CSRXX operation
+					default: begin
+						case (func3)
+							3'b001:begin DatatoReg = `CSR; RegWr = `WRITE; CsrWr = `WRITE; CSR_ALUctr = `CSR_ALU_A ; end // CSRRW
+							3'b010:begin DatatoReg = `CSR; RegWr = `WRITE; CsrWr = `WRITE; CSR_ALUctr = `CSR_ALU_OR; end // CSRRS
+							default:;
+						endcase
+					end
+				endcase
             end
 
             default:;

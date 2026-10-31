@@ -1,4 +1,4 @@
-module PC(
+module PC_Reg(
     input             clk,
     input             rst,
     input      [31:0] Addr_rst,
