@@ -157,7 +157,7 @@ module top(
 
         .Less(Less),
         .Zero(Zero),
-        .ALUout(Result)
+        .Result(Result)
     );
 
     wire [0:0] PCAsrc;

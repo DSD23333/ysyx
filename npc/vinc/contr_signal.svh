@@ -30,21 +30,24 @@
 `define FOUR 2'b10
 
 // NOTE: ALUctr
-`define ADD        4'b0000
+`define ADD        4'b0000 //0
 `define SUB        4'b1000
 
-`define SHIFT_L    4'b0001
+`define SHIFT_L    4'b0001 //1
 
-`define LESS_S     4'b0010
+`define LESS_S     4'b0010 //2
 `define LESS_U     4'b1010
 
-`define B          4'b0011
-`define XOR        4'b0100
-`define LOGIC_R    4'b0101
+`define B          4'b0011 //3
+
+`define XOR        4'b0100 //4
+
+`define LOGIC_R    4'b0101 //5
 `define ARITH_R    4'b1101
 
-`define OR         4'b0110
-`define AND        4'b0111
+`define OR         4'b0110 //6
+
+`define AND        4'b0111 //7
 
 // NOTE: CSR_ALUctr
 `define CSR_ALU_A          4'b0000
@@ -66,7 +69,6 @@
 `define MRET_INT  4'b0010
 
 
-
 // NOTE: DatetoReg
 `define ALU        2'b00
 `define MEM        2'b01
@@ -75,9 +77,6 @@
 // NOTE: common write en
 `define WRITE     1'b1
 `define NOT_WRITE 1'b0
-
-
-// NOTE: for system flag
 
 
 
