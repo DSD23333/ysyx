@@ -1,3 +1,4 @@
+`include "contr_signal.svh"
 module CSR (
 	input clk,
 	input reset,
@@ -5,7 +6,9 @@ module CSR (
 	input CsrWr,
 	input [31: 0] data,
 
-	output reg [31:0] csr
+	output reg [31: 0] csr,
+	output wire[31: 0] w_mtvec,
+	output wire[31: 0] w_mepc
 );
 
 
@@ -16,26 +19,26 @@ reg [31: 0] mepc   ;
 reg [31: 0] mcause ;
 reg [31: 0] mtvec  ;
 
+assign w_mtvec = mtvec;
+assign w_mepc  = mepc;
 
 // read
 always_comb begin
-	csr = 0;
-	case (addr)
-		12'hB00: csr = mcycle[31: 0];
-		12'hB80: csr = mcycle[63:32];
-		12'hF11: csr = 32'h79737978   ; // vendorid
-		12'hF12: csr = 32'd26080252   ; // archid
-		12'h300: csr = mstatus        ;
-		12'h341: csr = mepc           ;
-		12'h342: csr = mcause         ;
-		12'h305: csr = mtvec          ;
-		default:;
-	endcase
+    case (addr)
+        `CSR_ADDR_MCYCLE:    csr = mcycle[31:0];
+        `CSR_ADDR_MCYCLEH:   csr = mcycle[63:32];
+        `CSR_ADDR_MVENDORID: csr = 32'h79737978;
+        `CSR_ADDR_MARCHID:   csr = 32'd26080252;
+        `CSR_ADDR_MSTATUS:   csr = mstatus;
+        `CSR_ADDR_MEPC:      csr = mepc;
+        `CSR_ADDR_MCAUSE:    csr = mcause;
+        `CSR_ADDR_MTVEC:     csr = mtvec;
+        default:             csr = 32'h0;
+    endcase
 end
 
 // write
 always_ff @(posedge clk) begin
-	// FIXME: add more reset for csr
 	if(reset) begin
 		mcycle <= 0;
 		mstatus<= 32'h1800;
@@ -45,10 +48,10 @@ always_ff @(posedge clk) begin
 
 	if(CsrWr) begin
 		case (addr) 
-			12'h300: mstatus <= data;
-			12'h341: mepc    <= data;
-			12'h342: mcause  <= data;
-			12'h305: mtvec   <= data;
+			`CSR_ADDR_MSTATUS: mstatus <= data;
+			`CSR_ADDR_MEPC:    mepc    <= data;
+			`CSR_ADDR_MCAUSE:  mcause  <= data;
+			`CSR_ADDR_MTVEC:   mtvec   <= data;
 			default:;
 		endcase
 	end

@@ -3,6 +3,7 @@ module Branch_Cond(
     input      [2:0] Branch,
     input      [0:0] Zero,
     input      [0:0] Less,
+
     output reg [0:0] PCAsrc,
     output reg [0:0] PCBsrc
 );

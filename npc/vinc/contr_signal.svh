@@ -49,11 +49,33 @@
 // NOTE: CSR_ALUctr
 `define CSR_ALU_A          4'b0000
 `define CSR_ALU_OR         4'b0001
+`define CSR_ALU_PC         4'b0010
+
+// NOTE: CSR_addr_src
+`define CSR_ADDR_USE_INST      4'b0000
+`define CSR_ADDR_USE_MEPC      4'b0001
+
+// NOTE: csr addr
+`define CSR_ADDR_MCYCLE        12'hB00  // mcycle[31:0]
+`define CSR_ADDR_MCYCLEH       12'hB80  // mcycle[63:32]
+`define CSR_ADDR_MVENDORID     12'hF11  // vendorid:
+`define CSR_ADDR_MARCHID       12'hF12  // archid:  
+`define CSR_ADDR_MSTATUS       12'h300  // mstatus
+`define CSR_ADDR_MTVEC         12'h305  // mtvec
+`define CSR_ADDR_MEPC          12'h341  // mepc
+`define CSR_ADDR_MCAUSE        12'h342  // mcause
+
+// NOTE: ecall
+`define NOCSR_INT 2'b00
+`define ECALL_INT 2'b01
+`define MRET_INT  2'b10
+
+
 
 // NOTE: DatetoReg
-`define ALU        2'd0
-`define MEM        2'd1
-`define CSR        2'd2
+`define ALU        2'b00
+`define MEM        2'b01
+`define CSR        2'b10
 
 // NOTE: common write en
 `define WRITE     1'b1

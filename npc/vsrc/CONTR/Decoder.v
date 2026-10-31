@@ -9,7 +9,6 @@ module Decoder (
     output reg  [2:0] ExtOP,
     output reg  [1:0] DatatoReg,
 
-    output reg        CsrWr,
     output reg        RegWr,
     output reg        MemWr,
     output reg  [2:0] MemOP,
@@ -18,12 +17,12 @@ module Decoder (
     output reg  [1:0] ALUBsrc,
     output reg  [3:0] ALUctr,
 
-    output reg  [3:0] CSR_ALUctr,
-
     output reg  [2:0] Branch,
-    
-    // for ecall and ebreak
-    output reg  [7:0] Eflag
+
+    output reg        CsrWr,
+    output reg  [3:0] CSR_ALUctr,
+    output reg  [3:0] CSR_addr_sel,
+	output reg  [1:0] csr_jump
 );
 
     wire [4:0] op     ;
@@ -35,22 +34,27 @@ module Decoder (
 	assign func7_5 = inst[30];
 
     always @(*) begin
-        // every time init with default to avoid latch
-		// this consider as nop which just goto pc + 4
+		// NOTE: this is the default signal, always remember them in mind!!
         ExtOP     = `immI;           // immI
-        DatatoReg = `ALU;            // choose ALU res
+
         RegWr     = `NOT_WRITE;      // not write
+        DatatoReg = `ALU;            // choose ALU res
+
         MemWr     = `NOT_WRITE;      // not write
-		CsrWr     = `NOT_WRITE;
         MemOP     = `len_W;          // load word
+
+        Branch    = `branch_normal;  // PC + 4
 
         ALUAsrc   = `RS1;
         ALUBsrc   = `RS2;
         ALUctr    = `ADD;
 
-        Branch    = `branch_normal;  // PC + 4
+		CsrWr        = `NOT_WRITE;
+		CSR_addr_sel = `CSR_ADDR_USE_INST;
+		CSR_ALUctr   = `CSR_ALU_A;
+		csr_jump     = `NOCSR_INT;
+		// NOTE: this is the default signal, always remember them in mind!!
 
-        Eflag     = 8'h00;
 
         case (op)
             // -------------------------------------------------------------
@@ -199,11 +203,17 @@ module Decoder (
             // ecall & ebreak (11100)
             // -------------------------------------------------------------
             5'b11100: begin
-				if (inst[31: 7] == 0) begin
-                    Eflag = 8'h01; Esystem(Eflag); // ecall
+				if (inst[31: 7] == 0) begin // ecall
+					CSR_addr_sel = `CSR_ADDR_USE_MEPC;
+					CSR_ALUctr   = `CSR_ALU_PC;
+					CsrWr        = `WRITE;
+					csr_jump     = `ECALL_INT;
 				end
-				else if (inst[31: 7] == 8192) begin
-                	Eflag = 8'h02; Esystem(Eflag); // ebreak
+				else if (inst[31: 7] == 6307840) begin // mret
+					csr_jump     = `MRET_INT;
+				end
+				else if (inst[31: 7] == 8192) begin // ebreak
+                	Esystem(8'h02);
 				end
 				else begin
 					case (func3)
@@ -214,10 +224,7 @@ module Decoder (
 				end
             end
 
-            default: begin
-				// do nothing, since we avoid latch at the begining of this
-				// case blk
-            end
+            default:;
         endcase
     end
 

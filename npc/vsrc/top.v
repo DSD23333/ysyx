@@ -33,22 +33,22 @@ module top(
 
 
     wire [2:0] ExtOP;
-    wire [1:0] DatatoReg;
     wire       RegWr;
-    wire       CsrWr;
+    wire [1:0] DatatoReg;
     wire       MemWr;
     wire [2:0] MemOP;
 
     wire       ALUAsrc;
     wire [1:0] ALUBsrc;
     wire [3:0] ALUctr;
-    wire [3:0] CSR_ALUctr;
 
     wire [2:0] Branch;
 
-    /* verilator lint_off UNUSEDSIGNAL */
-    wire [7:0] Eflag;
-    /* verilator lint_on UNUSEDSIGNAL */
+    wire       CsrWr;
+    wire [3:0] CSR_ALUctr;
+    wire [3:0] CSR_addr_sel;
+	wire [1:0] w_csr_jump;
+
 
     Decoder i_Decoder(
 		.inst(inst),
@@ -64,12 +64,13 @@ module top(
         .ALUAsrc(ALUAsrc),
         .ALUBsrc(ALUBsrc),
         .ALUctr(ALUctr),
+
 		.CSR_ALUctr(CSR_ALUctr),
+		.CSR_addr_sel(CSR_addr_sel),
+		.csr_jump (w_csr_jump),
 
 
-        .Branch(Branch),
-
-        .Eflag(Eflag)
+        .Branch(Branch)
     );
 
     wire [31:0] imm;
@@ -101,27 +102,37 @@ module top(
     );
 
 
-    /* verilator lint_off UNUSEDSIGNAL */
 	wire [31:0] w_csr;
-    /* verilator lint_on UNUSEDSIGNAL */
 	wire [31: 0] w_CSR_ALU_res;
+	wire [11: 0] w_CSR_addr;
+	wire [31: 0] w_mtvec;
+	wire [31: 0] w_mepc;
 
 	CSR i_CSR (
 		.clk  (clk),
 		.reset(reset),
-		.addr (inst[31:20]),
+		.addr (w_CSR_addr),
 		.CsrWr(CsrWr),
 		.data (w_CSR_ALU_res),
 
-		.csr  (w_csr)
+		.csr  (w_csr),      // port driven by addr
+		.w_mtvec (w_mtvec), // port not driven by addr
+		.w_mepc  (w_mepc )  // port not driven by addr
 	);
 
 	CSR_ALU i_CSR_ALU (
 		.CSR_ALUctr(CSR_ALUctr),
-		.A          (rs1),
-		.B          (w_csr),
+		.rs1       (rs1),
+		.csr       (w_csr),
+		.PC        (PC),
 
 		.result     (w_CSR_ALU_res)
+	);
+	CSR_addr_MUX i_CSR_addr_MUX (
+		.CSR_addr_sel(CSR_addr_sel),
+		.inst31_20   (inst[31:20]),
+
+		.CSR_addr    (w_CSR_addr)
 	);
 
 
@@ -168,11 +179,15 @@ module top(
     );
 
     PC_Gen pc_gen(
-        .PCAsrc(PCAsrc),
-        .PCBsrc(PCBsrc),
+        .PCAsrc(PCAsrc), .PCBsrc(PCBsrc),
+
         .imm(imm),
         .rs1(rs1),
         .PC(PC),
+
+		.mtvec(w_mtvec),
+		.mepc (w_mepc),
+		.csr_jump(w_csr_jump),
 
         .NextPC(NextPC)
     );
