@@ -15,13 +15,8 @@ endif
 config ISA
   string
   default "riscv32" if ISA_riscv && !RV64
-  default "riscv64" if ISA_riscv &&  RV64
   default "none"
 
-config ISA64
-  depends on ISA_riscv && RV64
-  bool
-  default y
 # ISA relate ================================END
 
 
@@ -95,11 +90,10 @@ menuconfig DTRACE
   bool "DTRACE"
   default n
 
-menuconfig DEAD_LOOP_CAP
-    depends on TRACE && !DEVICE
-	bool "DEAD_LOOP_CAP"
-	default n
 # TRACE ============================================================END
+
+
+
 
 
 
@@ -108,6 +102,9 @@ menuconfig DIFFTEST
   bool "DIFFTEST"
   default n
 # DIFFTEST =========================================================END
+
+
+
 
 # DEVICE ============================================================
 source "src/device/Kconfig"

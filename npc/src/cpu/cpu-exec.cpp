@@ -30,7 +30,6 @@ void sim_init() {
     top = new Vtop;
     contextp->traceEverOn(true);
     top->trace(tfp, 0);
-	//FIXME: when batch
     tfp->open("dump.fst");
 
 
@@ -101,13 +100,13 @@ void cpu_exec(uint64_t n){
         case NPC_END: case NPC_ABORT: case NPC_QUIT:
             printf("Program execution has ended. To restart the program, exit NPC and run again.\n");
             return;
-        default: npc_state.state = NPC_RUNNING; // if stop set running
+        default: npc_state.state = NPC_RUNNING; // if stop set running again
     }
 
     execute(n);
 
     switch (npc_state.state) {
-        case NPC_STOP: printf("watchpoint may update, or we enter a dead loop, plz check\n"); break;
+        case NPC_STOP: printf("watchpoint may update, plz check\n"); break;
         case NPC_RUNNING: npc_state.state = NPC_STOP; break;
 
         case NPC_END: case NPC_ABORT:

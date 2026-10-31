@@ -8,7 +8,7 @@
 #include <host/cc_info.h>
 
 extern Vtop* top;
-static uint8_t rom[CONFIG_MSIZE] __attribute((aligned(4096))) = {0};
+static uint8_t rom [CONFIG_MSIZE] __attribute((aligned(4096))) = {0};
 static uint8_t pmem[CONFIG_MSIZE] __attribute((aligned(4096))) = {0};
 
 static long bin_read(char *filename, uint8_t *mem){
@@ -19,13 +19,11 @@ static long bin_read(char *filename, uint8_t *mem){
     fseek(f, 0, SEEK_SET);
     if(size > CONFIG_MSIZE){
         printf("buf too small\n");
-        fclose(f);
         assert(0);
     }
     size_t read_size = fread(mem, 1, size, f);
     if(read_size != size){
         printf("error in bin reading\n");
-        fclose(f);
         assert(0);
     }
     fclose(f);
@@ -40,16 +38,13 @@ long load_img(char *filename){
 	return size;
 }
 
-
-
-
 uint8_t* guest_to_host(uint32_t paddr) { return pmem + paddr - CONFIG_MBASE; }
 paddr_t  host_to_guest(uint8_t *haddr) { return haddr - pmem + CONFIG_MBASE; }
 
 
 uint32_t rom_read(uint32_t Addr){
-    Addr -= CONFIG_MBASE; // note: 7 zero here
-    if((uint32_t)Addr > CONFIG_MSIZE){ // note: 6 zero here
+    Addr -= CONFIG_MBASE;
+    if((uint32_t)Addr > CONFIG_MSIZE){
         return 0;
     }
 
@@ -70,11 +65,11 @@ static void out_of_bound(paddr_t addr) {
 
 
 static word_t pmem_read(paddr_t addr, int len) {
-  word_t ret = host_read(guest_to_host(addr), len);
-  return ret;
+	word_t ret = host_read(guest_to_host(addr), len);
+	return ret;
 }
 static void pmem_write(paddr_t addr, int len, word_t data) {
-  host_write(guest_to_host(addr), len, data);
+	host_write(guest_to_host(addr), len, data);
 }
 
 word_t paddr_read(paddr_t addr, int len) {
@@ -90,7 +85,7 @@ void paddr_write(paddr_t addr, int len, word_t data) {
 }
 
 
-//NOTE: use top->pc here
+//NOTE: this is comb logic in RTL, so we need range checker
 word_t DPI_paddr_read(paddr_t addr, int len) {
 	if(BITS(top->inst, 6, 0) == 0b0000011){
 		return paddr_read(addr, len);
