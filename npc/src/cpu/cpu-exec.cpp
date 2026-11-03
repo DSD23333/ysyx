@@ -33,12 +33,18 @@ void sim_init() {
     top->trace(tfp, 0);
     tfp->open("dump.fst");
 
-
-    // do some reset work
+    // init clk
     top->clk = 1;
+
+	// init the debug port
+	top->debug_pc_en = 0;
+	top->debug_clk   = 0;
+	top->debug_pc    = -1;
+
     top->reset = 1;
     for (int i = 2; i > 0; i--) {exec_once();}
     top->reset = 0;
+
 	IFDEF(CONFIG_DIFFTEST, update_cpu_state());
     Log("sim init done");
 }
@@ -67,24 +73,23 @@ static void trace(){
 	IFDEF(CONFIG_FTRACE, ftrace());
 }
 
+void signal_spread_force(){
+	top->debug_pc_en = 1;
+	top->debug_clk   = 1;
+
+	// if that is not PC-modify debug operation
+	if(top->debug_pc == -1){
+		top->debug_pc = top->PC;
+	}
+
+	top->eval();
+
+	top->debug_pc_en = 0;
+	top->debug_clk   = 0;
+	top->debug_pc    = -1;
+}
+
 void exec_once(){
-	if (top->PC == 0x80000008) {
-        top->debug_pc = 0x80000078;
-        top->debug_pc_en = 1;
-
-        top->debug_clk = 0;
-        top->eval();
-
-        top->debug_clk = 1;
-        top->eval();
-
-        top->debug_pc_en = 0;
-        top->eval();
-
-        top->debug_clk = 0;
-        top->eval();
-    }
-
 	// OLD PC
 	eval_and_step();
 
@@ -92,7 +97,7 @@ void exec_once(){
     eval_and_step();
 
     top->clk = 1;
-	top->eval(); // write new data, new PC (and spread the signal,decode, ALU src...)
+	top->eval(); // write new data, new PC (and spread the signal,decode, ALU-res ramdata...)
 	// NEW PC
 }
 

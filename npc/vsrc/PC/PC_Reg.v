@@ -11,13 +11,15 @@ module PC_Reg(
 );
 
     always @(posedge clk or posedge debug_clk) begin
-        if(rst) begin
+        if(clk && rst) begin
             PC <= Addr_rst;
         end
-		else if(debug_pc_en) begin
+
+		else if(debug_clk && debug_pc_en) begin
 			PC <= debug_pc;
 		end
-        else begin
+
+        else if(clk && !debug_clk && !debug_pc_en)begin
             PC <= NextPC;
         end
     end
