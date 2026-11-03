@@ -5,7 +5,6 @@
 #include <device/device.h>
 #include <memory/paddr.h>
 #include <device/mmio.h>
-#include <host/cc_info.h>
 
 extern Vtop* top;
 static uint8_t rom [CONFIG_MSIZE] __attribute((aligned(4096))) = {0};

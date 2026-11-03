@@ -3,8 +3,6 @@
 #include <memory/paddr.h>
 #include <memory/vaddr.h>
 #include <device/map.h>
-#include <host/cc_info.h>
-// #include <monitor/sdb/trace.h>
 extern Vtop* top;
 
 #define IO_SPACE_MAX (32 * 1024 * 1024)
@@ -28,7 +26,8 @@ static void check_bound(IOMap *map, paddr_t addr) {
     } else {
         Assert(addr <= map->high && addr >= map->low,
             "address (" FMT_PADDR ") is out of bound {%s} [" FMT_PADDR ", " FMT_PADDR "] at pc = " FMT_WORD,
-            addr, map->name, map->low, map->high, cc_info.PC);
+			// FIXME: top->PC
+            addr, map->name, map->low, map->high, top->PC);
     }
 }
 

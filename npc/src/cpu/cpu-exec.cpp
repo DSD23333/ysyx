@@ -1,17 +1,12 @@
 #include "Vtop.h"
 #include "verilated.h"
 #include "verilated_fst_c.h"
-#include "Vtop___024root.h"
-
 
 #include <common.h>
 #include <host/npc-state.h>
-#include <host/cc_info.h>
 #include <host/difftest.h>
 
 #include <memory/paddr.h>
-#include <monitor/watchpoint.h>
-#include <monitor/trace.h>
 
 // ================  verilator setting  ==================
 VerilatedContext* contextp = NULL;
@@ -58,21 +53,6 @@ void sim_exit() {
 }
 // ================  verilator setting end  ===============
 
-static void check_wp(){
-    int flag = update_wp();
-    if(flag){
-        if(npc_state.state != NPC_END && npc_state.state != NPC_ABORT){
-            npc_state.state = NPC_STOP;
-        }
-    }
-}
-
-static void trace(){
-	IFDEF(CONFIG_ITRACE, itrace());
-	IFDEF(CONFIG_MTRACE, mtrace());
-	IFDEF(CONFIG_FTRACE, ftrace());
-}
-
 void signal_spread_force(){
 	top->debug_pc_en = 1;
 	top->debug_clk   = 1;
@@ -101,20 +81,17 @@ void exec_once(){
 	// NEW PC
 }
 
-extern info cc_info;
 static void execute(uint64_t n){
     for (uint64_t i = n; i > 0; i --) {
 
         exec_once();
 
 		IFDEF(CONFIG_DIFFTEST,   update_cpu_state());
-		difftest_step(cc_info.PC, top->PC);
-		IFDEF(CONFIG_WATCHPOINT, check_wp());
-		IFDEF(CONFIG_TRACE,      trace());
+		// FIXME:
+		// difftest_step(cc_info.PC, top->PC);
         if (npc_state.state != NPC_RUNNING){return;} 
     }
 }
-static void statistic(){}
 
 void cpu_exec(uint64_t n){
 
@@ -137,6 +114,6 @@ void cpu_exec(uint64_t n){
                 (npc_state.halt_ret == 0 ? GREEN "HIT GOOD TRAP" RESET : RED "HIT BAD TRAP" RESET)),
                 npc_state.halt_pc);
         // fall through
-        case NPC_QUIT: statistic();
+        case NPC_QUIT:;
     }
 }

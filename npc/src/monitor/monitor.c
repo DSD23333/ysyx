@@ -50,12 +50,11 @@ void init_monitor(int argc, char *argv[]) {
 	sim_init(); // cpu_state will init for difftest_init
 
 	IFDEF(CONFIG_LOG,      load_log(log_file));
-	IFDEF(CONFIG_FTRACE,   load_elf(elf_file));
-	IFDEF(CONFIG_TRACE,	   init_disasm());
 	IFDEF(CONFIG_DIFFTEST, init_difftest(diff_so_file, img_size, difftest_port));
 	IFDEF(CONFIG_DEVICE, init_device());
 
 	init_sdb();
+	// init_gdb
 
 	Log("welcome to NPC");
 }
