@@ -1,6 +1,7 @@
 #include "Vtop.h"
 #include "verilated.h"
 #include "verilated_fst_c.h"
+#include "Vtop___024root.h"
 
 
 #include <common.h>
@@ -17,7 +18,7 @@ VerilatedContext* contextp = NULL;
 VerilatedFstC* tfp = NULL;
 Vtop* top; // make this available to hostcall
 
-static void step_and_dump_wave() {
+static void eval_and_step() {
     top->eval();
     contextp->timeInc(1);
 
@@ -42,7 +43,7 @@ void sim_init() {
     Log("sim init done");
 }
 void sim_exit() {
-    step_and_dump_wave();
+    eval_and_step();
     tfp->close();
     delete top;
     delete tfp;
@@ -68,14 +69,13 @@ static void trace(){
 
 void exec_once(){
 	// OLD PC
-    contextp->timeInc(1);
-    IFDEF(CONFIG_DUMP_WAVE, tfp->dump(contextp->time()));
+	eval_and_step();
 
     top->clk = 0;
-    step_and_dump_wave();
+    eval_and_step();
 
     top->clk = 1;
-	top->eval(); // write new data, and spread the signal(new PC inst decode, data read).
+	top->eval(); // write new data, new PC (and spread the signal,decode, ALU src...)
 	// NEW PC
 }
 
