@@ -68,6 +68,23 @@ static void trace(){
 }
 
 void exec_once(){
+	if (top->PC == 0x80000008) {
+        top->debug_pc = 0x80000078;
+        top->debug_pc_en = 1;
+
+        top->debug_clk = 0;
+        top->eval();
+
+        top->debug_clk = 1;
+        top->eval();
+
+        top->debug_pc_en = 0;
+        top->eval();
+
+        top->debug_clk = 0;
+        top->eval();
+    }
+
 	// OLD PC
 	eval_and_step();
 

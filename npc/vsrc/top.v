@@ -4,7 +4,11 @@ module top(
 
     output wire [31:0] PC,
     output wire [31:0] inst,
-    output wire [31:0] registers [31:0]
+    output wire [31:0] registers [31:0],
+
+	input debug_clk,
+	input debug_pc_en,
+	input [31: 0]debug_pc
 );
 
     wire [31:0] Addr_rst = 32'h80000000;
@@ -16,7 +20,10 @@ module top(
         .Addr_rst(Addr_rst),
         .NextPC(NextPC),
 
-        .PC(PC)
+        .PC(PC),
+		.debug_clk(debug_clk),
+		.debug_pc_en(debug_pc_en),
+		.debug_pc(debug_pc)
     );
 
     Rom i_Rom(
