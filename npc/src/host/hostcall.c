@@ -3,7 +3,6 @@
 
 #include <host/npc-state.h>
 
-
 extern Vtop* top;
 enum {ECALL=1, EBREAK};
 

@@ -1,3 +1,5 @@
+// NOTE: this is old code for npc device
+
 #include <common.h>
 #include MUXDEF(CONFIG_TIMER_GETTIMEOFDAY, <sys/time.h>, <time.h>)
 

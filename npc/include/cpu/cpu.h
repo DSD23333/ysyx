@@ -4,6 +4,7 @@
 #include <stdint.h>
 
 void cpu_exec(uint64_t n);
+void signal_spread_force();
 
 void sim_init();
 void sim_exit();
