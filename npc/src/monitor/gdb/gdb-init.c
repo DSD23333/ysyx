@@ -64,7 +64,6 @@ static int npc_write_mem(void *args, size_t addr, size_t len, void *val)
     return 0;
 }
 
-// TODO:
 static gdb_action_t npc_cont(void *args)
 {
 	refresh_bp_slot();
@@ -72,7 +71,6 @@ static gdb_action_t npc_cont(void *args)
     return ACT_RESUME;
 }
 
-// TODO:
 static gdb_action_t npc_stepi(void *args){
 	refresh_bp_slot();
 	cpu_exec(1);

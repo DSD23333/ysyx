@@ -1,4 +1,4 @@
-menu "ISA-dependent Options for riscv"
+menu "RV opt"
 
 config RVE
   bool "Use E extension"

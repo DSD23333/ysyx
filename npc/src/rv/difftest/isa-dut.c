@@ -1,7 +1,7 @@
 // NOTE: this file name used to be "dut.c" which is the same with the one in host
 // and this casused ld error 
 
-#include <isa.h>
+#include <isa/isa.h>
 #include <common.h>
 #include <host/difftest.h>
 

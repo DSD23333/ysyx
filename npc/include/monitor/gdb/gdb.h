@@ -6,6 +6,7 @@
 
 typedef struct {
 	bool     en;
+	// bp_type_t type;
 	uint32_t addr;
 	uint32_t old_inst;
 } bp_t;
@@ -14,6 +15,19 @@ bool set_soft_bp(uint32_t addr);
 bp_t* is_bp(uint32_t addr);
 void reset_old_inst(bp_t *bp);
 void refresh_bp_slot();
+
+
+
+
+typedef struct {
+	bool en;
+	bp_type_t type;
+	uint32_t addr;
+	size_t   len;
+} wp_t ;
+
+
+
 
 
 int  init_gdb(char* com);

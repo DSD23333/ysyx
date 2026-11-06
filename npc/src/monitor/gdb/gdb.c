@@ -53,10 +53,31 @@ void refresh_bp_slot(){
 }
 
 
+
+static inline void npc_check_wp(struct emu *emu,
+                                uint64_t addr,
+                                size_t len,
+                                bool is_write)
+{
+    // if (!emu->wp_is_set)
+    //     return;
+    // if (emu->wp_type == WP_WRITE && !is_write)
+    //     return;
+    // if (emu->wp_type == WP_READ && is_write)
+    //     return;
+    // if (addr < emu->wp_addr + emu->wp_len && emu->wp_addr < addr + len)
+    //     emu->wp_hit = true;
+}
+
+
+
+
 void gdb_mainloop(){
     if (!gdbstub_run(&gdbstub, NULL)) {
         Log("Fail to run in debug mode.\n");
     }
+
     gdbstub_close(&gdbstub);
+	sim_exit();
 	return;
 };

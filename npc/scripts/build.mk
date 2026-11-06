@@ -10,7 +10,7 @@ VSRCS = $(shell find $(WORK_DIR)/vsrc -name "*.v" -o -name "*.sv")
 
 SIM_CSRCS             += $(shell find $(WORK_DIR)/src -name "*.c" -or -name "*.cpp")
 SIM_CSRCS_INCLUDE     += -I $(WORK_DIR)/include
-SIM_CSRCS_INCLUDE     += -I $(NPC_HOME)/src/isa/$(GUEST_ISA)/include
+SIM_CSRCS_INCLUDE     += -I $(NPC_HOME)/src/rv/include
 SIM_CSRCS_INCLUDE     += -I $(MINI_STUB_HOME)/include
 
 # decide lib and flag

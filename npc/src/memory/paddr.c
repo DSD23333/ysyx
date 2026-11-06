@@ -2,7 +2,6 @@
 #include <Vtop.h>
 
 #include <common.h>
-#include <device/device.h>
 #include <memory/paddr.h>
 #include <device/mmio.h>
 
@@ -38,6 +37,11 @@ long load_img(char *filename){
 uint8_t* guest_to_host(uint32_t paddr) { return pmem + paddr - CONFIG_MBASE; }
 paddr_t  host_to_guest(uint8_t *haddr) { return haddr - pmem + CONFIG_MBASE; }
 
+static void out_of_bound(paddr_t addr) {
+	panic("address = " FMT_PADDR " is out of bound of pmem [" FMT_PADDR ", " FMT_PADDR "] at pc = " FMT_WORD,
+    	addr, PMEM_LEFT, PMEM_RIGHT, top->PC);
+}
+
 uint32_t __inst_read(uint32_t Addr){
     Addr -= CONFIG_MBASE;
     if((uint32_t)Addr > CONFIG_MSIZE){
@@ -52,16 +56,11 @@ uint32_t __inst_read(uint32_t Addr){
     return inst;
 }
 
+// NOTE: for DPI
 uint32_t inst_read(uint32_t Addr){
 	return __inst_read(Addr);
 }
 
-
-
-static void out_of_bound(paddr_t addr) {
-	panic("address = " FMT_PADDR " is out of bound of pmem [" FMT_PADDR ", " FMT_PADDR "] at pc = " FMT_WORD,
-    	addr, PMEM_LEFT, PMEM_RIGHT, top->PC);
-}
 
 
 // NOTE:
@@ -75,14 +74,21 @@ static void pmem_write(paddr_t addr, int len, word_t data) {
 }
 
 word_t paddr_read(paddr_t addr, int len) {
-    if (likely(in_pmem(addr))) return pmem_read(addr, len);
+
+	if (likely(in_pmem(addr))){
+		return pmem_read(addr, len);
+	}
+
     return mmio_read(addr, len);
     out_of_bound(addr);
     return 0;
 }
 
 void paddr_write(paddr_t addr, int len, word_t data) {
-    if (likely(in_pmem(addr))) { pmem_write(addr, len, data); return; }
+    if (likely(in_pmem(addr))) {
+		pmem_write(addr, len, data);
+		return;
+	}
     mmio_write(addr, len, data);
 }
 

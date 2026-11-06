@@ -1,6 +1,6 @@
 #include "Vtop.h"
 #include <common.h>
-#include <isa.h>
+#include <isa/isa.h>
 
 extern Vtop *top;
 
