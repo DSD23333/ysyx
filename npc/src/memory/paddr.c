@@ -96,3 +96,14 @@ word_t DPI_paddr_read(paddr_t addr, int len) {
 void DPI_paddr_write(paddr_t addr, int len, word_t data) {
 	paddr_write(addr, len, data);
 }
+
+
+// NOTE: this is for gdb read/write mem
+void debug_mem_read(size_t addr, size_t len, void* val){
+	addr -= CONFIG_MBASE;
+    memcpy(val, pmem + addr, len);
+}
+void debug_mem_write(size_t addr, size_t len, void* val){
+	addr -= CONFIG_MBASE;
+    memcpy(pmem + addr, val, len);
+}

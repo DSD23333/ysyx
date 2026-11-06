@@ -37,9 +37,10 @@ static inline bool in_pmem(paddr_t addr) {
 uint8_t* guest_to_host(uint32_t addr);
 paddr_t  host_to_guest(uint8_t *haddr);
 
-
 word_t paddr_read(paddr_t addr, int len);
 void   paddr_write(paddr_t addr, int len, word_t data);
 
+void debug_mem_read(size_t addr, size_t len, void* val);
+void debug_mem_write(size_t addr, size_t len, void* val);
 
 #endif

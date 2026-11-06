@@ -32,14 +32,19 @@ void sim_init() {
     top->clk = 1;
 
 	// init the debug port
-	top->debug_pc_en = 0;
 	top->debug_clk   = 0;
+	top->debug_pc_en = 0;
 	top->debug_pc    = -1;
+	top->debug_reg_en  = 0;
+	top->debug_reg_idx = -1;
+	top->debug_reg     = -1;
+
 
     top->reset = 1;
     for (int i = 2; i > 0; i--) {exec_once();}
     top->reset = 0;
 
+	// FIXME:
 	IFDEF(CONFIG_DIFFTEST, update_cpu_state());
     Log("sim init done");
 }

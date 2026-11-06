@@ -8,7 +8,11 @@ module top(
 
 	input debug_clk,
 	input debug_pc_en,
-	input [31: 0]debug_pc
+	input [31: 0] debug_pc,
+
+	input debug_reg_en,
+	input [31: 0] debug_reg_idx,
+	input [31: 0] debug_reg
 );
 
     wire [31:0] Addr_rst = 32'h80000000;
@@ -91,7 +95,12 @@ module top(
 
         .busA(rs1),
         .busB(rs2),
-        .registers(registers)
+        .registers(registers),
+
+		.debug_clk(debug_clk),
+		.debug_reg_en(debug_reg_en),
+		.debug_reg_idx(debug_reg_idx),
+		.debug_reg(debug_reg)
     );
 
 
