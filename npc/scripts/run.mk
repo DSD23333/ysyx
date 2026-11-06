@@ -27,6 +27,7 @@ RISCV_GDB = gdb-multiarch
 run-remote-gdb: $(ELF)
 	$(RISCV_GDB) \
 		-ex "file $(ELF)" \
+		-ex "set osabi none" \
 		-ex "set debug remote 1" \
 		-ex "target remote $(GDBSTUB_COMM)"
 

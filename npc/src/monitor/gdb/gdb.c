@@ -1,11 +1,46 @@
 #include <common.h>
 #include <monitor/gdb/gdb.h>
-#include <host/npc-state.h>
+#include <memory/paddr.h>
+#include <cpu/cpu.h>
 
 extern gdbstub_t gdbstub;
 
+#define BP_NUM_MAX 16
 
-// TODO: bp(ebreak pool)
+bp_t bp_slot[BP_NUM_MAX] = {0};
+
+bool set_soft_bp(uint32_t addr){
+	for(int i = 0; i < BP_NUM_MAX; i++){
+		if( bp_slot[i].en == 1 && addr == bp_slot[i].addr){
+			return 0; // fail, this addr bp already there
+		}
+	}
+	for(int i = 0; i < BP_NUM_MAX; i++){
+		if( bp_slot[i].en == 0){
+			bp_slot[i].en = 1;
+			bp_slot[i].addr = addr;
+			bp_slot[i].old_inst = __inst_read(addr);
+			paddr_write(addr, 4 , 0x00100073); // insert ebreak
+			return 1; // success
+		}
+	}
+	return 0; // fail
+}
+
+bp_t* is_bp(uint32_t addr){
+	for(int i = 0; i < BP_NUM_MAX; i++){
+		if(bp_slot[i].en == 1 && bp_slot[i].addr == addr){
+			return &(bp_slot[i]);
+		}
+	}
+	return NULL; // find no match bp
+}
+
+void reset_old_inst(bp_t *bp){
+	paddr_write(bp->addr, 4, bp->old_inst);
+	signal_spread_force();
+}
+
 
 void gdb_mainloop(){
     if (!gdbstub_run(&gdbstub, NULL)) {

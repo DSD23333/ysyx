@@ -6,6 +6,7 @@ extern Vtop* top;
 #include <reg/reg.h>
 #include <memory/paddr.h>
 #include <host/npc-state.h>
+#include <monitor/gdb/gdb.h>
 
 gdbstub_t gdbstub = {0};
 arch_info_t arch_info = {
@@ -63,47 +64,74 @@ static int npc_write_mem(void *args, size_t addr, size_t len, void *val)
     return 0;
 }
 
-static gdb_action_t npc_stepi(void *args)
+// TODO:
+static gdb_action_t npc_cont(void *args)
 {
-    // emu->wp_hit = false; TODO: reset the possible bp wp trigger cond
+	cpu_exec(-1);
+    return ACT_RESUME;
+}
+
+// TODO:
+static gdb_action_t npc_stepi(void *args){
+	printf(" hi i step\n");
 	cpu_exec(1);
     return ACT_RESUME;
 }
 
 static int emu_set_bp(void *args, size_t addr, size_t len, bp_type_t type)
 {
-    struct emu *emu = (struct emu *) args;
-
+	printf(" hi i set a bp at 0x%08x \n", (uint32_t)addr);
     switch (type) {
     case BP_SOFTWARE:
     case BP_HARDWARE:
+		if(!set_soft_bp(addr)){
+			return EBUSY;
+		}
         return 0;
-	// TODO: case of wp
+		// TODO:
+    case WP_WRITE:
+    case WP_READ:
+    case WP_ACCESS:
+		return 0;
     default:
         return ENOTSUP;
     }
 }
-// TODO:
+static int npc_del_bp(void *args, size_t addr, size_t len, bp_type_t type)
+{
+	printf(" hi i del a bp at 0x%8x \n", (uint32_t)addr);
+    bp_t *bp = is_bp(addr);
+
+    if (bp == NULL) {
+        return ENOENT;
+    }
+
+    bp->en = 0;
+
+    return 0;
+}
+
 static bool npc_wp_hit(void *args, size_t *addr, bp_type_t *type)
 {
+	// TODO:
     return false;
 }
 static void npc_on_interrupt(void *args)
 {
-	set_npc_state(NPC_STOP, top->PC, 0);
+	set_npc_state(NPC_STOP, top->PC, top->registers[10]);
 }
 
 
 
 struct target_ops emu_ops = {
-    .cont          = NULL,
+    .cont          = npc_cont,
     .stepi         = npc_stepi,
     .get_reg_bytes = npc_get_reg_bytes,
     .read_reg      = npc_read_reg,
-    .write_reg     = npc_read_reg,
+    .write_reg     = npc_write_reg,
     .read_mem      = npc_read_mem,
     .write_mem     = npc_write_mem,
-    .set_bp        = NULL,
+    .set_bp        = emu_set_bp,
     .del_bp        = NULL,
     .wp_hit        = npc_wp_hit,
     .on_interrupt  = npc_on_interrupt,

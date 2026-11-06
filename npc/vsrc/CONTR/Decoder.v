@@ -204,7 +204,7 @@ module Decoder (
 				case(inst[31: 7])
 					25'd0      : begin trap = `ECALL_INT; end // ecall
 					25'd6307840: begin trap = `MRET_INT;  end // mret
-					25'd8192   : begin Esystem(8'h02);    end // ebreak
+					25'd8192   : begin host_ebreak;    end // ebreak
 
 					// CSRXX operation
 					default: begin
@@ -224,4 +224,4 @@ module Decoder (
 endmodule
 
 // DPI here
-import "DPI-C" function void Esystem (input byte Eflag);
+import "DPI-C" function void host_ebreak ();

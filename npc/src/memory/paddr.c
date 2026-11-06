@@ -7,7 +7,6 @@
 #include <device/mmio.h>
 
 extern Vtop* top;
-static uint8_t rom [CONFIG_MSIZE] __attribute((aligned(4096))) = {0};
 static uint8_t pmem[CONFIG_MSIZE] __attribute((aligned(4096))) = {0};
 
 static long bin_read(char *filename, uint8_t *mem){
@@ -31,7 +30,6 @@ static long bin_read(char *filename, uint8_t *mem){
 
 long load_img(char *filename){
 	long size = 0;
-    size = bin_read(filename, rom);
     size = bin_read(filename, pmem);
     Log("load img [%s] done", filename);
 	return size;
@@ -40,19 +38,22 @@ long load_img(char *filename){
 uint8_t* guest_to_host(uint32_t paddr) { return pmem + paddr - CONFIG_MBASE; }
 paddr_t  host_to_guest(uint8_t *haddr) { return haddr - pmem + CONFIG_MBASE; }
 
-
-uint32_t rom_read(uint32_t Addr){
+uint32_t __inst_read(uint32_t Addr){
     Addr -= CONFIG_MBASE;
     if((uint32_t)Addr > CONFIG_MSIZE){
         return 0;
     }
 
     uint32_t inst = 0;
-        inst += (uint32_t)rom[Addr + 0] << 0;
-        inst += (uint32_t)rom[Addr + 1] << 8;
-        inst += (uint32_t)rom[Addr + 2] << 16;
-        inst += (uint32_t)rom[Addr + 3] << 24;
+        inst += (uint32_t)pmem[Addr + 0] << 0;
+        inst += (uint32_t)pmem[Addr + 1] << 8;
+        inst += (uint32_t)pmem[Addr + 2] << 16;
+        inst += (uint32_t)pmem[Addr + 3] << 24;
     return inst;
+}
+
+uint32_t inst_read(uint32_t Addr){
+	return __inst_read(Addr);
 }
 
 
@@ -63,10 +64,12 @@ static void out_of_bound(paddr_t addr) {
 }
 
 
+// NOTE:
 static word_t pmem_read(paddr_t addr, int len) {
 	word_t ret = host_read(guest_to_host(addr), len);
 	return ret;
 }
+
 static void pmem_write(paddr_t addr, int len, word_t data) {
 	host_write(guest_to_host(addr), len, data);
 }
