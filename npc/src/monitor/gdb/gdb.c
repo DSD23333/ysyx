@@ -21,6 +21,8 @@ bool set_soft_bp(uint32_t addr){
 			bp_slot[i].addr = addr;
 			bp_slot[i].old_inst = __inst_read(addr);
 			paddr_write(addr, 4 , 0x00100073); // insert ebreak
+
+			signal_spread_force();
 			return 1; // success
 		}
 	}
@@ -39,6 +41,15 @@ bp_t* is_bp(uint32_t addr){
 void reset_old_inst(bp_t *bp){
 	paddr_write(bp->addr, 4, bp->old_inst);
 	signal_spread_force();
+}
+
+// insert ebreak again since hostcall may replace it with original inst
+void refresh_bp_slot(){
+	for(int i = 0; i < BP_NUM_MAX; i++){
+		if(bp_slot[i].en == 1)
+			paddr_write(bp_slot[i].addr, 4 , 0x00100073); 
+			// NOTE: do not signal_spread_force here !
+	}
 }
 
 

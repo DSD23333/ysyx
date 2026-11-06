@@ -10,10 +10,10 @@ typedef struct {
 	uint32_t old_inst;
 } bp_t;
 
-
 bool set_soft_bp(uint32_t addr);
 bp_t* is_bp(uint32_t addr);
 void reset_old_inst(bp_t *bp);
+void refresh_bp_slot();
 
 
 int  init_gdb(char* com);

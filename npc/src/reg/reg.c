@@ -1,7 +1,7 @@
 #include <Vtop.h>
 #include <cpu/cpu.h>
 
-// TODO: provide info for gdb
+// TODO: provide info for gdb to cover the reg value when debuging
 extern Vtop* top;
 
 void debug_write_pc(uint32_t data){

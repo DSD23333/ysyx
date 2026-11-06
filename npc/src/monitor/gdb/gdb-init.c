@@ -67,20 +67,20 @@ static int npc_write_mem(void *args, size_t addr, size_t len, void *val)
 // TODO:
 static gdb_action_t npc_cont(void *args)
 {
+	refresh_bp_slot();
 	cpu_exec(-1);
     return ACT_RESUME;
 }
 
 // TODO:
 static gdb_action_t npc_stepi(void *args){
-	printf(" hi i step\n");
+	refresh_bp_slot();
 	cpu_exec(1);
     return ACT_RESUME;
 }
 
-static int emu_set_bp(void *args, size_t addr, size_t len, bp_type_t type)
+static int npc_set_bp(void *args, size_t addr, size_t len, bp_type_t type)
 {
-	printf(" hi i set a bp at 0x%08x \n", (uint32_t)addr);
     switch (type) {
     case BP_SOFTWARE:
     case BP_HARDWARE:
@@ -99,21 +99,24 @@ static int emu_set_bp(void *args, size_t addr, size_t len, bp_type_t type)
 }
 static int npc_del_bp(void *args, size_t addr, size_t len, bp_type_t type)
 {
-	printf(" hi i del a bp at 0x%8x \n", (uint32_t)addr);
+	if (type != BP_SOFTWARE)
+        return ENOTSUP;
+
     bp_t *bp = is_bp(addr);
 
-    if (bp == NULL) {
+    if (bp == NULL)
         return ENOENT;
-    }
+
+    reset_old_inst(bp); // this is necessary
 
     bp->en = 0;
 
     return 0;
 }
 
+// TODO:
 static bool npc_wp_hit(void *args, size_t *addr, bp_type_t *type)
 {
-	// TODO:
     return false;
 }
 static void npc_on_interrupt(void *args)
@@ -131,8 +134,8 @@ struct target_ops emu_ops = {
     .write_reg     = npc_write_reg,
     .read_mem      = npc_read_mem,
     .write_mem     = npc_write_mem,
-    .set_bp        = emu_set_bp,
-    .del_bp        = NULL,
+    .set_bp        = npc_set_bp,
+    .del_bp        = npc_del_bp,
     .wp_hit        = npc_wp_hit,
     .on_interrupt  = npc_on_interrupt,
 };
