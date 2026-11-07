@@ -1,4 +1,5 @@
 #include <common.h>
+#include <Vtop.h>
 #include <monitor/gdb/gdb.h>
 #include <memory/paddr.h>
 #include <cpu/cpu.h>
@@ -6,6 +7,7 @@
 extern gdbstub_t gdbstub;
 
 #define BP_NUM_MAX 16
+#define WP_NUM_MAX 16
 
 bp_t bp_slot[BP_NUM_MAX] = {0};
 
@@ -53,21 +55,67 @@ void refresh_bp_slot(){
 }
 
 
+wp_t wp_slot[WP_NUM_MAX] = {0};
 
-static inline void npc_check_wp(struct emu *emu,
-                                uint64_t addr,
-                                size_t len,
-                                bool is_write)
-{
-    // if (!emu->wp_is_set)
-    //     return;
-    // if (emu->wp_type == WP_WRITE && !is_write)
-    //     return;
-    // if (emu->wp_type == WP_READ && is_write)
-    //     return;
-    // if (addr < emu->wp_addr + emu->wp_len && emu->wp_addr < addr + len)
-    //     emu->wp_hit = true;
+bool set_wp(uint32_t addr, size_t len, bp_type_t type){
+	for(int i = 0; i < WP_NUM_MAX; i++){
+		if( wp_slot[i].en  == 0){
+			wp_slot[i].en   = 1;
+			wp_slot[i].addr = addr;
+			wp_slot[i].len  = len;
+			wp_slot[i].type = type;
+
+
+			return 1; // success
+		}
+	}
+	return 0; // fail
 }
+
+bool check_wp( uint32_t addr, size_t len, bool is_write)
+{
+	int i;
+	for(i = 0; i < WP_NUM_MAX; i++){
+		wp_t wp = wp_slot[i];
+		if(wp_slot[i].en == 1  && wp_slot[i].addr == addr){
+			extern Vtop *top;
+			printf("check addr %x is_write%d now pc is%x now clk%d \n", addr, is_write, top->PC, top->clk);
+			goto check;
+		}
+	}
+	return 0;
+
+check:
+
+    if (wp_slot[i].type == WP_WRITE && !is_write)
+        return 0;
+    if (wp_slot[i].type == WP_READ && is_write)
+        return 0;
+	if (addr < wp_slot[i].addr + wp_slot[i].len && wp_slot[i].addr < addr + len){
+		wp_slot[i].last_hit = 1;
+	}
+	return 1;
+}
+
+// find the last one that hit
+wp_t *find_wp(){
+	for(int i = 0; i < WP_NUM_MAX; i++){
+		if(wp_slot[i].en == 1  && wp_slot[i].last_hit == 1){
+			return &(wp_slot[i]);
+		}
+	}
+	return NULL;
+}
+
+void del_wp(uint32_t addr){
+	for(int i = 0; i < WP_NUM_MAX; i++){
+		if( wp_slot[i].addr  == addr){
+			wp_slot[i].en     = 0;
+		}
+	}
+}
+
+
 
 
 

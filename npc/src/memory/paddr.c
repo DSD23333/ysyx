@@ -4,6 +4,8 @@
 #include <common.h>
 #include <memory/paddr.h>
 #include <device/mmio.h>
+#include <monitor/gdb/gdb.h>
+#include <host/npc-state.h>
 
 extern Vtop* top;
 static uint8_t pmem[CONFIG_MSIZE] __attribute((aligned(4096))) = {0};
@@ -63,7 +65,7 @@ uint32_t inst_read(uint32_t Addr){
 
 
 
-// NOTE:
+// NOTE: main mem access
 static word_t pmem_read(paddr_t addr, int len) {
 	word_t ret = host_read(guest_to_host(addr), len);
 	return ret;
@@ -73,6 +75,7 @@ static void pmem_write(paddr_t addr, int len, word_t data) {
 	host_write(guest_to_host(addr), len, data);
 }
 
+// NOTE: main mem + device-map access
 word_t paddr_read(paddr_t addr, int len) {
 
 	if (likely(in_pmem(addr))){
@@ -81,7 +84,6 @@ word_t paddr_read(paddr_t addr, int len) {
 
     return mmio_read(addr, len);
     out_of_bound(addr);
-    return 0;
 }
 
 void paddr_write(paddr_t addr, int len, word_t data) {
@@ -94,8 +96,12 @@ void paddr_write(paddr_t addr, int len, word_t data) {
 
 
 //NOTE: this is comb logic in RTL, so we need range checker
+//FIXME: do this check in RTL code
 word_t DPI_paddr_read(paddr_t addr, int len) {
 	if(BITS(top->inst, 6, 0) == 0b0000011){
+		if(check_wp(addr, len, false)){
+			set_npc_state(NPC_STOP, top->PC, top->registers[10]);
+		}
 		return paddr_read(addr, len);
 	}
 	else {
@@ -103,6 +109,9 @@ word_t DPI_paddr_read(paddr_t addr, int len) {
 	}
 }
 void DPI_paddr_write(paddr_t addr, int len, word_t data) {
+	if(check_wp(addr, len, true)){
+		set_npc_state(NPC_STOP, top->PC, top->registers[10]);
+	}
 	paddr_write(addr, len, data);
 }
 

@@ -86,36 +86,50 @@ static int npc_set_bp(void *args, size_t addr, size_t len, bp_type_t type)
 			return EBUSY;
 		}
         return 0;
-		// TODO:
     case WP_WRITE:
     case WP_READ:
     case WP_ACCESS:
+        if (len == 0 || addr + len > CONFIG_MBASE + CONFIG_MSIZE)
+            return EFAULT;
+		if(!set_wp(addr, len, type))
+			return EBUSY;
 		return 0;
     default:
         return ENOTSUP;
     }
 }
+
 static int npc_del_bp(void *args, size_t addr, size_t len, bp_type_t type)
 {
-	if (type != BP_SOFTWARE)
-        return ENOTSUP;
+	bp_t *bp = is_bp(addr);
 
-    bp_t *bp = is_bp(addr);
-
-    if (bp == NULL)
-        return ENOENT;
-
-    reset_old_inst(bp); // this is necessary
-
-    bp->en = 0;
-
-    return 0;
+    switch (type) {
+    	case BP_SOFTWARE:
+    	case BP_HARDWARE:
+			if (bp == NULL) return ENOENT;
+			reset_old_inst(bp); // this is necessary
+			bp->en = 0;
+    		return 0;
+    	case WP_WRITE:
+    	case WP_READ:
+    	case WP_ACCESS:
+			del_wp(addr);
+    	    return 0;
+    	default:
+    	    return ENOTSUP;
+    }
 }
 
-// TODO:
 static bool npc_wp_hit(void *args, size_t *addr, bp_type_t *type)
 {
-    return false;
+	wp_t *wp = find_wp();
+	if(wp != NULL){
+		wp->last_hit = 0;
+		*addr = wp->addr;
+		*type = wp->type;
+    	return true;
+	}
+	return false;
 }
 static void npc_on_interrupt(void *args)
 {
