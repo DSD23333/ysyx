@@ -10,6 +10,7 @@ void debug_write_pc(uint32_t data){
 	top->debug_clk   = 1;
 	
 	top->eval();
+
 	top->debug_clk   = 0;
 	top->debug_pc    = -1;
 	top->debug_pc_en = 0;

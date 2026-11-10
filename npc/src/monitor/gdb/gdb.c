@@ -24,7 +24,7 @@ bool set_soft_bp(uint32_t addr){
 			bp_slot[i].old_inst = __inst_read(addr);
 			paddr_write(addr, 4 , 0x00100073); // insert ebreak
 
-			// signal_spread_force();
+			signal_spread_force();
 			return 1; // success
 		}
 	}

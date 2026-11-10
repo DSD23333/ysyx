@@ -74,6 +74,8 @@ void signal_spread_force(){
 	top->debug_pc_en = 0;
 	top->debug_clk   = 0;
 	top->debug_pc    = -1;
+
+	top->eval(); // this is improtant
 }
 
 
