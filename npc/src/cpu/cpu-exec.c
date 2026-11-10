@@ -15,10 +15,12 @@ Vtop* top; // make this available to hostcall
 
 static void eval_and_step() {
     top->eval();
+
     contextp->timeInc(1);
 
     IFDEF(CONFIG_DUMP_WAVE, tfp->dump(contextp->time()));
 }
+
 void exec_once();
 void sim_init() {
     contextp = new VerilatedContext;
@@ -29,7 +31,8 @@ void sim_init() {
     tfp->open("dump.fst");
 
     // init clk
-    top->clk = 1;
+    // top->clk = 1;
+    top->clk = 0;
 
 	// init the debug port
 	top->debug_clk   = 0;
@@ -49,7 +52,6 @@ void sim_init() {
     Log("sim init done");
 }
 void sim_exit() {
-    eval_and_step();
     tfp->close();
     delete top;
     delete tfp;
@@ -74,17 +76,15 @@ void signal_spread_force(){
 	top->debug_pc    = -1;
 }
 
-void exec_once(){
-	// OLD PC
-	eval_and_step();
 
+void exec_once() {
     top->clk = 0;
     eval_and_step();
 
     top->clk = 1;
-	top->eval(); // write new data, new PC (and spread the signal,decode, ALU-res ramdata...)
-	// NEW PC
+    eval_and_step();
 }
+
 
 static void execute(uint64_t n){
     for (uint64_t i = n; i > 0; i --) {
@@ -111,7 +111,7 @@ void cpu_exec(uint64_t n){
     execute(n);
 
     switch (npc_state.state) {
-        case NPC_STOP: printf("NPC stop\n"); break;
+        case NPC_STOP: printf("NPC stop at[0x%08x]\n", top->PC); break;
         case NPC_RUNNING: npc_state.state = NPC_STOP; break;
 
         case NPC_END: case NPC_ABORT:

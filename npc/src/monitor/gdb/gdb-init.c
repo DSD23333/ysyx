@@ -64,15 +64,16 @@ static int npc_write_mem(void *args, size_t addr, size_t len, void *val)
     return 0;
 }
 
+// FIXME:
 static gdb_action_t npc_cont(void *args)
 {
-	refresh_bp_slot();
+
 	cpu_exec(-1);
     return ACT_RESUME;
 }
 
 static gdb_action_t npc_stepi(void *args){
-	refresh_bp_slot();
+
 	cpu_exec(1);
     return ACT_RESUME;
 }
@@ -89,11 +90,11 @@ static int npc_set_bp(void *args, size_t addr, size_t len, bp_type_t type)
     case WP_WRITE:
     case WP_READ:
     case WP_ACCESS:
-        if (len == 0 || addr + len > CONFIG_MBASE + CONFIG_MSIZE)
-            return EFAULT;
-		if(!set_wp(addr, len, type))
-			return EBUSY;
-		return 0;
+		//       if (len == 0 || addr + len > CONFIG_MBASE + CONFIG_MSIZE)
+		//           return EFAULT;
+		// if(!set_wp(addr, len, type))
+		// 	return EBUSY;
+		// return 0;
     default:
         return ENOTSUP;
     }
@@ -113,8 +114,8 @@ static int npc_del_bp(void *args, size_t addr, size_t len, bp_type_t type)
     	case WP_WRITE:
     	case WP_READ:
     	case WP_ACCESS:
-			del_wp(addr);
-    	    return 0;
+			// del_wp(addr);
+			//  	    return 0;
     	default:
     	    return ENOTSUP;
     }
@@ -122,11 +123,10 @@ static int npc_del_bp(void *args, size_t addr, size_t len, bp_type_t type)
 
 static bool npc_wp_hit(void *args, size_t *addr, bp_type_t *type)
 {
-	wp_t *wp = find_wp();
-	if(wp != NULL){
-		wp->last_hit = 0;
-		*addr = wp->addr;
-		*type = wp->type;
+	extern wp_t *wp_hit_last_time;
+	if(wp_hit_last_time != NULL){
+		*addr = wp_hit_last_time->addr;
+		*type = wp_hit_last_time->type;
     	return true;
 	}
 	return false;

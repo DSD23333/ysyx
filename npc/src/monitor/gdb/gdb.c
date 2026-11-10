@@ -24,7 +24,7 @@ bool set_soft_bp(uint32_t addr){
 			bp_slot[i].old_inst = __inst_read(addr);
 			paddr_write(addr, 4 , 0x00100073); // insert ebreak
 
-			signal_spread_force();
+			// signal_spread_force();
 			return 1; // success
 		}
 	}
@@ -72,6 +72,7 @@ bool set_wp(uint32_t addr, size_t len, bp_type_t type){
 	return 0; // fail
 }
 
+wp_t *wp_hit_last_time = NULL;
 bool check_wp( uint32_t addr, size_t len, bool is_write)
 {
 	int i;
@@ -92,20 +93,11 @@ check:
     if (wp_slot[i].type == WP_READ && is_write)
         return 0;
 	if (addr < wp_slot[i].addr + wp_slot[i].len && wp_slot[i].addr < addr + len){
-		wp_slot[i].last_hit = 1;
+		wp_hit_last_time = &(wp_slot[i]);
 	}
 	return 1;
 }
 
-// find the last one that hit
-wp_t *find_wp(){
-	for(int i = 0; i < WP_NUM_MAX; i++){
-		if(wp_slot[i].en == 1  && wp_slot[i].last_hit == 1){
-			return &(wp_slot[i]);
-		}
-	}
-	return NULL;
-}
 
 void del_wp(uint32_t addr){
 	for(int i = 0; i < WP_NUM_MAX; i++){

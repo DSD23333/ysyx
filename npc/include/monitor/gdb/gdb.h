@@ -24,12 +24,9 @@ typedef struct {
 	bp_type_t type;
 	uint32_t  addr;
 	size_t    len;
-
-	bool      last_hit;
 } wp_t ;
 bool set_wp(uint32_t addr, size_t len, bp_type_t type);
 bool check_wp( uint32_t addr, size_t len, bool is_write);
-wp_t *find_wp();
 void del_wp(uint32_t addr);
 
 

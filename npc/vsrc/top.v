@@ -71,6 +71,12 @@ module top(
 		.trap (w_trap)
     );
 
+	hostcall i_hostcall (
+		.clk (clk),
+		.trap(w_trap),
+		.pc(PC)
+	);
+
     wire [31:0] imm;
     Imm_Gen imm_gen(
         .inst(inst[31:7]),

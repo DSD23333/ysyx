@@ -64,9 +64,10 @@
 `define CSR_ADDR_MCAUSE        12'h342  // mcause
 
 // NOTE: trap
-`define NO_TRAP   4'b0000
-`define ECALL_INT 4'b0001
-`define MRET_INT  4'b0010
+`define NO_TRAP    4'b0000
+`define ECALL_INT  4'b0001
+`define MRET_INT   4'b0010
+`define EBREAK_INT 4'b0011
 
 
 // NOTE: DatetoReg
