@@ -6,6 +6,7 @@
 extern Vtop* top;
 bp_t *last_bp = NULL;
 
+// ebreak_pc is pass in DPI
 void host_ebreak(uint32_t ebreak_pc){
     if(top->reset == 0) {
 		last_bp = is_bp(ebreak_pc);

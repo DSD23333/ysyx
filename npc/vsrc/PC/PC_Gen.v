@@ -20,9 +20,10 @@ module PC_Gen(
 
 always_comb begin
 	case (trap)
-		`ECALL_INT: NextPC = mtvec;
-		`MRET_INT:  NextPC = mepc;
-		default:    NextPC = (PCAsrc ? imm : 32'd4) + (PCBsrc ? rs1 : PC);
+		`EBREAK_INT: NextPC = PC;
+		`ECALL_INT : NextPC = mtvec;
+		`MRET_INT  : NextPC = mepc;
+		default:     NextPC = (PCAsrc ? imm : 32'd4) + (PCBsrc ? rs1 : PC);
 	endcase
 end
 

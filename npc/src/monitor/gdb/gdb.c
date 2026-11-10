@@ -12,6 +12,8 @@ extern gdbstub_t gdbstub;
 bp_t bp_slot[BP_NUM_MAX] = {0};
 
 bool set_soft_bp(uint32_t addr){
+	printf(" set bp at [%x]\n", addr);
+
 	for(int i = 0; i < BP_NUM_MAX; i++){
 		if( bp_slot[i].en == 1 && addr == bp_slot[i].addr){
 			return 0; // fail, this addr bp already there
@@ -41,19 +43,10 @@ bp_t* is_bp(uint32_t addr){
 }
 
 void reset_old_inst(bp_t *bp){
+	printf(" reset old inst at [%x]\n", bp->addr);
 	paddr_write(bp->addr, 4, bp->old_inst);
 	signal_spread_force();
 }
-
-// insert ebreak again since hostcall may replace it with original inst
-void refresh_bp_slot(){
-	for(int i = 0; i < BP_NUM_MAX; i++){
-		if(bp_slot[i].en == 1)
-			paddr_write(bp_slot[i].addr, 4 , 0x00100073); 
-			// NOTE: do not signal_spread_force here !
-	}
-}
-
 
 wp_t wp_slot[WP_NUM_MAX] = {0};
 

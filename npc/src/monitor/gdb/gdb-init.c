@@ -64,7 +64,6 @@ static int npc_write_mem(void *args, size_t addr, size_t len, void *val)
     return 0;
 }
 
-// FIXME:
 static gdb_action_t npc_cont(void *args)
 {
 

@@ -15,7 +15,8 @@ void debug_write_pc(uint32_t data){
 	top->debug_pc    = -1;
 	top->debug_pc_en = 0;
 
-	signal_spread_force();
+	top->eval();
+
 }
 
 
@@ -32,5 +33,6 @@ void debug_write_reg(uint32_t data, uint32_t idx){
 	top->debug_reg_idx = -1;
 	top->debug_reg_en  = 0;
 
-	signal_spread_force();
+	top->eval();
+
 }

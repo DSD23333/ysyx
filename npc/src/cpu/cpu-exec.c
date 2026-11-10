@@ -4,9 +4,11 @@
 
 #include <common.h>
 #include <host/npc-state.h>
+#include <monitor/gdb/gdb.h>
 #include <host/difftest.h>
 
 #include <memory/paddr.h>
+#include <reg/reg.h>
 
 // ================  verilator setting  ==================
 VerilatedContext* contextp = NULL;
@@ -103,6 +105,8 @@ static void execute(uint64_t n){
 
 void cpu_exec(uint64_t n){
 
+	printf(" cpu exe \n");
+
     switch (npc_state.state) {
         case NPC_END: case NPC_ABORT: case NPC_QUIT:
             printf("Program execution has ended. To restart the program, exit NPC and run again.\n");
@@ -113,10 +117,19 @@ void cpu_exec(uint64_t n){
     execute(n);
 
     switch (npc_state.state) {
-        case NPC_STOP: printf("NPC stop at[0x%08x]\n", top->PC); break;
+		case NPC_STOP:
+			{
+				printf("NPC stop at[0x%08x]\n", npc_state.halt_pc);
+				extern bp_t *last_bp;
+				if(last_bp != NULL) {
+					last_bp = NULL; // reset 
+				}
+				break;
+			}
         case NPC_RUNNING: npc_state.state = NPC_STOP; break;
 
-        case NPC_END: case NPC_ABORT:
+        case NPC_END:
+		case NPC_ABORT:
             Log("npc: %s at pc = 0x%08x",
                 (npc_state.state == NPC_ABORT ? (RED "ABORT" RESET) :
                 (npc_state.halt_ret == 0 ? GREEN "HIT GOOD TRAP" RESET : RED "HIT BAD TRAP" RESET)),
