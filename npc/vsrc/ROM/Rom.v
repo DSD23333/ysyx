@@ -1,3 +1,6 @@
+// DPI here
+import "DPI-C" function int unsigned inst_read (input int unsigned Addr);
+
 module Rom(
     input             rst,
     input      [31:0] Addr_rst,
@@ -16,6 +19,4 @@ module Rom(
 
 endmodule
 
-// DPI here
-import "DPI-C" function int unsigned inst_read (input int unsigned Addr);
 

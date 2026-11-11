@@ -42,7 +42,7 @@ module top(
     wire [2:0] ExtOP;
 
     wire       RegWr; wire [1:0] DatatoReg;
-    wire       MemWr; wire [2:0] MemOP;
+    wire       MemWr; wire MemRe; wire [2:0] MemOP;
 
     wire       ALUAsrc;
     wire [1:0] ALUBsrc;
@@ -59,7 +59,7 @@ module top(
         .ExtOP(ExtOP),
 
         .RegWr(RegWr), .DatatoReg(DatatoReg),
-        .MemWr(MemWr), .MemOP(MemOP),
+        .MemWr(MemWr), .MemRe(MemRe), .MemOP(MemOP),
 
         .ALUAsrc(ALUAsrc),
         .ALUBsrc(ALUBsrc),
@@ -200,6 +200,7 @@ module top(
     Ram i_Ram(
         .clk(clk),
         .WrEn(MemWr),
+		.ReEn(MemRe),
         .MemOP(MemOP),
         .Addr(Result),
         .DataIn(rs2),

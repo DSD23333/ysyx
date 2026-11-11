@@ -119,11 +119,14 @@ void cpu_exec(uint64_t n){
     switch (npc_state.state) {
 		case NPC_STOP:
 			{
-				printf("NPC stop at[0x%08x]\n", npc_state.halt_pc);
+				printf("NPC stop at[0x%08x] fot bp or wp\n", npc_state.halt_pc);
+
+				// bp logic
 				extern bp_t *last_bp;
 				if(last_bp != NULL) {
 					last_bp = NULL; // reset 
 				}
+				// wp logic
 				break;
 			}
         case NPC_RUNNING: npc_state.state = NPC_STOP; break;

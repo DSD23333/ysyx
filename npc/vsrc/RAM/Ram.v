@@ -2,6 +2,7 @@
 module Ram (
     input             clk,
     input             WrEn,
+    input             ReEn,
     input      [2:0]  MemOP,
     input      [31:0] Addr,
     input      [31:0] DataIn,
@@ -9,6 +10,7 @@ module Ram (
 );
 
 
+	// NOTE: ram write
     always @(posedge clk) begin
 		if(WrEn) begin
 			case(MemOP)
@@ -27,35 +29,41 @@ module Ram (
     end
 
 
+	// NOTE: ram read
 	reg [31:0] tmp;
-    always @(*)begin
+    always_comb begin
 		tmp     = 0;
 		DataOut = 0;
-		case(MemOP)
-			`len_B: begin // lb
-				tmp = DPI_paddr_read(Addr, 1);
-				DataOut = {{24{tmp[7]}}, tmp[7:0]};
-			end
-			`len_H: begin // lh
-				tmp = DPI_paddr_read(Addr, 2);
-				DataOut = {{16{tmp[15]}}, tmp[15:0]};
-			end
-			`len_W: begin // lw
-				tmp = DPI_paddr_read(Addr, 4);
-				DataOut = tmp;
-			end
-			`len_BU: begin // lbu
-				tmp = DPI_paddr_read(Addr, 1);
-				DataOut = {24'd0, tmp[7:0]};
-			end
-			`len_HU: begin // lhu
-				tmp = DPI_paddr_read(Addr, 2);
-				DataOut = {16'd0, tmp[15:0]};
-			end
+		if ( ReEn == `READ ) begin
 
-			default: DataOut = 0;
-		endcase
-    end
+			case(MemOP)
+				`len_B: begin // lb
+					tmp = DPI_paddr_read(Addr, 1);
+					DataOut = {{24{tmp[7]}}, tmp[7:0]};
+				end
+				`len_H: begin // lh
+					tmp = DPI_paddr_read(Addr, 2);
+					DataOut = {{16{tmp[15]}}, tmp[15:0]};
+				end
+				`len_W: begin // lw
+					tmp = DPI_paddr_read(Addr, 4);
+					DataOut = tmp;
+				end
+				`len_BU: begin // lbu
+					tmp = DPI_paddr_read(Addr, 1);
+					DataOut = {24'd0, tmp[7:0]};
+				end
+				`len_HU: begin // lhu
+					tmp = DPI_paddr_read(Addr, 2);
+					DataOut = {16'd0, tmp[15:0]};
+				end
+
+				default: DataOut = 0;
+			endcase
+
+		end
+
+    end // always_comb
 
 endmodule
 

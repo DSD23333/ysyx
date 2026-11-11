@@ -122,10 +122,10 @@ static int npc_del_bp(void *args, size_t addr, size_t len, bp_type_t type)
 
 static bool npc_wp_hit(void *args, size_t *addr, bp_type_t *type)
 {
-	extern wp_t *wp_hit_last_time;
-	if(wp_hit_last_time != NULL){
-		*addr = wp_hit_last_time->addr;
-		*type = wp_hit_last_time->type;
+	extern wp_t *last_wp;
+	if(last_wp != NULL){
+		*addr = last_wp->addr;
+		*type = last_wp->type;
     	return true;
 	}
 	return false;

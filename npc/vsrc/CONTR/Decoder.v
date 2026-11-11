@@ -11,6 +11,7 @@ module Decoder (
 
     output reg        RegWr,
     output reg        MemWr,
+    output reg        MemRe,
     output reg  [2:0] MemOP,
 
     output reg        ALUAsrc,
@@ -40,6 +41,7 @@ module Decoder (
         DatatoReg = `ALU;            // choose ALU res
 
         MemWr     = `NOT_WRITE;      // not write
+		MemRe     = `NOT_READ;       // not read
         MemOP     = `len_W;          // load word
 
         Branch    = `branch_normal;  // PC + 4
@@ -161,8 +163,10 @@ module Decoder (
             // Load  (00000)
             // -------------------------------------------------------------
             5'b00000: begin
-                ExtOP     = `immI;
                 RegWr     = `WRITE;
+				MemRe     = `READ;
+
+                ExtOP     = `immI;
                 DatatoReg = `MEM;
                 ALUAsrc   = `RS1;
                 ALUBsrc   = `IMM;

@@ -79,5 +79,9 @@
 `define WRITE     1'b1
 `define NOT_WRITE 1'b0
 
+// NOTE: common read en ( for comb logic read )
+`define READ      1'b1
+`define NOT_READ  1'b0
+
 
 

@@ -4,7 +4,7 @@
 #include <monitor/gdb/gdb.h>
 
 extern Vtop* top;
-bp_t *last_bp = NULL;
+extern bp_t* last_bp;
 
 // ebreak_pc is pass in DPI
 void host_ebreak(uint32_t ebreak_pc){

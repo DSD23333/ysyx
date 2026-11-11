@@ -95,23 +95,11 @@ void paddr_write(paddr_t addr, int len, word_t data) {
 }
 
 
-//NOTE: this is comb logic in RTL, so we need range checker
-//FIXME: do this check in RTL code
+//NOTE: DPI wrapper
 word_t DPI_paddr_read(paddr_t addr, int len) {
-	if(BITS(top->inst, 6, 0) == 0b0000011){
-		if(check_wp(addr, len, false)){
-			npc_state.state = NPC_STOP;
-		}
-		return paddr_read(addr, len);
-	}
-	else {
-		return 0;
-	}
+	return paddr_read(addr, len);
 }
 void DPI_paddr_write(paddr_t addr, int len, word_t data) {
-	if(check_wp(addr, len, true)){
-		npc_state.state = NPC_STOP;
-	}
 	paddr_write(addr, len, data);
 }
 

@@ -5,11 +5,17 @@
 #include <cpu/cpu.h>
 
 extern gdbstub_t gdbstub;
+extern Vtop*     top;
 
 #define BP_NUM_MAX 16
 #define WP_NUM_MAX 16
 
+
+
+
+
 bp_t bp_slot[BP_NUM_MAX] = {0};
+bp_t *last_bp = NULL;
 
 bool set_soft_bp(uint32_t addr){
 	printf(" set bp at [%x]\n", addr);
@@ -48,7 +54,12 @@ void reset_old_inst(bp_t *bp){
 	signal_spread_force();
 }
 
+
+
+
+
 wp_t wp_slot[WP_NUM_MAX] = {0};
+wp_t *last_wp = NULL;
 
 bool set_wp(uint32_t addr, size_t len, bp_type_t type){
 	for(int i = 0; i < WP_NUM_MAX; i++){
@@ -58,35 +69,31 @@ bool set_wp(uint32_t addr, size_t len, bp_type_t type){
 			wp_slot[i].len  = len;
 			wp_slot[i].type = type;
 
-
 			return 1; // success
 		}
 	}
 	return 0; // fail
 }
 
-wp_t *wp_hit_last_time = NULL;
 bool check_wp( uint32_t addr, size_t len, bool is_write)
 {
 	int i;
 	for(i = 0; i < WP_NUM_MAX; i++){
 		wp_t wp = wp_slot[i];
 		if(wp_slot[i].en == 1  && wp_slot[i].addr == addr){
-			extern Vtop *top;
-			printf("check addr %x is_write%d now pc is%x now clk%d \n", addr, is_write, top->PC, top->clk);
 			goto check;
 		}
 	}
 	return 0;
 
-check:
+check: // wp type
 
     if (wp_slot[i].type == WP_WRITE && !is_write)
         return 0;
     if (wp_slot[i].type == WP_READ && is_write)
         return 0;
 	if (addr < wp_slot[i].addr + wp_slot[i].len && wp_slot[i].addr < addr + len){
-		wp_hit_last_time = &(wp_slot[i]);
+		last_wp = &(wp_slot[i]);
 	}
 	return 1;
 }
@@ -94,8 +101,8 @@ check:
 
 void del_wp(uint32_t addr){
 	for(int i = 0; i < WP_NUM_MAX; i++){
-		if( wp_slot[i].addr  == addr){
-			wp_slot[i].en     = 0;
+		if( wp_slot[i].addr == addr && wp_slot[i].en == 1){
+			wp_slot[i].en    = 0;
 		}
 	}
 }
