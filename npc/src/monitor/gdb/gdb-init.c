@@ -64,36 +64,37 @@ static int npc_write_mem(void *args, size_t addr, size_t len, void *val)
     return 0;
 }
 
+static gdb_action_t npc_stepi(void *args){
+
+	printf("[ stub ] step once \n");
+	cpu_exec(1);
+    return ACT_RESUME;
+}
+
 static gdb_action_t npc_cont(void *args)
 {
-
+	printf("[ stub ] cont once \n");
 	cpu_exec(-1);
     return ACT_RESUME;
 }
 
-static gdb_action_t npc_stepi(void *args){
-
-	cpu_exec(1);
-    return ACT_RESUME;
-}
 
 static int npc_set_bp(void *args, size_t addr, size_t len, bp_type_t type)
 {
     switch (type) {
     case BP_SOFTWARE:
     case BP_HARDWARE:
-		if(!set_soft_bp(addr)){
+		if(!set_bp(addr))
 			return EBUSY;
-		}
         return 0;
     case WP_WRITE:
     case WP_READ:
-    case WP_ACCESS:
-		//       if (len == 0 || addr + len > CONFIG_MBASE + CONFIG_MSIZE)
-		//           return EFAULT;
-		// if(!set_wp(addr, len, type))
-		// 	return EBUSY;
-		// return 0;
+	case WP_ACCESS:
+		if (len == 0 || addr + len - 1 > CONFIG_MBASE + CONFIG_MSIZE - 1)
+			return EFAULT;
+		if(!set_wp(addr, len, type))
+			return EBUSY;
+		return 0;
     default:
         return ENOTSUP;
     }
@@ -102,19 +103,23 @@ static int npc_set_bp(void *args, size_t addr, size_t len, bp_type_t type)
 static int npc_del_bp(void *args, size_t addr, size_t len, bp_type_t type)
 {
 	bp_t *bp = is_bp(addr);
+	wp_t *wp = is_wp(addr, len, type);
 
     switch (type) {
     	case BP_SOFTWARE:
     	case BP_HARDWARE:
-			if (bp == NULL) return ENOENT;
+			if (bp == NULL)
+				return ENOENT;
 			reset_old_inst(bp); // this is necessary
 			bp->en = 0;
     		return 0;
     	case WP_WRITE:
     	case WP_READ:
     	case WP_ACCESS:
-			// del_wp(addr);
-			//  	    return 0;
+			if(wp == NULL)
+				return ENOENT;
+			wp->en = 0;
+			return 0;
     	default:
     	    return ENOTSUP;
     }
@@ -126,6 +131,7 @@ static bool npc_wp_hit(void *args, size_t *addr, bp_type_t *type)
 	if(last_wp != NULL){
 		*addr = last_wp->addr;
 		*type = last_wp->type;
+		last_wp = NULL;
     	return true;
 	}
 	return false;

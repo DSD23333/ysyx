@@ -17,7 +17,7 @@ extern Vtop*     top;
 bp_t bp_slot[BP_NUM_MAX] = {0};
 bp_t *last_bp = NULL;
 
-bool set_soft_bp(uint32_t addr){
+bool set_bp(uint32_t addr){
 	printf(" set bp at [%x]\n", addr);
 
 	for(int i = 0; i < BP_NUM_MAX; i++){
@@ -63,16 +63,30 @@ wp_t *last_wp = NULL;
 
 bool set_wp(uint32_t addr, size_t len, bp_type_t type){
 	for(int i = 0; i < WP_NUM_MAX; i++){
-		if( wp_slot[i].en  == 0){
-			wp_slot[i].en   = 1;
-			wp_slot[i].addr = addr;
-			wp_slot[i].len  = len;
+		if( wp_slot[i].en     == 0){
+			wp_slot[i].en      = 1;
+			wp_slot[i].addr    = addr;
+			wp_slot[i].len     = len;
 			wp_slot[i].type = type;
 
 			return 1; // success
 		}
 	}
 	return 0; // fail
+}
+
+wp_t* is_wp(uint32_t addr, size_t len, bp_type_t type){
+	for(int i = 0; i < BP_NUM_MAX; i++){
+		if(wp_slot[i].en == 1       &&
+			wp_slot[i].addr == addr &&
+			wp_slot[i].len  == len  &&
+			wp_slot[i].type ==type
+			){
+			return &(wp_slot[i]);
+		}
+	}
+	return NULL; // find no match bp
+
 }
 
 bool check_wp( uint32_t addr, size_t len, bool is_write)
@@ -97,17 +111,6 @@ check: // wp type
 	}
 	return 1;
 }
-
-
-void del_wp(uint32_t addr){
-	for(int i = 0; i < WP_NUM_MAX; i++){
-		if( wp_slot[i].addr == addr && wp_slot[i].en == 1){
-			wp_slot[i].en    = 0;
-		}
-	}
-}
-
-
 
 
 

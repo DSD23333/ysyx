@@ -105,7 +105,7 @@ static void execute(uint64_t n){
 
 void cpu_exec(uint64_t n){
 
-	printf(" cpu exe \n");
+	printf("[ npc ] cpu exe at [0x%08x]\n", top->PC);
 
     switch (npc_state.state) {
         case NPC_END: case NPC_ABORT: case NPC_QUIT:
@@ -126,7 +126,14 @@ void cpu_exec(uint64_t n){
 				if(last_bp != NULL) {
 					last_bp = NULL; // reset 
 				}
+
 				// wp logic
+				extern wp_t *last_wp;
+				if(last_wp != NULL) {
+					// NOTE: do not reset last_wp here but in [ npc_wp_hit ]
+					debug_write_pc(npc_state.halt_pc); // reset pc of load inst
+				}
+				
 				break;
 			}
         case NPC_RUNNING: npc_state.state = NPC_STOP; break;
