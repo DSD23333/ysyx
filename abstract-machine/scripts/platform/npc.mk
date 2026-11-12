@@ -8,15 +8,6 @@ AM_SRCS := platform/npc/trm.c \
 CFLAGS    += -fdata-sections -ffunction-sections
 CFLAGS    += -I$(AM_HOME)/am/src/platform/npc/include
 
-
-NPC_MAKE_TASK = run
-ifeq ($(GDB), y)
-	CFLAGS += -g
-endif
-ifeq ($(RUNGDB), y)
-	NPC_MAKE_TASK = run-remote-gdb
-endif
-
 LDSCRIPTS += $(AM_HOME)/scripts/linker.ld
 LDFLAGS   += --defsym=_pmem_start=0x80000000 --defsym=_entry_offset=0x0
 LDFLAGS   += --gc-sections -e _start
@@ -34,7 +25,18 @@ image: image-dep
 	@echo + OBJCOPY "->" $(IMAGE_REL).bin
 	@$(OBJCOPY) -S --set-section-flags .bss=alloc,contents -O binary $(IMAGE).elf $(IMAGE).bin
 
-run: insert-arg
+
+
+
+# NOTE: npc run logic
+NPC_MAKE_TASK = run
+ifeq ($(GDB), y)
+	CFLAGS += -g
+	NPC_MAKE_TASK = run-with-gdb
+endif
+
+# NOTE: ELF file is for gdb
+run: insert-arg 
 	$(MAKE) \
 		-C $(NPC_HOME) \
 		$(NPC_MAKE_TASK) \

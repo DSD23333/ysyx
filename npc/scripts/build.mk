@@ -19,6 +19,8 @@ ifdef CONFIG_DEVICE
 SIM_CSRCS_LIBS        += $(shell sdl2-config --libs)
 endif
 
+OUTPUT_D = $(shell find $(VERI_OUTPUT)/*.d)
+-include $(OUTPUT_D)
 
 # just check verilog code
 .PHONY:lint

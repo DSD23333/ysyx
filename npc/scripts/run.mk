@@ -12,8 +12,9 @@ ARGS += -b
 endif
 
 GDBSTUB_COMM = 127.0.0.1:1234
+RISCV_GDB = gdb-multiarch
 ifeq ($(GDB), y)
-ARGS += -g $(GDBSTUB_COMM)
+	ARGS += -g $(GDBSTUB_COMM)
 endif
 
 
@@ -23,13 +24,21 @@ run: $(BINARY) $(DIFF_REF_SO)
 	$(info $(YELLOW) args is $(ARGS) $(RESET))
 	$(BINARY) $(ARGS)
 
-RISCV_GDB = gdb-multiarch
-run-remote-gdb: $(ELF)
+run-gdb-server: $(ELF)
 	$(RISCV_GDB) \
 		-ex "file $(ELF)" \
 		-ex "set osabi none" \
 		-ex "set debug remote 1" \
 		-ex "target remote $(GDBSTUB_COMM)"
+
+run-with-gdb: $(BINARY) $(DIFF_REF_SO) $(ELF)
+	@tmux split-window -v \
+		'$(RISCV_GDB) \
+		-ex "file $(ELF)" \
+		-ex "set osabi none" \
+		-ex "set debug remote 1" \
+		-ex "target remote $(GDBSTUB_COMM)"'
+	@$(BINARY) $(ARGS)
 
 # NOTE: this is for npc cpp debugging not guest-program
 gdb: $(BINARY) $(DIFF_REF_SO)

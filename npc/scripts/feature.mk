@@ -14,11 +14,11 @@ endif
 
 # MINI-GDBSTUB==================
 
-STUB_PATH = $(MINI_STUB_HOME)
-LIBGDBSTUB   = $(STUB_PATH)/build/libgdbstub.a
+STUB_PATH   = $(MINI_STUB_HOME)
+LIBGDBSTUB  = $(STUB_PATH)/build/libgdbstub.a
 
 $(LIBGDBSTUB):
 	$(MAKE) -s -C $(STUB_PATH)
-SIM_CSRCS   += $(LIBGDBSTUB)
+SIM_CSRCS += $(LIBGDBSTUB)
 
 # MINI-GDBSTUB===============END
