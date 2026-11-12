@@ -49,7 +49,7 @@ verilate: $(VSRCS) $(SIM_CSRCS)
 
 
 # execute the cpp makefile to gen executbale one
-$(BINARY): verilate
+$(BINARY): verilate $(SIM_CSRCS_LIBS)
 	$(info $(RED)building final cpp executbale file...$(RESET))
 	@bear --append -- make -C $(VERI_OUTPUT) -f V$(TOP).mk V$(TOP)
 

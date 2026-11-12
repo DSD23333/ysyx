@@ -1,5 +1,5 @@
-include $(SUB_MK_DIR)/build.mk
 include $(SUB_MK_DIR)/feature.mk
+include $(SUB_MK_DIR)/build.mk
 
 # var from cmd
 IMAGE :=

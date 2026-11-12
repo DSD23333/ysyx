@@ -19,6 +19,6 @@ LIBGDBSTUB  = $(STUB_PATH)/build/libgdbstub.a
 
 $(LIBGDBSTUB):
 	$(MAKE) -s -C $(STUB_PATH)
-SIM_CSRCS += $(LIBGDBSTUB)
+SIM_CSRCS_LIBS += $(LIBGDBSTUB)
 
 # MINI-GDBSTUB===============END
