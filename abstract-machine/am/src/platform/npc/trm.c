@@ -24,17 +24,17 @@ void halt(int code) {
 }
 
 void _trm_init() {
-	uint32_t cycle    = 0;
-	uint32_t vendorid = 0;
-	uint32_t archid	  = 0;
-
-	__asm__ volatile ("csrr %0, mcycle"    : "=r"(cycle));
-	__asm__ volatile ("csrr %0, mvendorid" : "=r"(vendorid));
-	__asm__ volatile ("csrr %0, marchid"   : "=r"(archid));
-
-	printf("%x\n", cycle);
-	printf("%x\n", vendorid);
-	printf("%d\n", archid);
+	// uint32_t cycle    = 0;
+	// uint32_t vendorid = 0;
+	// uint32_t archid	  = 0;
+	//
+	// __asm__ volatile ("csrr %0, mcycle"    : "=r"(cycle));
+	// __asm__ volatile ("csrr %0, mvendorid" : "=r"(vendorid));
+	// __asm__ volatile ("csrr %0, marchid"   : "=r"(archid));
+	//
+	// printf("%x\n", cycle);
+	// printf("%x\n", vendorid);
+	// printf("%d\n", archid);
 
 	int ret = main(mainargs);
 	halt(ret);

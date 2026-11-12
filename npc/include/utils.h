@@ -53,6 +53,8 @@ extern FILE* log_fp;
     		printf(RED "[%s] " format"\n" RESET, __func__, ## __VA_ARGS__); \
 			IFDEF(CONFIG_LOG,log_write(   "[%s] " format "\n", __func__, ## __VA_ARGS__)); \
 		} \
+		extern void sim_exit(); \
+		sim_exit(); \
 	} while (0)
 
 #define panic(format, ...) Assert(0, format, ## __VA_ARGS__)

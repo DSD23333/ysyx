@@ -3,8 +3,7 @@
 
 #include <stdint.h>
 
-void reg_display();
-void pc_display();
-uint32_t get_reg_value(char *reg_name);
+void debug_write_pc(uint32_t data);
+void debug_write_reg(uint32_t data, uint32_t idx);
 
 #endif

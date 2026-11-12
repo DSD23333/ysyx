@@ -4,7 +4,15 @@ module top(
 
     output wire [31:0] PC,
     output wire [31:0] inst,
-    output wire [31:0] registers [31:0]
+    output wire [31:0] registers [31:0],
+
+	input debug_clk,
+	input debug_pc_en,
+	input [31: 0] debug_pc,
+
+	input debug_reg_en,
+	input [31: 0] debug_reg_idx,
+	input [31: 0] debug_reg
 );
 
     wire [31:0] Addr_rst = 32'h80000000;
@@ -16,7 +24,10 @@ module top(
         .Addr_rst(Addr_rst),
         .NextPC(NextPC),
 
-        .PC(PC)
+        .PC(PC),
+		.debug_clk(debug_clk),
+		.debug_pc_en(debug_pc_en),
+		.debug_pc(debug_pc)
     );
 
     Rom i_Rom(
@@ -31,7 +42,7 @@ module top(
     wire [2:0] ExtOP;
 
     wire       RegWr; wire [1:0] DatatoReg;
-    wire       MemWr; wire [2:0] MemOP;
+    wire       MemWr; wire MemRe; wire [2:0] MemOP;
 
     wire       ALUAsrc;
     wire [1:0] ALUBsrc;
@@ -48,7 +59,7 @@ module top(
         .ExtOP(ExtOP),
 
         .RegWr(RegWr), .DatatoReg(DatatoReg),
-        .MemWr(MemWr), .MemOP(MemOP),
+        .MemWr(MemWr), .MemRe(MemRe), .MemOP(MemOP),
 
         .ALUAsrc(ALUAsrc),
         .ALUBsrc(ALUBsrc),
@@ -59,6 +70,12 @@ module top(
         .CsrWr(CsrWr), .CSR_ALUctr(CSR_ALUctr),
 		.trap (w_trap)
     );
+
+	hostcall i_hostcall (
+		.clk (clk),
+		.trap(w_trap),
+		.pc(PC)
+	);
 
     wire [31:0] imm;
     Imm_Gen imm_gen(
@@ -84,7 +101,12 @@ module top(
 
         .busA(rs1),
         .busB(rs2),
-        .registers(registers)
+        .registers(registers),
+
+		.debug_clk(debug_clk),
+		.debug_reg_en(debug_reg_en),
+		.debug_reg_idx(debug_reg_idx),
+		.debug_reg(debug_reg)
     );
 
 
@@ -178,6 +200,7 @@ module top(
     Ram i_Ram(
         .clk(clk),
         .WrEn(MemWr),
+		.ReEn(MemRe),
         .MemOP(MemOP),
         .Addr(Result),
         .DataIn(rs2),

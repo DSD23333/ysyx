@@ -1,7 +1,7 @@
 #include <dlfcn.h>
 
 #include <common.h>
-#include <isa.h>
+#include <isa/isa.h>
 
 #include <memory/paddr.h>
 #include <reg/reg.h>

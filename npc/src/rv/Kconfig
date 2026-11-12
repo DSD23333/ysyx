@@ -1,0 +1,6 @@
+menu "RV opt"
+
+config RVE
+  bool "Use E extension"
+  default n
+endmenu

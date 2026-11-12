@@ -11,21 +11,34 @@ module Reg_file (
 
     output reg [31:0] busA,
     output reg [31:0] busB,
-    output reg [31:0] registers [31:0]
+    output reg [31:0] registers [31:0],
+
+	input debug_clk,
+	input debug_reg_en,
+	input [31: 0] debug_reg_idx,
+	input [31: 0] debug_reg
 );
 
     integer i;
 
-    always @(posedge clk) begin
-        if(rst) begin
-            for (i = 0; i <= 31; i++) begin
-                registers[i] <= 0;
-            end
-        end
-        else if (RegWr && (Rw != 5'd0)) begin
-            registers[Rw] <= busW;
-        end
-    end
+	always @(posedge clk or posedge debug_clk) begin
+
+		if (rst && clk && !debug_clk) begin
+			for (i = 0; i <= 31; i++) begin
+				registers[i] <= 0;
+			end
+		end
+
+		else if (debug_clk && debug_reg_en && (debug_reg_idx != 0)) begin
+			registers[debug_reg_idx] <= debug_reg;
+		end
+
+		else if (clk && !debug_clk && RegWr && (Rw != 5'd0)) begin
+			registers[Rw] <= busW;
+		end
+
+	end
+
 
     always @(*) begin
         if (Ra == 5'd0)

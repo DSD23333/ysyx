@@ -64,9 +64,10 @@
 `define CSR_ADDR_MCAUSE        12'h342  // mcause
 
 // NOTE: trap
-`define NO_TRAP   4'b0000
-`define ECALL_INT 4'b0001
-`define MRET_INT  4'b0010
+`define NO_TRAP    4'b0000
+`define ECALL_INT  4'b0001
+`define MRET_INT   4'b0010
+`define EBREAK_INT 4'b0011
 
 
 // NOTE: DatetoReg
@@ -77,6 +78,10 @@
 // NOTE: common write en
 `define WRITE     1'b1
 `define NOT_WRITE 1'b0
+
+// NOTE: common read en ( for comb logic read )
+`define READ      1'b1
+`define NOT_READ  1'b0
 
 
 

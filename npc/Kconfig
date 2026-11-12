@@ -1,6 +1,5 @@
 mainmenu "My NPC Configuration"
 
-# ISA relate ====================================
 choice
 	prompt "Base ISA"
 	default ISA_riscv
@@ -9,106 +8,29 @@ config ISA_riscv
 endchoice
 
 if ISA_riscv
-source "src/isa/riscv32/Kconfig"
+source "src/rv/Kconfig"
 endif
 
 config ISA
   string
   default "riscv32" if ISA_riscv && !RV64
-  default "riscv64" if ISA_riscv &&  RV64
   default "none"
 
-config ISA64
-  depends on ISA_riscv && RV64
-  bool
-  default y
-# ISA relate ================================END
 
-
-# MEM ===============================================================
 source "src/memory/Kconfig"
-# MEM ============================================================END
 
-# sim and run =======================================================
 menuconfig DUMP_WAVE
     bool "DUMP_WAVE"
     default n
-# sim and run ====================================================END
+
+source "src/device/Kconfig"
 
 
-menuconfig WATCHPOINT
-	bool "WATCHPOINT"
-	default n
-
-# TRACE ===============================================================
-
-menuconfig TRACE
-  bool "TRACE"
-  default y
-config INSTBUF_SIZE
-	depends on TRACE
-	int "INSTBUF_SIZE"
-	default 64
-
-menuconfig LOG
-  depends on TRACE
-  bool "LOG"
-  default y
-
-config LOG_INST_ST
-  depends on LOG
-  int "LOG_INST_ST"
-  default 0
-
-config LOG_INST_ED
-  depends on LOG
-  int "LOG_INST_ED"
-  default 10000
-
-menuconfig ITRACE
-  depends on TRACE
-  bool "ITRACE"
-  default n
-
-  config IRING_SIZE
-  depends on ITRACE
-  int "IRING_SIZE"
-  default 16
-
-menuconfig MTRACE
-  depends on TRACE
-  bool "MTRACE"
-  default n
-
-  config MRING_SIZE
-  depends on MTRACE
-  int "MRING_SIZE"
-  default 16
-
-menuconfig FTRACE
-  depends on TRACE
-  bool "FTRACE"
-  default n
-
-menuconfig DTRACE
-  depends on TRACE
-  bool "DTRACE"
-  default n
-
-menuconfig DEAD_LOOP_CAP
-    depends on TRACE && !DEVICE
-	bool "DEAD_LOOP_CAP"
-	default n
-# TRACE ============================================================END
-
-
-
-# DIFFTEST ============================================================
 menuconfig DIFFTEST
   bool "DIFFTEST"
   default n
-# DIFFTEST =========================================================END
 
-# DEVICE ============================================================
-source "src/device/Kconfig"
-# DEVICE =========================================================END
+menuconfig GDB
+	bool "GDB"
+	default n
+

@@ -1,24 +1,27 @@
 #include "Vtop.h"
 #include <Vtop__Dpi.h>
-
 #include <host/npc-state.h>
-
+#include <monitor/gdb/gdb.h>
 
 extern Vtop* top;
-enum {ECALL=1, EBREAK};
+extern bp_t* last_bp;
 
-void Esystem(char flag){
+// ebreak_pc is pass in DPI
+void host_ebreak(uint32_t ebreak_pc){
+    if(top->reset == 0) {
+		last_bp = is_bp(ebreak_pc);
+		if(last_bp != NULL){
 
-    if(top->reset == 0 && flag != 0) {
-        if(flag == EBREAK){
-            npc_state.state = NPC_END;
-            npc_state.halt_pc = top->PC;
+			npc_state.state = NPC_STOP;
 
-            if(top->registers[10] != 0){
-                npc_state.halt_ret = 1;
-            }else {
-                npc_state.halt_ret = 0;
-            }
-        }
+		}
+		else {
+
+        	npc_state.state = NPC_END;
+
+		}
+
+        npc_state.halt_pc  = ebreak_pc;
+        npc_state.halt_ret = top->registers[10];
     }
 }

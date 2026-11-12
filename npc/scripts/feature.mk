@@ -1,16 +1,3 @@
-
-# DISASM ========================
-LIBCAPSTONE        = $(WORK_DIR)/tools/capstone/repo/libcapstone.so.5
-SIM_CSRCS_INCLUDE += -I $(WORK_DIR)/tools/capstone/repo/include
-SIM_CSRCS_LIBS    += -ldl
-csrc/host/disasm.c: $(LIBCAPSTONE)
-$(LIBCAPSTONE):
-	$(MAKE) -C $(WORK_DIR)/tools/capstone
-# DISASM =====================END
-
-
-
-
 # DIFFTEST ========================
 ifdef CONFIG_DIFFTEST
 DIFF_REF_PATH   = $(NEMU_HOME)
@@ -24,3 +11,14 @@ SIM_CSRCS_LIBS  += -ldl
 endif
 # DIFFTEST =====================END
 
+
+# MINI-GDBSTUB==================
+
+STUB_PATH = $(MINI_STUB_HOME)
+LIBGDBSTUB   = $(STUB_PATH)/build/libgdbstub.a
+
+$(LIBGDBSTUB):
+	$(MAKE) -s -C $(STUB_PATH)
+SIM_CSRCS   += $(LIBGDBSTUB)
+
+# MINI-GDBSTUB===============END
