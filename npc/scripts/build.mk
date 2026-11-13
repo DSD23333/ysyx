@@ -42,7 +42,7 @@ verilate: $(VSRCS) $(SIM_CSRCS)
 		-cc $(VSRCS)\
 		-I$(WORK_DIR)/vinc\
 		--Mdir $(VERI_OUTPUT) \
-		-CFLAGS "-O0 -g $(SIM_CSRCS_INCLUDE) $(SIM_CFLAGS) -Wno-write-strings" \
+		-CFLAGS "-O3 -g $(SIM_CSRCS_INCLUDE) $(SIM_CFLAGS) -Wno-write-strings" \
 		-LDFLAGS "$(SIM_CSRCS_LIBS)" \
 		--exe $(SIM_CSRCS)
 
