@@ -37,12 +37,16 @@ void sim_init() {
     top->clk = 0;
 
 	// init the debug port
-	top->debug_clk   = 0;
-	top->debug_pc_en = 0;
-	top->debug_pc    = -1;
-	top->debug_reg_en  = 0;
+	top->debug_clk     =  0;
+
+	top->debug_pc_en   =  0;
+	top->debug_pc      = -1;
+
+	top->debug_reg_en  =  0;
 	top->debug_reg_idx = -1;
 	top->debug_reg     = -1;
+
+	top->debug_csr_en  =  0;
 
 
     top->reset = 1;

@@ -30,6 +30,7 @@ static inline void host_write(void *addr, int len, word_t data) {
 
 
 long load_img(char *filename);
+
 static inline bool in_pmem(paddr_t addr) {
 	return addr - CONFIG_MBASE < CONFIG_MSIZE;
 }

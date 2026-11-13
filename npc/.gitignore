@@ -17,4 +17,5 @@
 include/config
 include/generated
 build/
+snap/
 veri_output

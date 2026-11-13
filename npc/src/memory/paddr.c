@@ -8,7 +8,8 @@
 #include <host/npc-state.h>
 
 extern Vtop* top;
-static uint8_t pmem[CONFIG_MSIZE] __attribute((aligned(4096))) = {0};
+uint8_t pmem[CONFIG_MSIZE] __attribute((aligned(4096))) = {0};
+
 
 static long bin_read(char *filename, uint8_t *mem){
     FILE *f = fopen(filename, "r");

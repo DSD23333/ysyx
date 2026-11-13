@@ -3,6 +3,7 @@
 
 #include <common.h>
 
+#include <monitor/tools/snapshot.h>
 #include <host/npc-state.h>
 #include <cpu/cpu.h>
 
@@ -19,8 +20,23 @@ static char* rl_gets() {
 	return line_read;
 }
 
+static int cmd_si(char *args) {
+	uint64_t count = atoi(args);
+	cpu_exec(count);
+	return 0;
+}
+
 static int cmd_c(char *args) {
 	cpu_exec(-1);
+	return 0;
+}
+
+static int cmd_save(char *args) {
+	save_snapshot(args);
+	return 0;
+}
+static int cmd_load(char *args) {
+	load_snapshot(args);
 	return 0;
 }
 
@@ -36,8 +52,11 @@ static struct {
 	int (*handler) (char *); // func ptr
 
 } cmd_table [] = {
-	{ "c", "Continue the execution of the program", cmd_c },
-	{ "q", "quit the NPC",							cmd_q },
+	{ "si",    "step [count] steps of the program",    cmd_si },
+	{ "c",     "Continue the execution of the program", cmd_c },
+	{ "save",  "save the snapshot",                  cmd_save },
+	{ "load",  "load the snapshot",                  cmd_load },
+	{ "q",     "quit the NPC",							cmd_q },
 };
 
 #define NR_CMD ARRLEN(cmd_table)

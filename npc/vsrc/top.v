@@ -12,7 +12,10 @@ module top(
 
 	input debug_reg_en,
 	input [31: 0] debug_reg_idx,
-	input [31: 0] debug_reg
+	input [31: 0] debug_reg,
+
+	input debug_csr_en,
+	input csr_pkg::csr_pack_t csr_pack
 );
 
     wire [31:0] Addr_rst = 32'h80000000;
@@ -128,7 +131,11 @@ module top(
 
 		.csr  (w_csr),      // port driven by addr
 		.w_mtvec (w_mtvec), // port not driven by addr
-		.w_mepc  (w_mepc )  // port not driven by addr
+		.w_mepc  (w_mepc ),  // port not driven by addr
+
+		.debug_clk(debug_clk),
+		.debug_csr_en(debug_csr_en),
+		.debug_csr_pack(csr_pack)
 	);
 
 	CSR_ALU i_CSR_ALU (
