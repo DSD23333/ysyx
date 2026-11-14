@@ -18,9 +18,10 @@ Vtop* top; // make this available to hostcall
 static void eval_and_step() {
     top->eval();
 
+#ifdef CONFIG_DUMP_WAVE
     contextp->timeInc(1);
-
-    IFDEF(CONFIG_DUMP_WAVE, tfp->dump(contextp->time()));
+    tfp->dump(contextp->time();
+#endif
 }
 
 void exec_once();
@@ -28,9 +29,11 @@ void sim_init() {
     contextp = new VerilatedContext;
     tfp = new VerilatedFstC;
     top = new Vtop;
+#ifdef CONFIG_DUMP_WAVE
     contextp->traceEverOn(true);
     top->trace(tfp, 0);
     tfp->open("dump.fst");
+#endif
 
     // init clk
     // top->clk = 1;

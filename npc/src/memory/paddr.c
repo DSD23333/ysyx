@@ -99,18 +99,23 @@ void paddr_write(paddr_t addr, int len, word_t data) {
 //NOTE: DPI wrapper
 word_t DPI_paddr_read(paddr_t addr, int len) {
 
+#ifdef CONFIG_GDB
 	if(check_wp(addr, len, false) == true)
 		set_npc_state(NPC_STOP, top->PC, top->registers[10]);
+#endif
 
 	return paddr_read(addr, len);
 }
 
 
 void DPI_paddr_write(paddr_t addr, int len, word_t data) {
+
+#ifdef CONFIG_GDB
 	if(check_wp(addr, len, true) == true){
 		set_npc_state(NPC_STOP, top->PC, top->registers[10]);
 		return; // do not commit this load inst and NPC_STATE checker wiil reset PC to cooperate with gdb
 	}
+#endif
 
 	paddr_write(addr, len, data);
 }

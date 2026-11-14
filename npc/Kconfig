@@ -16,15 +16,17 @@ config ISA
   default "riscv32" if ISA_riscv && !RV64
   default "none"
 
+menu "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-"
+endmenu
 
-source "src/memory/Kconfig"
+
 
 menuconfig DUMP_WAVE
     bool "DUMP_WAVE"
     default n
 
+source "src/memory/Kconfig"
 source "src/device/Kconfig"
-
 
 menuconfig DIFFTEST
   bool "DIFFTEST"
