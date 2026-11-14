@@ -4,9 +4,10 @@
 
 #include <common.h>
 #include <host/npc-state.h>
-#include <monitor/gdb/gdb.h>
 #include <host/difftest.h>
+#include <monitor/gdb/gdb.h>
 
+#include <cpu/cpu_state.h>
 #include <memory/paddr.h>
 #include <reg/reg.h>
 #include <device/device.h>
@@ -54,10 +55,9 @@ void sim_init() {
 
 
     top->reset = 1;
-    for (int i = 2; i > 0; i--) {exec_once();}
+    for (int i = 2; i > 0; i--) {exec_once();} // dont use "execute(2)"
     top->reset = 0;
 
-	// FIXME:
 	IFDEF(CONFIG_DIFFTEST, update_cpu_state());
     Log("sim init done");
 }
@@ -101,11 +101,12 @@ void exec_once() {
 static void execute(uint64_t n){
     for (uint64_t i = n; i > 0; i --) {
 
+		IFDEF(CONFIG_DIFFTEST, uint32_t pc = top->PC);
+
         exec_once();
 
-		// FIXME:
-		// IFDEF(CONFIG_DIFFTEST,   update_cpu_state());
-		// difftest_step(cc_info.PC, top->PC);
+		IFDEF(CONFIG_DIFFTEST,   update_cpu_state());
+		difftest_step(pc, top->PC);
 
         if (npc_state.state != NPC_RUNNING){return;} 
         IFDEF(CONFIG_DEVICE, device_update());

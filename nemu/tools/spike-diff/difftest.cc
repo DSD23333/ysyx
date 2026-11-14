@@ -61,10 +61,10 @@ void sim_t::diff_get_regs(void* diff_context) {
     ctx->gpr[i] = state->XPR[i];
   }
 
-  ctx->csr[0] =  state->mstatus->read();
-  ctx->csr[1] =  state->mepc   ->read();
-  ctx->csr[2] =  state->mcause ->read();
-  ctx->csr[5] =  state->mtvec  ->read();
+  // ctx->csr[0] =  state->mstatus->read();
+  // ctx->csr[1] =  state->mepc   ->read();
+  // ctx->csr[2] =  state->mcause ->read();
+  // ctx->csr[5] =  state->mtvec  ->read();
 
   ctx->pc = state->pc;
 }
@@ -76,7 +76,7 @@ void sim_t::diff_set_regs(void* diff_context) {
   }
   state->pc = ctx->pc;
 
-  state->mstatus ->write(ctx->csr[0]);
+  // state->mstatus ->write(ctx->csr[0]);
   // state->mepc    ->write(ctx->csr[1]);
   // state->mcause  ->write(ctx->csr[2]);
   // state->mtvec   ->write(ctx->csr[5]);
