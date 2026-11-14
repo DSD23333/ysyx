@@ -1,10 +1,8 @@
-// NOTE: this C code module is debug by gemini, i fail to debug with sdl
-// NOTE: this C code module is debug by gemini, i fail to debug with sdl
-// NOTE: this C code module is debug by gemini, i fail to debug with sdl
 #include <common.h>
 #include <device/map.h>
 #include <SDL2/SDL.h>
 
+#ifdef CONFIG_HAS_AUDIO
 
 enum {
 	reg_freq,
@@ -105,3 +103,5 @@ void init_audio() {
 	sbuf = (uint8_t *)new_space(CONFIG_SB_SIZE);
 	add_mmio_map("audio-sbuf", CONFIG_SB_ADDR, sbuf, CONFIG_SB_SIZE, NULL);
 }
+
+#endif

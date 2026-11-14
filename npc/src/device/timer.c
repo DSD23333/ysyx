@@ -2,6 +2,7 @@
 #include <device/alarm.h>
 #include <npc-utils/timer.h>
 #include <host/npc-state.h>
+#ifdef CONFIG_HAS_TIMER
 
 static uint32_t *rtc_port_base = NULL;
 
@@ -32,3 +33,4 @@ void init_timer() {
     add_mmio_map("rtc", CONFIG_RTC_MMIO, rtc_port_base, 8 + 8, rtc_io_handler);
     // add_alarm_handle(timer_intr);
 }
+#endif

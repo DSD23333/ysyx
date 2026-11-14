@@ -1,5 +1,6 @@
 #include <utils.h>
 #include <device/map.h>
+#ifdef CONFIG_HAS_SERIAL
 
 #define CH_OFFSET 0
 
@@ -27,3 +28,4 @@ void init_serial() {
 	//            name     addr                ptr 2 addr  size   callback
 	add_mmio_map("serial", CONFIG_SERIAL_MMIO, serial_base, 8, serial_io_handler);
 }
+#endif

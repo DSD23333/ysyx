@@ -12,4 +12,5 @@ void update_cpu_state(){
 	for(int i = 0; i < MUXDEF(CONFIG_RVE, 16, 32); i++){
 		cpu.gpr[i] = top->registers[i];
 	}
+	// TODO: add csr state
 }

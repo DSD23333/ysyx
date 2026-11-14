@@ -1,7 +1,7 @@
 # DIFFTEST ========================
 ifdef CONFIG_DIFFTEST
 DIFF_REF_PATH   = $(NEMU_HOME)
-DIFF_REF_SO     = $(DIFF_REF_PATH)/build/riscv*-so
+DIFF_REF_SO     = $(DIFF_REF_PATH)/build/riscv32-nemu-interpreter-so
 ARGS            += -d $(DIFF_REF_SO)
 SIM_CSRCS_LIBS  += -ldl
 
