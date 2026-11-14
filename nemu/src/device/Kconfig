@@ -124,7 +124,7 @@ endif # HAS_AUDIO
 
 menuconfig HAS_DISK
 	bool "Enable disk"
-	default y
+	default n
 
 if HAS_DISK
 

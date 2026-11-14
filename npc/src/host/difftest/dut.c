@@ -1,6 +1,7 @@
 #include <dlfcn.h>
 
 #include <common.h>
+#include "Vtop.h"
 #include <isa/isa.h>
 
 #include <memory/paddr.h>
@@ -22,9 +23,14 @@ my_init				 ref_difftest_init				= NULL;
 
 #ifdef CONFIG_DIFFTEST
 
+static bool is_skip_ref_next_one = false;
 static bool is_skip_ref = false;
 static int skip_dut_nr_inst = 0;
 
+extern Vtop *top;
+void difftest_skip_ref_next_one(){
+	is_skip_ref_next_one = 1;
+}
 void difftest_skip_ref() {
 	is_skip_ref = true;
 	skip_dut_nr_inst = 0;
@@ -95,8 +101,19 @@ void difftest_step(vaddr_t pc, vaddr_t npc) {
 		return;
 	}
 
+	if(is_skip_ref_next_one){
+		static int count = 0;
+		count ++;
+		if(count == 2){
+			ref_difftest_regcpy(&cpu, DIFFTEST_TO_REF);
+			is_skip_ref_next_one = 0;
+			count = 0;
+			return;
+		}
+
+	}
+
 	if (is_skip_ref) {
-		// to skip the checking of an instruction, just copy the reg state to reference design
 		ref_difftest_regcpy(&cpu, DIFFTEST_TO_REF);
 		is_skip_ref = false;
 		return;

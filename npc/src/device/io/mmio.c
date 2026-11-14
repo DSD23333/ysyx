@@ -6,8 +6,8 @@
 static IOMap maps[NR_MAP] = {};
 static int nr_map = 0;
 
-static IOMap* fetch_mmio_map(paddr_t addr) {
-	int mapid = find_mapid_by_addr(maps, nr_map, addr);
+static IOMap* fetch_mmio_map(paddr_t addr, bool is_read) {
+	int mapid = find_mapid_by_addr(maps, nr_map, addr, is_read);
 	return (mapid == -1 ? NULL : &maps[mapid]);
 }
 
@@ -48,10 +48,10 @@ void add_mmio_map(const char *name, paddr_t addr, void *space, uint32_t len, io_
 
 /* bus interface */
 word_t mmio_read(paddr_t addr, int len) {
-	return map_read(addr, len, fetch_mmio_map(addr));
+	return map_read(addr, len, fetch_mmio_map(addr, true));
 }
 
 void mmio_write(paddr_t addr, int len, word_t data) {
-	map_write(addr, len, data, fetch_mmio_map(addr));
+	map_write(addr, len, data, fetch_mmio_map(addr, false));
 }
 

@@ -106,7 +106,7 @@ static void execute(uint64_t n){
         exec_once();
 
 		IFDEF(CONFIG_DIFFTEST,   update_cpu_state());
-		difftest_step(pc, top->PC);
+		IFDEF(CONFIG_DIFFTEST, difftest_step(pc, top->PC));
 
         if (npc_state.state != NPC_RUNNING){return;} 
         IFDEF(CONFIG_DEVICE, device_update());

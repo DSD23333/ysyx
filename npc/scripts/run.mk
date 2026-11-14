@@ -7,7 +7,7 @@ ELF   :=
 LOG   :=
 ARGS += -i $(IMAGE) -l $(LOG)
 
-ifeq ($(BATCH), y)
+ifeq ($(B), y)
 ARGS += -b
 endif
 

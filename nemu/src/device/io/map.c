@@ -36,7 +36,7 @@ uint8_t* new_space(int size) {
 
 static void check_bound(IOMap *map, paddr_t addr) {
     if (map == NULL) {
-        Assert(map != NULL, "device: address (" FMT_PADDR ") is out of bound at pc = " FMT_WORD, addr, cpu.pc);
+        Assert(map != NULL, "[nemu] device: address (" FMT_PADDR ") is out of bound at pc = " FMT_WORD, addr, cpu.pc);
     } else {
         Assert(addr <= map->high && addr >= map->low,
             "address (" FMT_PADDR ") is out of bound {%s} [" FMT_PADDR ", " FMT_PADDR "] at pc = " FMT_WORD,
