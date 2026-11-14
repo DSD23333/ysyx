@@ -32,8 +32,8 @@ image: image-dep
 # NOTE: npc run logic
 NPC_MAKE_TASK = run
 ifeq ($(GDB), y)
-	CFLAGS += -g
-	NPC_MAKE_TASK = run-with-gdb
+CFLAGS += -g
+NPC_MAKE_TASK = run-with-gdb
 endif
 
 # NOTE: ELF file is for gdb
