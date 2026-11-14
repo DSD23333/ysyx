@@ -24,20 +24,16 @@ run: $(BINARY) $(DIFF_REF_SO)
 	$(info $(YELLOW) args is $(ARGS) $(RESET))
 	$(BINARY) $(ARGS)
 
-run-gdb-server: $(ELF)
-	$(RISCV_GDB) \
-		-ex "file $(ELF)" \
-		-ex "set osabi none" \
-		-ex "set debug remote 1" \
-		-ex "target remote $(GDBSTUB_COMM)"
-
 run-with-gdb: $(BINARY) $(DIFF_REF_SO) $(ELF)
 	@tmux split-window -v \
-		'$(RISCV_GDB) \
+		' \
+		$(RISCV_GDB) \
 		-ex "file $(ELF)" \
 		-ex "set osabi none" \
 		-ex "set debug remote 1" \
-		-ex "target remote $(GDBSTUB_COMM)"'
+		-ex "target remote $(GDBSTUB_COMM)" \
+		-ex "source $(NPC_HOME)/src/monitor/gdb/snapshot.gdb" \
+		'
 	@$(BINARY) $(ARGS)
 
 # NOTE: this is for npc cpp debugging not guest-program

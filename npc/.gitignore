@@ -12,6 +12,7 @@
 !*.cc
 !*.cpp
 !.gitignore
+!*.gdb
 !README.md
 
 include/config

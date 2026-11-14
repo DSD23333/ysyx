@@ -7,6 +7,7 @@ extern Vtop* top;
 #include <memory/paddr.h>
 #include <host/npc-state.h>
 #include <monitor/gdb/gdb.h>
+#include <monitor/tools/snapshot.h>
 
 gdbstub_t gdbstub = {0};
 arch_info_t arch_info = {
@@ -142,6 +143,16 @@ static void npc_on_interrupt(void *args)
 }
 
 
+static int npc_usr_func(void *args){
+	Log("you pass cmd <%s>", (char *)args);
+	char *str = (char *)args;
+	switch (str[0]) {
+		case 's' : save_snapshot(str+1); break;
+		case 'l' : load_snapshot(str+1); break;
+	}
+
+	return 0;
+}
 
 struct target_ops emu_ops = {
     .cont          = npc_cont,
@@ -155,6 +166,7 @@ struct target_ops emu_ops = {
     .del_bp        = npc_del_bp,
     .wp_hit        = npc_wp_hit,
     .on_interrupt  = npc_on_interrupt,
+	.usr_func      = npc_usr_func,
 };
 
 
