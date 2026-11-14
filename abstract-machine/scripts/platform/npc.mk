@@ -1,9 +1,9 @@
-AM_SRCS := platform/npc/trm.c \
-           platform/npc/ioe/ioe.c \
+AM_SRCS := platform/npc/ioe/ioe.c \
            platform/npc/ioe/timer.c \
            platform/npc/ioe/input.c \
            platform/npc/ioe/gpu.c \
            platform/npc/ioe/audio.c \
+		   platform/npc/trm.c \
            platform/npc/mpe.c
 
 CFLAGS    += -fdata-sections -ffunction-sections
