@@ -9,6 +9,7 @@
 
 #include <memory/paddr.h>
 #include <reg/reg.h>
+#include <device/device.h>
 
 // ================  verilator setting  ==================
 VerilatedContext* contextp = NULL;
@@ -107,6 +108,7 @@ static void execute(uint64_t n){
 		// difftest_step(cc_info.PC, top->PC);
 
         if (npc_state.state != NPC_RUNNING){return;} 
+        IFDEF(CONFIG_DEVICE, device_update());
     }
 }
 

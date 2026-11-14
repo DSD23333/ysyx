@@ -59,6 +59,7 @@ static Context* do_event(Event e, Context* c) {
 				c->GPRx = 0;
 			}
 			if(c->GPR1 == SYS_gettimeofday){
+				// FIXME: so not add new reg in AM
 				AM_TIMER_UNIX_T unix_us = io_read(AM_TIMER_UNIX);
 				long *struct_member = (long*)(c->GPR2);
 				struct_member[0] = unix_us.tv_sec;

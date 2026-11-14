@@ -1,0 +1,50 @@
+#include <am.h>
+#include <npc.h>
+
+#define SYNC_ADDR (VGACTL_ADDR + 4)
+
+static int win_size_w;
+static int win_size_h;
+
+void __am_gpu_init() {
+}
+
+// NOTE: 
+void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {
+    uint32_t size_data = inl(VGACTL_ADDR);
+    win_size_w = (int32_t)(         size_data >> 16);
+    win_size_h = (int32_t)(uint16_t)size_data;
+
+	*cfg = (AM_GPU_CONFIG_T) {
+		.present = true, .has_accel = false,
+		.width = win_size_w, .height = win_size_h,
+		.vmemsz = 0
+	};
+}
+
+// AM_DEVREG(11, GPU_FBDRAW,   WR, int x, y; void *pixels; int w, h; bool sync);
+// x y is start point, w h is block size 
+void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
+
+    uint32_t size_data = inl(VGACTL_ADDR);
+    win_size_w = (int32_t)(         size_data >> 16);
+    win_size_h = (int32_t)(uint16_t)size_data;
+
+    if(ctl->pixels != NULL){
+        uint32_t *pixels = ctl->pixels;
+        int count = 0;
+        for(int yi = ctl->y; yi < ctl->y + ctl->h; yi++){
+            for(int xi = ctl->x; xi <ctl->x + ctl->w; xi++){
+                outl(FB_ADDR + (yi * win_size_w + xi) * 4, pixels[count]); //NOTE: debug: * 4
+                count ++;
+            }
+        }
+    }
+    if (ctl->sync) {
+        outl(SYNC_ADDR, 1);
+    }
+}
+
+void __am_gpu_status(AM_GPU_STATUS_T *status) {
+  status->ready = true;
+}
