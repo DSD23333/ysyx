@@ -16,6 +16,24 @@ bool isa_difftest_checkregs(CPU_state *ref_r, vaddr_t pc) {
                 goto FALSE;
             }
         }
+		{
+			if(cpu.csr[IDX_MSTATUS] != ref_r->csr[IDX_MSTATUS]){
+				Log(RED "csr[MSTATUS] fail npc: 0x%08x VS ref: 0x%08x\n", cpu.csr[IDX_MSTATUS], ref_r->csr[IDX_MSTATUS]);
+				goto FALSE;
+			}
+			if(cpu.csr[IDX_MEPC] != ref_r->csr[IDX_MEPC]){
+				Log(RED "csr[MSEPC] fail npc: 0x%08x VS ref: 0x%08x\n", cpu.csr[IDX_MEPC], ref_r->csr[IDX_MEPC]);
+				goto FALSE;
+			}
+			if(cpu.csr[IDX_MCAUSE] != ref_r->csr[IDX_MCAUSE]){
+				Log(RED "csr[MCAUSE] fail npc: 0x%08x VS ref: 0x%08x\n", cpu.csr[IDX_MCAUSE], ref_r->csr[IDX_MCAUSE]);
+				goto FALSE;
+			}
+			if(cpu.csr[IDX_MTVEC] != ref_r->csr[IDX_MTVEC]){
+				Log(RED "csr[MTVEC] fail npc: 0x%08x VS ref: 0x%08x\n", cpu.csr[IDX_MTVEC], ref_r->csr[IDX_MTVEC]);
+				goto FALSE;
+			}
+		      }
         return true;
     }
     Log(RED "Next PC fails in difftest NPC pc[0x%08x] REF pc[0x%08x]\n" RESET,cpu.pc, ref_r->pc);

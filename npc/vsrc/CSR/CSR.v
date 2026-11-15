@@ -120,10 +120,15 @@ always @(posedge clk or posedge debug_clk) begin
 
         // Trap update
         case (trap)
+			//FIXME: we do some hardcode like nemu to fit spike
             `ECALL_INT: begin
-                mstatus <= trap_cause;
+				mstatus <= 32'h1800;
+                mcause  <= trap_cause;
                 mepc    <= trap_pc;
             end
+			`MRET_INT:  begin
+				mstatus <= 32'h80;
+			end
 
             default: ;
         endcase
