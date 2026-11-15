@@ -38,7 +38,6 @@ void sim_init() {
 #endif
 
     // init clk
-    // top->clk = 1;
     top->clk = 0;
 
 	// init the debug port

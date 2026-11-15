@@ -41,10 +41,10 @@ void debug_write_csr(csr_debug_pack_t pack){
 	top->debug_csr_en  = 1;
 	top->debug_clk     = 1;
 
-	top->csr_pack[0] = pack.mstatus;
-	top->csr_pack[1] = pack.mepc;
-	top->csr_pack[2] = pack.mcause;
-	top->csr_pack[3] = pack.mtvec;
+	top->csr_pack[3] = pack.mstatus;
+	top->csr_pack[2] = pack.mepc;
+	top->csr_pack[1] = pack.mcause;
+	top->csr_pack[0] = pack.mtvec;
 	
 	top->eval();
 
