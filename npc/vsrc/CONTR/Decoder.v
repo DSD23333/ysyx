@@ -1,228 +1,341 @@
 `include "contr_signal.svh"
 
+import "DPI-C" function void assert_irq();
+
 module Decoder (
     /* verilator lint_off UNUSEDSIGNAL */
-	input [31: 0] inst,
+    input  [31:0] inst,
     /* verilator lint_on UNUSEDSIGNAL */
 
-    // contr signal
-    output reg  [2:0] ExtOP,
-    output reg  [1:0] DatatoReg,
+    // Immediate
+    output reg [2:0] ExtOP,
+    output reg [1:0] DatatoReg,
 
-    output reg        RegWr,
-    output reg        MemWr,
-    output reg        MemRe,
-    output reg  [2:0] MemOP,
+    // Register / Memory
+    output reg       RegWr,
+    output reg       MemWr,
+    output reg       MemRe,
+    output reg [2:0] MemOP,
 
-    output reg        ALUAsrc,
-    output reg  [1:0] ALUBsrc,
-    output reg  [3:0] ALUctr,
+    // ALU
+    output reg       ALUAsrc,
+    output reg [1:0] ALUBsrc,
+    output reg [3:0] ALUctr,
 
-    output reg  [2:0] Branch,
+    // Branch
+    output reg [2:0] Branch,
 
-    output reg        CsrWr,
-    output reg  [3:0] CSR_ALUctr,
-	output reg  [3:0] trap
+    // CSR / Trap
+    output reg       CsrWr,
+    output reg [3:0] CSR_ALUctr,
+    output reg [3:0] trap
 );
 
-    wire [4:0] op     ;
-    wire [2:0] func3  ;
-    wire       func7_5;
+    wire [4:0] op;
+    wire [2:0] func3;
+    wire [6:0] func7;
 
-	assign op      = inst[6:2];
-	assign func3   = inst[14:12];
-	assign func7_5 = inst[30];
+    reg legal_inst;
+
+    assign op    = inst[6:2];
+    assign func3 = inst[14:12];
+    assign func7 = inst[31:25];
+
 
     always @(*) begin
-		// NOTE: this is the default signal, always remember them in mind!!
-        ExtOP     = `immI;           // immI
 
-        RegWr     = `NOT_WRITE;      // not write
-        DatatoReg = `ALU;            // choose ALU res
+        // =========================================================
+        // this act as nop
+        // =========================================================
 
-        MemWr     = `NOT_WRITE;      // not write
-		MemRe     = `NOT_READ;       // not read
-        MemOP     = `len_W;          // load word
+        ExtOP     = `immI;
+        DatatoReg = `ALU;
 
-        Branch    = `branch_normal;  // PC + 4
+        RegWr     = `NOT_WRITE;
+        MemWr     = `NOT_WRITE;
+        MemRe     = `NOT_READ;
+        MemOP     = `len_W;
 
         ALUAsrc   = `RS1;
         ALUBsrc   = `RS2;
         ALUctr    = `ADD;
 
-		CsrWr        = `NOT_WRITE;
-		CSR_ALUctr   = `CSR_ALU_A;
-		trap         = `NO_TRAP;
-		// NOTE: this is the default signal, always remember them in mind!!
+        Branch    = `branch_normal;
 
+        CsrWr      = `NOT_WRITE;
+        CSR_ALUctr = `CSR_ALU_A;
+
+        trap       = `NO_TRAP;
+
+        legal_inst = 1'b1;
 
         case (op)
-            // -------------------------------------------------------------
-            // LUI (01101) & AUIPC (00101)
-            // -------------------------------------------------------------
 
-            5'b01101: begin // lui
-				ExtOP     = `immU;
-				RegWr     = `WRITE;
-                ALUAsrc   = `RS1;
-                ALUBsrc   = `IMM;
-                ALUctr    = `B;
-            end
-            5'b00101: begin // auipc
-				ExtOP     = `immU;
-				RegWr     = `WRITE;
-                ALUAsrc   = `PC;
-                ALUBsrc   = `IMM;
-                ALUctr    = `ADD;
+            // =================================================
+            // LUI
+            // =================================================
+            5'b01101: begin
+                ExtOP   = `immU;
+                RegWr   = `WRITE;
+                ALUAsrc = `RS1;
+                ALUBsrc = `IMM;
+                ALUctr  = `B;
             end
 
-            // -------------------------------------------------------------
-            // I-Type ALU-I  (00100)
-            // -------------------------------------------------------------
+            // =================================================
+            // AUIPC
+            // =================================================
+            5'b00101: begin
+                ExtOP   = `immU;
+                RegWr   = `WRITE;
+                ALUAsrc = `PC;
+                ALUBsrc = `IMM;
+                ALUctr  = `ADD;
+            end
+
+            // =================================================
+            // OP-IMM
+            // =================================================
             5'b00100: begin
-                ExtOP    = `immI;
-                RegWr    = `WRITE;
-                ALUAsrc  = `RS1;
-                ALUBsrc  = `IMM;
-
+                ExtOP   = `immI;
+                RegWr   = `WRITE;
+                ALUAsrc = `RS1;
+                ALUBsrc = `IMM;
                 case (func3)
-                    3'b000:  ALUctr = `ADD;
-                    3'b010:  ALUctr = `LESS_S;
-                    3'b011:  ALUctr = `LESS_U;
-                    3'b100:  ALUctr = `XOR;
-                    3'b110:  ALUctr = `OR;
-                    3'b111:  ALUctr = `AND;
-                    3'b001:  ALUctr = `SHIFT_L;
-                    3'b101:  ALUctr = (func7_5) ? `ARITH_R : `LOGIC_R; // srai / srli
-                    default:;
+
+                    3'b000: ALUctr = `ADD;      // ADDI
+                    3'b010: ALUctr = `LESS_S;   // SLTI
+                    3'b011: ALUctr = `LESS_U;   // SLTIU
+                    3'b100: ALUctr = `XOR;      // XORI
+                    3'b110: ALUctr = `OR;       // ORI
+                    3'b111: ALUctr = `AND;      // ANDI
+
+                    3'b001: begin               // SLLI
+                        if (func7 == 7'b0000000)
+                            ALUctr = `SHIFT_L;
+                        else
+                            legal_inst = 1'b0;
+                    end
+                    3'b101: begin               // SRLI / SRAI
+                        case (func7)
+                            7'b0000000:
+                                ALUctr = `LOGIC_R;
+                            7'b0100000:
+                                ALUctr = `ARITH_R;
+                            default:
+                                legal_inst = 1'b0;
+                        endcase
+                    end
+                    default: legal_inst = 1'b0;
                 endcase
             end
 
-            // -------------------------------------------------------------
-            // R-Type ALU (01100)
-            // -------------------------------------------------------------
+
+            // =================================================
+            // OP (R-Type)
+            // =================================================
             5'b01100: begin
-                ExtOP     = `immI;
-                RegWr     = `WRITE;
-                ALUAsrc   = `RS1;
-                ALUBsrc   = `RS2;
-
+                ExtOP   = `immI;
+                RegWr   = `WRITE;
+                ALUAsrc = `RS1;
+                ALUBsrc = `RS2;
                 case (func3)
-                    3'b000: ALUctr  = (func7_5) ? `SUB : `ADD; // sub / add
-                    3'b001: ALUctr  = `SHIFT_L;
-                    3'b010: ALUctr  = `LESS_S;
-                    3'b011: ALUctr  = `LESS_U;
-                    3'b100: ALUctr  = `XOR;
-                    3'b101: ALUctr  = (func7_5) ? `ARITH_R : `LOGIC_R; // sra / srl
-                    3'b110: ALUctr  = `OR;
-                    3'b111: ALUctr  = `AND;
-                    default:;
+                    3'b000: begin               // ADD / SUB
+                        case (func7)
+                            7'b0000000:
+                                ALUctr = `ADD;
+                            7'b0100000:
+                                ALUctr = `SUB;
+                            default:
+                                legal_inst = 1'b0;
+                        endcase
+                    end
+
+                    3'b001: begin               // SLL
+                        if (func7 == 7'b0000000)
+                            ALUctr = `SHIFT_L;
+                        else
+                            legal_inst = 1'b0;
+                    end
+
+                    3'b010: begin               // SLT
+                        if (func7 == 7'b0000000)
+                            ALUctr = `LESS_S;
+                        else
+                            legal_inst = 1'b0;
+                    end
+
+                    3'b011: begin               // SLTU
+                        if (func7 == 7'b0000000)
+                            ALUctr = `LESS_U;
+                        else
+                            legal_inst = 1'b0;
+                    end
+
+                    3'b100: begin               // XOR
+                        if (func7 == 7'b0000000)
+                            ALUctr = `XOR;
+                        else
+                            legal_inst = 1'b0;
+                    end
+
+                    3'b101: begin               // SRL / SRA
+                        case (func7)
+                            7'b0000000:
+                                ALUctr = `LOGIC_R;
+                            7'b0100000:
+                                ALUctr = `ARITH_R;
+                            default:
+                                legal_inst = 1'b0;
+                        endcase
+                    end
+
+                    3'b110: begin               // OR
+                        if (func7 == 7'b0000000)
+                            ALUctr = `OR;
+                        else
+                            legal_inst = 1'b0;
+                    end
+
+                    3'b111: begin               // AND
+                        if (func7 == 7'b0000000)
+                            ALUctr = `AND;
+                        else
+                            legal_inst = 1'b0;
+                    end
+
+                    default: legal_inst = 1'b0;
                 endcase
             end
 
-            // -------------------------------------------------------------
-            // JAL (11011) & JALR (11001)
-            // -------------------------------------------------------------
-            5'b11011: begin // jal
-                ExtOP     = `immJ;
-                RegWr     = `WRITE;
-                Branch    = `jal;
-                ALUAsrc   = `PC;
-                ALUBsrc   = `FOUR;
-                ALUctr    = `ADD;
-            end
-            5'b11001: begin // jalr
-                ExtOP     = `immI;
-                RegWr     = `WRITE;
-                Branch    = `jalr;
-                ALUAsrc   = `PC;
-                ALUBsrc   = `FOUR;
-                ALUctr    = `ADD;
+
+            // =================================================
+            // JAL
+            // =================================================
+            5'b11011: begin
+                ExtOP   = `immJ;
+                RegWr   = `WRITE;
+                Branch  = `jal;
+                ALUAsrc = `PC;
+                ALUBsrc = `FOUR;
+                ALUctr  = `ADD;
             end
 
-            // -------------------------------------------------------------
-            // Branch (11000)
-            // -------------------------------------------------------------
+            // =================================================
+            // JALR
+            // =================================================
+            5'b11001: begin
+                if (func3 == 3'b000) begin
+                    ExtOP   = `immI;
+                    RegWr   = `WRITE;
+                    Branch  = `jalr;
+                    ALUAsrc = `PC;
+                    ALUBsrc = `FOUR;
+                    ALUctr  = `ADD;
+                end
+                else begin
+                    legal_inst = 1'b0;
+                end
+            end
+
+            // =================================================
+            // BRANCH
+            // =================================================
             5'b11000: begin
-                ExtOP     = `immB;
-                ALUAsrc   = `RS1;
-                ALUBsrc   = `RS2;
-
+                ExtOP   = `immB;
+                ALUAsrc = `RS1;
+                ALUBsrc = `RS2;
                 case (func3)
                     3'b000: begin Branch = `beq;   ALUctr = `LESS_S; end
-                    3'b001: begin Branch = `bneq;  ALUctr = `LESS_S; end 
-                    3'b100: begin Branch = `bless; ALUctr = `LESS_S; end 
-                    3'b101: begin Branch = `bbig;  ALUctr = `LESS_S; end 
-                    3'b110: begin Branch = `bless; ALUctr = `LESS_U; end 
-                    3'b111: begin Branch = `bbig;  ALUctr = `LESS_U; end 
-                    default:;
+                    3'b001: begin Branch = `bneq;  ALUctr = `LESS_S; end
+                    3'b100: begin Branch = `bless; ALUctr = `LESS_S; end
+                    3'b101: begin Branch = `bbig;  ALUctr = `LESS_S; end
+                    3'b110: begin Branch = `bless; ALUctr = `LESS_U; end
+                    3'b111: begin Branch = `bbig;  ALUctr = `LESS_U; end
+                    default: legal_inst = 1'b0;
                 endcase
             end
 
-            // -------------------------------------------------------------
-            // Load  (00000)
-            // -------------------------------------------------------------
+            // =================================================
+            // LOAD
+            // =================================================
             5'b00000: begin
-                RegWr     = `WRITE;
-				MemRe     = `READ;
-
                 ExtOP     = `immI;
+                RegWr     = `WRITE;
+                MemRe     = `READ;
                 DatatoReg = `MEM;
                 ALUAsrc   = `RS1;
                 ALUBsrc   = `IMM;
                 ALUctr    = `ADD;
-
                 case (func3)
-                    3'b000: MemOP = `len_B;  // lb
-                    3'b001: MemOP = `len_H;  // lh
-                    3'b010: MemOP = `len_W;  // lw
-                    3'b100: MemOP = `len_BU; // lbu
-                    3'b101: MemOP = `len_HU; // lhu
-                    default:;
+                    3'b000: MemOP = `len_B;     // LB
+                    3'b001: MemOP = `len_H;     // LH
+                    3'b010: MemOP = `len_W;     // LW
+                    3'b100: MemOP = `len_BU;    // LBU
+                    3'b101: MemOP = `len_HU;    // LHU
+                    default: legal_inst = 1'b0;
                 endcase
             end
 
-            // -------------------------------------------------------------
-            // Store  (01000)
-            // -------------------------------------------------------------
+            // =================================================
+            // STORE
+            // =================================================
+
             5'b01000: begin
-                ExtOP    = `immS;
-                MemWr    = `WRITE;
-                ALUAsrc  = `RS1;
-                ALUBsrc  = `IMM;
-                ALUctr   = `ADD;
-
+                ExtOP   = `immS;
+                MemWr   = `WRITE;
+                ALUAsrc = `RS1;
+                ALUBsrc = `IMM;
+                ALUctr  = `ADD;
                 case (func3)
-                    3'b000: MemOP = `len_B; // sb
-                    3'b001: MemOP = `len_H; // sh
-                    3'b010: MemOP = `len_W; // sw
-                    default:;
+                    3'b000: MemOP = `len_B;     // SB
+                    3'b001: MemOP = `len_H;     // SH
+                    3'b010: MemOP = `len_W;     // SW
+                    default: legal_inst = 1'b0;
                 endcase
-
             end
 
-            // -------------------------------------------------------------
-            // ecall & ebreak (11100)
-            // -------------------------------------------------------------
+            // =================================================
+            // csr operation and trap
+            // =================================================
+
             5'b11100: begin
-				case(inst[31: 7])
-					25'd0      : begin trap = `ECALL_INT; end // ecall
-					25'd6307840: begin trap = `MRET_INT;  end // mret
-					25'd8192   : begin trap = `EBREAK_INT;end // ebreak
+                if (inst == 32'h0000_0073) begin
+                    trap = `ECALL_INT;
+                end
+                else if (inst == 32'h0010_0073) begin
+                    trap = `EBREAK_INT;
+                end
+                else if (inst == 32'h3020_0073) begin
+                    trap = `MRET_INT;
+                end
 
-					// CSRXX operation
-					default: begin
-						case (func3)
-							3'b001:begin DatatoReg = `CSR; RegWr = `WRITE; CsrWr = `WRITE; CSR_ALUctr = `CSR_ALU_A ; end // CSRRW
-							3'b010:begin DatatoReg = `CSR; RegWr = `WRITE; CsrWr = `WRITE; CSR_ALUctr = `CSR_ALU_OR; end // CSRRS
-							default:;
-						endcase
-					end
-				endcase
+                else begin
+                    case (func3)
+                        3'b001: begin           // CSRRW
+                            DatatoReg  = `CSR;
+                            RegWr      = `WRITE;
+                            CsrWr      = `WRITE;
+                            CSR_ALUctr = `CSR_ALU_A;
+                        end
+                        3'b010: begin           // CSRRS
+                            DatatoReg  =  `CSR;
+                            RegWr      =  `WRITE;
+                            CsrWr      =  `WRITE;
+                            CSR_ALUctr = `CSR_ALU_OR;
+                        end
+                        default: legal_inst = 1'b0;
+                    endcase
+                end
             end
 
-            default:;
+            default: legal_inst = 1'b0;
+
+
         endcase
+        if (!legal_inst) begin
+            assert_irq();
+        end
     end
 
 endmodule

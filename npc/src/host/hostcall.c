@@ -2,6 +2,7 @@
 #include <Vtop__Dpi.h>
 #include <host/npc-state.h>
 #include <monitor/gdb/gdb.h>
+#include <common.h>
 
 extern Vtop* top;
 extern bp_t* last_bp;
@@ -24,4 +25,9 @@ void host_ebreak(uint32_t ebreak_pc){
         npc_state.halt_pc  = ebreak_pc;
         npc_state.halt_ret = top->registers[10];
     }
+}
+
+void assert_irq(){
+	Log(RED "npc cpu core hit assert for invaild inst type!!" RESET);
+	set_npc_state(NPC_ABORT, top->PC, 1);
 }
