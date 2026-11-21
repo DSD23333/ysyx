@@ -1,6 +1,7 @@
 #include <am.h>
 #include <klib.h>
 #include <nemu.h>
+#include <autoconf.h>
 
 #define AUDIO_FREQ_ADDR				(AUDIO_ADDR + 0x00)
 #define AUDIO_CHANNELS_ADDR		(AUDIO_ADDR + 0x04)
@@ -15,8 +16,10 @@ static int sbuf_write_head = 0;
 static int sbuf_size = 0;
 
 void __am_audio_init() {
+#if CONFIG_HAS_AUDIO
 	sbuf_size = inl(AUDIO_SBUF_SIZE_ADDR);
 	sbuf_write_head = 0;
+#endif
 }
 
 void __am_audio_config(AM_AUDIO_CONFIG_T *cfg) {

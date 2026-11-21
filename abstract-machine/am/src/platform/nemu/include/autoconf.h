@@ -1,0 +1,1 @@
+/home/dsd/ysyx-workbench/nemu/include/generated/autoconf.h
