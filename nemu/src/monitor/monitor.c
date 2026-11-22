@@ -35,7 +35,7 @@ static int parse_args(int argc, char *argv[]) {
 	while ( (o = getopt_long(argc, argv, "-b-l:-i:-d:-g:", longopt_tab, NULL)) != -1) {
 		switch (o) {
 			case 'b': batch_mode     = 1;      break;
-			case 'i': img_file		 = optarg; break;
+			case 'i': img_file		 = optarg; printf("%s\n", img_file); break;
 			case 'l': log_file		 = optarg; break;
 			case 'd': diff_so_file   = optarg; break;
 			case 'g': gdb_com        = optarg; use_sdb = 0; break;

@@ -14,14 +14,6 @@ LDSCRIPTS += $(AM_HOME)/scripts/linker.ld
 LDFLAGS   += --defsym=_pmem_start=0x80000000 --defsym=_entry_offset=0x0
 LDFLAGS   += --gc-sections -e _start
 
-NEMUFLAGS += -l $(shell dirname $(IMAGE).elf)/$(NAME)-nemu-log.txt \
-			 -e $(IMAGE).elf \
-			 -t $(IMAGE).trace
-
-ifeq ($(BATCH),y)
-NEMUFLAGS += -b
-endif
-
 MAINARGS_MAX_LEN = 64
 MAINARGS_PLACEHOLDER = the_insert-arg_rule_in_Makefile_will_insert_mainargs_here
 CFLAGS += -DMAINARGS_MAX_LEN=$(MAINARGS_MAX_LEN) -DMAINARGS_PLACEHOLDER=$(MAINARGS_PLACEHOLDER)
@@ -32,13 +24,25 @@ insert-arg: image
 
 image: image-dep
 	@$(OBJDUMP) -d $(IMAGE).elf > $(IMAGE).txt
-	@python3 $(AM_HOME)/tools/trace_disasm.py $(IMAGE).txt $(IMAGE).trace
 	$(info $(RED)+ OBJCOPY -> $(IMAGE_REL).bin$(RESET))
 	@$(OBJCOPY) -S --set-section-flags .bss=alloc,contents -O binary $(IMAGE).elf $(IMAGE).bin
 
+# NOTE: nemu run logic
+NEMU_MAKE_TASK = run
+ifeq ($(GDB), y)
+CFLAGS += -g
+NEMU_MAKE_TASK = run-with-gdb
+endif
+
 run: insert-arg
-	#NOTE: ARGS here is for nemu, not for host program, host program uses python to insert-arg
-	$(MAKE) -C $(NEMU_HOME) ISA=$(ISA) run ARGS="$(NEMUFLAGS)" IMG=$(IMAGE).bin
+	echo $(IMAGE)
+	$(MAKE) -C $(NEMU_HOME) \
+		$(NEMU_MAKE_TASK) \
+		IMAGE=$(abspath $(IMAGE).bin) \
+		ELF=$(abspath $(IMAGE).elf) \
+		LOG=$(shell dirname $(IMAGE).elf)/$(NAME)-nemu-log.txt \
+		B=$(B) \
+		GDB=$(GDB)
 
 gdb: insert-arg
 	$(MAKE) -C $(NEMU_HOME) ISA=$(ISA) gdb ARGS="$(NEMUFLAGS)" IMG=$(IMAGE).bin
