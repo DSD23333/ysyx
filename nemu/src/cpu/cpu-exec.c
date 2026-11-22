@@ -1,64 +1,16 @@
 #include <nemu-utils/timer.h>
-#include <nemu-utils/disasm.h>
-#include <nemu-utils/read_trace.h>
 
 #include <host/difftest.h>
 #include <host/nemu-state.h>
 #include <cpu/decode.h>
 
 #include <monitor/sdb/watchpoint.h>
-#include <monitor/sdb/trace.h>
 #include <device/device.h>
 
-#include <locale.h>
-
-CPU_state cpu = {};
+CPU_state cpu = { 0 };
 
 uint64_t g_nr_guest_inst = 0;
 static uint64_t g_timer  = 0; // unit: us
-
-static void log_disasm(Decode *s) __attribute_used__;
-static void log_disasm(Decode *s){
-#if defined CONFIG_TRACE
-    char *p = s->logbuf;
-    p += snprintf(p, sizeof(s->logbuf), FMT_WORD ":", s->pc);
-    int inst_len = s->snpc - s->pc;
-    int i;
-    uint8_t *inst = (uint8_t *)&s->isa.inst;
-    for (i = inst_len - 1; i >= 0; i --) { // little endian
-    	p += snprintf(p, 4, " %02x", inst[i]);
-    }
-	p += sprintf(p, " ");
-    disassemble(p, s->logbuf + sizeof(s->logbuf) - p, s->pc, (uint8_t *)&s->isa.inst, inst_len);
-#endif
-}
-
-static void check_wp() __attribute_used__;
-static void check_wp(){
-    int flag = update_wp();
-    if(flag){
-        if(nemu_state.state != NEMU_END && nemu_state.state != NEMU_ABORT){
-            nemu_state.state = NEMU_STOP;
-        }
-    }
-}
-
-//NOTE: the Decode struct save the cc info well like the PC of inst
-static void trace(Decode *_this) __attribute_used__;
-static void trace(Decode *_this) {
-#if defined CONFIG_LOG
-    if(g_nr_guest_inst >= CONFIG_LOG_INST_ST && g_nr_guest_inst <= CONFIG_LOG_INST_ED){
-        log_write("%s\n", _this->logbuf);
-    }
-#endif
-    IFDEF(CONFIG_DEAD_LOOP_CAP, dead_loop_check(_this));
-    IFDEF(CONFIG_ITRACE, itrace(_this));
-    IFDEF(CONFIG_ETRACE, etrace(_this));
-    IFDEF(CONFIG_MTRACE, mtrace(_this));
-	// FIXME:
-    IFDEF(CONFIG_DTRACE, dtrace(NULL, _this));
-    IFDEF(CONFIG_FTRACE, ftrace(_this));
-}
 
 static void exec_once(Decode *s, vaddr_t pc) {
     s->pc = pc;
@@ -68,28 +20,19 @@ static void exec_once(Decode *s, vaddr_t pc) {
 }
 
 static void execute(uint64_t n) {
-
     Decode s;
-	IFDEF(CONFIG_TRACE, bool can_stdout = n <= 10);
 
     for (;n > 0; n --) {
         exec_once(&s, cpu.pc);
-
         g_nr_guest_inst ++;
-		IFDEF(CONFIG_TRACE,      if(can_stdout) print_extern_disasm_line(s.pc));
-
-        IFDEF(CONFIG_WATCHPOINT, check_wp());
-        IFDEF(CONFIG_TRACE,      trace(&s));
-        IFDEF(CONFIG_DIFFTEST,   difftest_step(s.pc, cpu.pc));
         if (nemu_state.state != NEMU_RUNNING) break;
 
-        IFDEF(CONFIG_DEVICE, device_update()); // every isnt later, call device to handle sth
+        IFDEF(CONFIG_DEVICE, device_update());
     }
 }
 
 static void statistic() {
-    IFNDEF(CONFIG_TARGET_AM, setlocale(LC_NUMERIC, ""));
-#define NUMBERIC_FMT MUXDEF(CONFIG_TARGET_AM, "%", "%'") PRIu64
+	#define NUMBERIC_FMT MUXDEF(CONFIG_TARGET_AM, "%", "%'") PRIu64
     Log("host time spent = " NUMBERIC_FMT " us", g_timer);
     Log("total guest instructions = " NUMBERIC_FMT, g_nr_guest_inst);
     if (g_timer > 0) Log("simulation frequency = " NUMBERIC_FMT " inst/s", g_nr_guest_inst * 1000000 / g_timer);
@@ -120,7 +63,7 @@ void cpu_exec(uint64_t n) {
     g_timer += timer_end - timer_start;
 
     switch (nemu_state.state) {
-        case NEMU_STOP: printf("watchpoint may update, or we enter a dead loop, plz check\n"); break;
+        case NEMU_STOP: Log("NENU stops"); break;
         case NEMU_RUNNING: nemu_state.state = NEMU_STOP; break;
 
         case NEMU_END: case NEMU_ABORT:

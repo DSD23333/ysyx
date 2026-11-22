@@ -44,4 +44,4 @@ LDFLAGS += $(CFLAGS_BUILD)
 include $(NEMU_HOME)/scripts/config.mk
 
 # Include rules to build NEMU, native will include build
-include $(NEMU_HOME)/scripts/native.mk
+include $(NEMU_HOME)/scripts/run.mk

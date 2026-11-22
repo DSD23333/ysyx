@@ -38,8 +38,6 @@
 #include <stdlib.h>
 
 
-static int is_batch_mode = false;
-
 static char* rl_gets() {
   static char *line_read = NULL;
   if (line_read) {
@@ -206,7 +204,6 @@ static int cmd_help(char *args) {
 
 // ==================== main func ===============================
 
-void sdb_set_batch_mode() {is_batch_mode = true;}
 
 void init_sdb() {
     init_regex();
@@ -224,10 +221,9 @@ void exit_sdb(){
 	free_regex();
 }
 
+extern bool batch_mode;
 void sdb_mainloop() {
-	//FIXME: why do we need to call cpu run in sdb when batch
-	// do we need sdb in batch mode ??
-	if (is_batch_mode) {
+	if (batch_mode) {
 		cmd_c(NULL);
 		goto EXIT;
 	}

@@ -1,8 +1,8 @@
 # this include the trace system for git_commit
 -include $(NEMU_HOME)/../Makefile
 
+include $(NEMU_HOME)/tools/feature.mk
 include $(NEMU_HOME)/scripts/build.mk
-include $(NEMU_HOME)/tools/difftest.mk
 
 # BINARY is def in build.mk
 compile_git:
