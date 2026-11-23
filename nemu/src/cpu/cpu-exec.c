@@ -4,7 +4,7 @@
 #include <host/nemu-state.h>
 #include <cpu/decode.h>
 
-#include <monitor/sdb/watchpoint.h>
+#include <monitor/gdb/gdb.h>
 #include <device/device.h>
 
 CPU_state cpu = { 0 };
@@ -64,7 +64,21 @@ void cpu_exec(uint64_t n) {
     g_timer += timer_end - timer_start;
 
     switch (nemu_state.state) {
-        case NEMU_STOP: Log("NENU stops"); break;
+		case NEMU_STOP:{
+					Log("NENU stops"); break;
+					// bp logic
+					extern bp_t *last_bp;
+					if(last_bp != NULL) {
+						last_bp = NULL; // reset 
+					}
+
+					// wp logic
+					extern wp_t *last_wp;
+					if(last_wp != NULL) {
+					}
+					
+					break;
+					   }
         case NEMU_RUNNING: nemu_state.state = NEMU_STOP; break;
 
         case NEMU_END: case NEMU_ABORT:
