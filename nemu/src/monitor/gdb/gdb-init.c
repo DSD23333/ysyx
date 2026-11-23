@@ -49,7 +49,6 @@ static int nemu_write_reg(void *args, int regno, void *data)
     }
 
     return 0;
-
 }
 
 static int nemu_read_mem(void *args, size_t addr, size_t len, void *val)
@@ -59,7 +58,7 @@ static int nemu_read_mem(void *args, size_t addr, size_t len, void *val)
 	}
 
 	uint8_t *target_addr = guest_to_host(addr);
-    memcpy(val, target_addr + addr, len);
+    memcpy(val, target_addr, len);
 	return 0;
 }
 
@@ -70,7 +69,7 @@ static int nemu_write_mem(void *args, size_t addr, size_t len, void *val)
 	}
 
 	uint8_t *target_addr = guest_to_host(addr);
-    memcpy(target_addr + addr, val, len);
+    memcpy(target_addr, val, len);
 	return 0;
 }
 
@@ -102,7 +101,7 @@ static void nemu_on_interrupt(void *args){
 
 
 static int nemu_usr_func(void *args){
-	Log("you pass cmd <%s>", (char *)args);
+	Log("you pass cmd <%s> form gdb", (char *)args);
 	char *str = (char *)args;
 	switch (str[0]) {
 		case 's' : printf("plz inplement save\n"); break;
