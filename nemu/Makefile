@@ -1,5 +1,9 @@
+# a usr passed task needed
+ifeq ($(MAKECMDGOALS),)
+$(error No target specified. Please specify a target like "make build" or "make clean")
+endif
+
 # Sanity check
-# if this file == none
 ifeq ($(wildcard $(NEMU_HOME)/src/nemu-main.c),)
   $(error NEMU_HOME=$(NEMU_HOME) is not a NEMU repo)
 endif

@@ -35,7 +35,6 @@ NEMU_MAKE_TASK = run-with-gdb
 endif
 
 run: insert-arg
-	echo $(IMAGE)
 	$(MAKE) -C $(NEMU_HOME) \
 		$(NEMU_MAKE_TASK) \
 		IMAGE=$(abspath $(IMAGE).bin) \

@@ -15,13 +15,13 @@ arch_info_t arch_info = {
 	.reg_num     = 33,
 };
 
-static size_t npc_get_reg_bytes(int regno __attribute__((unused)))
+static size_t nemu_get_reg_bytes(int regno __attribute__((unused)))
 {
 	// note: hardcode to rv32
     return 4;
 }
 
-static int npc_read_reg(void *args, int regno, void *reg_value)
+static int nemu_read_reg(void *args, int regno, void *reg_value)
 {
     if (regno < 0 || regno > 32)
         return EFAULT;
@@ -35,7 +35,7 @@ static int npc_read_reg(void *args, int regno, void *reg_value)
 
 }
 
-static int npc_write_reg(void *args, int regno, void *data)
+static int nemu_write_reg(void *args, int regno, void *data)
 {
 	if (regno < 0 || regno > 32){
         return EFAULT;
@@ -52,7 +52,7 @@ static int npc_write_reg(void *args, int regno, void *data)
 
 }
 
-static int npc_read_mem(void *args, size_t addr, size_t len, void *val)
+static int nemu_read_mem(void *args, size_t addr, size_t len, void *val)
 {
 	if (addr - CONFIG_MBASE > CONFIG_MSIZE || len > CONFIG_MBASE + CONFIG_MSIZE - addr){
         return EFAULT;
@@ -63,7 +63,7 @@ static int npc_read_mem(void *args, size_t addr, size_t len, void *val)
 	return 0;
 }
 
-static int npc_write_mem(void *args, size_t addr, size_t len, void *val)
+static int nemu_write_mem(void *args, size_t addr, size_t len, void *val)
 {
 	if (addr - CONFIG_MBASE > CONFIG_MSIZE || len > CONFIG_MBASE + CONFIG_MSIZE - addr){
         return EFAULT;
@@ -74,34 +74,34 @@ static int npc_write_mem(void *args, size_t addr, size_t len, void *val)
 	return 0;
 }
 
-static gdb_action_t npc_stepi(void *args){
+static gdb_action_t nemu_stepi(void *args){
 	cpu_exec(1);
     return ACT_RESUME;
 }
 
-static gdb_action_t npc_cont(void *args){
+static gdb_action_t nemu_cont(void *args){
 	cpu_exec(-1);
     return ACT_RESUME;
 
 }
 
-static int npc_set_bp(void *args, size_t addr, size_t len, bp_type_t type){
+static int nemu_set_bp(void *args, size_t addr, size_t len, bp_type_t type){
     return ENOTSUP;
 }
 
-static int npc_del_bp(void *args, size_t addr, size_t len, bp_type_t type){
+static int nemu_del_bp(void *args, size_t addr, size_t len, bp_type_t type){
     return ENOTSUP;
 }
 
-static bool npc_wp_hit(void *args, size_t *addr, bp_type_t *type){
+static bool nemu_wp_hit(void *args, size_t *addr, bp_type_t *type){
 	return false;
 }
-static void npc_on_interrupt(void *args){
+static void nemu_on_interrupt(void *args){
 	set_nemu_state(NEMU_STOP, cpu.pc, cpu.gpr[10]);
 }
 
 
-static int npc_usr_func(void *args){
+static int nemu_usr_func(void *args){
 	Log("you pass cmd <%s>", (char *)args);
 	char *str = (char *)args;
 	switch (str[0]) {
@@ -113,18 +113,18 @@ static int npc_usr_func(void *args){
 }
 
 struct target_ops emu_ops = {
-    .cont          = npc_cont,
-    .stepi         = npc_stepi,
-    .get_reg_bytes = npc_get_reg_bytes,
-    .read_reg      = npc_read_reg,
-    .write_reg     = npc_write_reg,
-    .read_mem      = npc_read_mem,
-    .write_mem     = npc_write_mem,
-    .set_bp        = npc_set_bp,
-    .del_bp        = npc_del_bp,
-    .wp_hit        = npc_wp_hit,
-    .on_interrupt  = npc_on_interrupt,
-	.usr_func      = npc_usr_func,
+    .cont          = nemu_cont,
+    .stepi         = nemu_stepi,
+    .get_reg_bytes = nemu_get_reg_bytes,
+    .read_reg      = nemu_read_reg,
+    .write_reg     = nemu_write_reg,
+    .read_mem      = nemu_read_mem,
+    .write_mem     = nemu_write_mem,
+    .set_bp        = nemu_set_bp,
+    .del_bp        = nemu_del_bp,
+    .wp_hit        = nemu_wp_hit,
+    .on_interrupt  = nemu_on_interrupt,
+	.usr_func      = nemu_usr_func,
 };
 
 

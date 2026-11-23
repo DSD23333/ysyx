@@ -1,6 +1,4 @@
-.DEFAULT_GOAL = app
-
-# Add necessary options if the target is a shared library
+# if is shared lib
 ifeq ($(SHARE),1)
 SO = -so
 CFLAGS  += -fPIC -fvisibility=hidden
@@ -12,8 +10,12 @@ BUILD_DIR = $(WORK_DIR)/build
 
 # append to the previous one
 INC_PATH := $(WORK_DIR)/include $(INC_PATH)
-OBJ_DIR  = $(BUILD_DIR)/obj-$(NAME)$(SO)
-BINARY   = $(BUILD_DIR)/$(NAME)$(SO)
+OBJ_DIR   = $(BUILD_DIR)/obj-$(NAME)$(SO)
+OBJS      = $(SRCS:%.c=$(OBJ_DIR)/%.o)
+LIBS     := $(LIBS)
+BINARY    = $(BUILD_DIR)/$(NAME)$(SO)
+
+include $(NEMU_HOME)/tools/feature.mk
 
 # Compilation flags
 ifeq ($(CC),clang)
@@ -27,34 +29,22 @@ CFLAGS  := -O2 -MMD -Wall -Werror $(INCLUDES) $(CFLAGS)
 CFLAGS  := $(CFLAGS) -Wno-unused-variable
 LDFLAGS := -O2 $(LDFLAGS)
 
-# OBJS = $(SRCS:%.c=$(OBJ_DIR)/%.o) $(CXXSRC:%.cc=$(OBJ_DIR)/%.o)
-OBJS = $(SRCS:%.c=$(OBJ_DIR)/%.o)
-
-# Compilation patterns
 $(OBJ_DIR)/%.o: %.c
 	@echo + CC $<
 	@mkdir -p $(dir $@)
 	@$(CC) $(CFLAGS) -c -o $@ $<
 	$(call call_fixdep, $(@:.o=.d), $@)
 
-$(OBJ_DIR)/%.o: %.cc
-	@echo + CXX $<
-	@mkdir -p $(dir $@)
-	@$(CXX) $(CFLAGS) $(CXXFLAGS) -c -o $@ $<
-	$(call call_fixdep, $(@:.o=.d), $@)
-
 # Depencies
 -include $(OBJS:.o=.d)
 
-# Some convenient rules
-
-.PHONY: app clean
-
-app: $(BINARY)
 
 $(BINARY):: $(OBJS)
 	@echo + LD $@
 	@$(LD) -o $@ $(OBJS) $(LDFLAGS) $(LIBS)
 
+app: $(BINARY)
+
 clean:
 	-rm -rf $(BUILD_DIR)
+.PHONY: app clean
