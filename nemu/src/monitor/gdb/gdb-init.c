@@ -5,7 +5,6 @@
 #include <memory/paddr.h>
 #include <host/nemu-state.h>
 #include <monitor/gdb/gdb.h>
-#include <asm-generic/errno-base.h>
 #include <errno.h>
 
 gdbstub_t gdbstub = {0};
@@ -85,20 +84,63 @@ static gdb_action_t nemu_cont(void *args){
 }
 
 static int nemu_set_bp(void *args, size_t addr, size_t len, bp_type_t type){
-    return ENOTSUP;
+    switch (type) {
+    case BP_SOFTWARE:
+    case BP_HARDWARE:
+		if(!set_bp(addr))
+			return EBUSY;
+        return 0;
+    case WP_WRITE:
+    case WP_READ:
+	case WP_ACCESS:
+		if (len == 0 || addr + len - 1 > CONFIG_MBASE + CONFIG_MSIZE - 1)
+			return EFAULT;
+		if(!set_wp(addr, len, type))
+			return EBUSY;
+		return 0;
+    default:
+        return ENOTSUP;
+    }
 }
 
 static int nemu_del_bp(void *args, size_t addr, size_t len, bp_type_t type){
-    return ENOTSUP;
+	bp_t *bp = is_bp(addr);
+	wp_t *wp = is_wp(addr, len, type);
+
+    switch (type) {
+    	case BP_SOFTWARE:
+    	case BP_HARDWARE:
+			if (bp == NULL)
+				return ENOENT;
+			reset_old_inst(bp); // this is necessary
+			bp->en = 0;
+    		return 0;
+    	case WP_WRITE:
+    	case WP_READ:
+    	case WP_ACCESS:
+			if(wp == NULL)
+				return ENOENT;
+			wp->en = 0;
+			return 0;
+    	default:
+    	    return ENOTSUP;
+    }
 }
 
 static bool nemu_wp_hit(void *args, size_t *addr, bp_type_t *type){
+	extern wp_t *last_wp;
+	if(last_wp != NULL){
+		*addr = last_wp->addr;
+		*type = last_wp->type;
+		last_wp = NULL;
+    	return true;
+	}
 	return false;
 }
+
 static void nemu_on_interrupt(void *args){
 	set_nemu_state(NEMU_STOP, cpu.pc, cpu.gpr[10]);
 }
-
 
 static int nemu_usr_func(void *args){
 	Log("you pass cmd <%s> form gdb", (char *)args);

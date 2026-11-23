@@ -13,6 +13,7 @@ uint64_t g_nr_guest_inst = 0;
 static uint64_t g_timer  = 0; // unit: us
 
 static void exec_once(Decode *s, vaddr_t pc) {
+	// NOTE: this can opt( rm the Decode type?? )
     s->pc = pc;
     s->snpc = pc;
     isa_exec_once(s);

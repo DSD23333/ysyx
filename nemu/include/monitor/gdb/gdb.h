@@ -17,8 +17,6 @@ bp_t* is_bp(uint32_t addr);
 void reset_old_inst(bp_t *bp);
 
 
-
-
 typedef struct {
 	bool      en;
 	bp_type_t type;
@@ -31,10 +29,7 @@ wp_t* is_wp(uint32_t addr, size_t len, bp_type_t type);
 bool check_wp( uint32_t addr, size_t len, bool is_write);
 
 
-
-
 int  init_gdb(char* com);
 void gdb_mainloop();
-
 
 #endif
