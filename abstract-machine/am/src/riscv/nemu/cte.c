@@ -36,18 +36,15 @@ Context* __am_irq_handle(Context *c) {
 
 		switch (c->GPR1) { // a7 in RV which store the SYS-IDX
 
-			case SYS_open : ev.event = EVENT_SYSCALL; break;
-			case SYS_read : ev.event = EVENT_SYSCALL; break;
-			case SYS_write: ev.event = EVENT_SYSCALL; break;
-			case SYS_lseek: ev.event = EVENT_SYSCALL; break;
-			case SYS_close: ev.event = EVENT_SYSCALL; break;
-
-			case SYS_brk          : ev.event = EVENT_SYSCALL; break;
-			case SYS_gettimeofday : ev.event = EVENT_SYSCALL; break;
-
-			case SYS_exit   : ev.event = EVENT_SYSCALL; break;
-			case SYS_execve : ev.event = EVENT_SYSCALL; break;
-
+			case SYS_open 	:
+			case SYS_read 	:
+			case SYS_write	:
+			case SYS_lseek	:
+			case SYS_close	:
+			case SYS_brk  	:
+			case SYS_exit   :
+			case SYS_execve :
+			case SYS_gettimeofday:
 			// this still no use
 			case SYS_yield: ev.event = EVENT_SYSCALL; break;
 
