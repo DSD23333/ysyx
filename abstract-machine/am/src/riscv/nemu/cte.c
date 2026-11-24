@@ -79,10 +79,12 @@ typedef struct {
 	void *parameter;
 	void *texit;
 } package_arg;
-
+ 
+// kcontext just creats the Context with the stack provided
+// *cp is rev by parent-level func
 Context *kcontext(Area kstack, void (*entry)(void *), void *arg) {
 
-	// set some where near stack end as Context
+	// set some where near stack end ( hi addr ) as Context
 	Context *cp = (Context *)(kstack.end - sizeof(Context));
 
 	// just init the very first ret pc(actually the entry)
