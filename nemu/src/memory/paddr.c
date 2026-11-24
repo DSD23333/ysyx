@@ -1,9 +1,6 @@
-#include <generated/autoconf.h>
-
 #include <memory/host.h>
 #include <memory/paddr.h>
 #include <device/mmio.h>
-#include <monitor/sdb/trace.h>
 #include <isa.h>
 
 #if defined(CONFIG_PMEM_MALLOC)
@@ -13,85 +10,62 @@ static uint8_t pmem[CONFIG_MSIZE] PG_ALIGN = {};
 #endif
 
 
-
-
 void init_mem() {
-#if   defined(CONFIG_PMEM_MALLOC)
-  pmem = malloc(CONFIG_MSIZE);
-  assert(pmem);
+#if	 defined(CONFIG_PMEM_MALLOC)
+	pmem = malloc(CONFIG_MSIZE);
+	assert(pmem);
 #endif
-  // set pmem with rand byte
-  IFDEF(CONFIG_MEM_RANDOM, memset(pmem, rand(), CONFIG_MSIZE));
-  Log("physical memory area [" FMT_PADDR ", " FMT_PADDR "]", PMEM_LEFT, PMEM_RIGHT);
+	IFDEF(CONFIG_MEM_RANDOM, memset(pmem, rand(), CONFIG_MSIZE));
+	Log("physical memory area [" FMT_PADDR ", " FMT_PADDR "]", PMEM_LEFT, PMEM_RIGHT);
 }
+
 
 long load_img(char *img_file) {
-  if (img_file == NULL) {
-    Log("No image is given. Use the default build-in image.");
-    return 4096; // built-in image size
-  }
+	if (img_file == NULL) {
+		Log("No image is given. Use the default build-in image.");
+		return 4096; // built-in image size
+	}
 
-  FILE *fp = fopen(img_file, "rb");
-  Assert(fp, "Can not open '%s'", img_file);
+	FILE *fp = fopen(img_file, "rb");
+	Assert(fp, "Can not open '%s'", img_file);
 
-  fseek(fp, 0, SEEK_END);
-  long size = ftell(fp);
+	fseek(fp, 0, SEEK_END);
+	long size = ftell(fp);
 
-  Log("The image is %s, size = %ld", img_file, size);
+	Log("The image is %s, size = %ld", img_file, size);
 
-  fseek(fp, 0, SEEK_SET);
-  int ret = fread(guest_to_host(RESET_VECTOR), size, 1, fp);
-  assert(ret == 1);
+	fseek(fp, 0, SEEK_SET);
+	int ret = fread(guest_to_host(RESET_VECTOR), size, 1, fp);
+	assert(ret == 1);
 
-  fclose(fp);
-  return size; // ret size and read above
+	fclose(fp);
+	return size; // ret size and read above
 }
-
-
-
-
-
-
-
-
 
 
 uint8_t* guest_to_host(paddr_t paddr) { return pmem + paddr - CONFIG_MBASE; }
 paddr_t host_to_guest(uint8_t *haddr) { return haddr - pmem + CONFIG_MBASE; }
 
 
-
-
 static word_t pmem_read(paddr_t addr, int len) {
 	word_t ret = host_read(guest_to_host(addr), len);
 	return ret;
 }
+
 static void pmem_write(paddr_t addr, int len, word_t data) {
 	host_write(guest_to_host(addr), len, data);
 }
 
 
-
-
-static void out_of_bound(paddr_t addr) {
-  panic("address = " FMT_PADDR " is out of bound of pmem [" FMT_PADDR ", " FMT_PADDR "] at pc = " FMT_WORD,
-      addr, PMEM_LEFT, PMEM_RIGHT, cpu.pc);
-}
-
-
-
+// NOTE: mmio will check the addr further and assert
 word_t paddr_read(paddr_t addr, int len) {
     if (likely(in_pmem(addr))) return pmem_read(addr, len);
 
     return mmio_read(addr, len);
-
-    out_of_bound(addr);
-
-    return 0;
 }
 
-//FIXME: add range check here
 void paddr_write(paddr_t addr, int len, word_t data) {
     if (likely(in_pmem(addr))) { pmem_write(addr, len, data); return; }
+
     mmio_write(addr, len, data);
 }

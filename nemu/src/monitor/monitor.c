@@ -2,10 +2,10 @@
 
 #include <monitor/sdb/sdb.h>
 #include <monitor/gdb/gdb.h>
-#include <host/difftest.h>
-#include <nemu-utils/timer.h>
 
 #include <isa.h>
+#include <host/difftest.h>
+#include <nemu-utils/timer.h>
 #include <memory/paddr.h>
 #include <device/device.h>
 

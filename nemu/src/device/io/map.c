@@ -1,23 +1,7 @@
-/***************************************************************************************
-* Copyright (c) 2014-2024 Zihao Yu, Nanjing University
-*
-* NEMU is licensed under Mulan PSL v2.
-* You can use this software according to the terms and conditions of the Mulan PSL v2.
-* You may obtain a copy of Mulan PSL v2 at:
-*          http://license.coscl.org.cn/MulanPSL2
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*
-* See the Mulan PSL v2 for more details.
-***************************************************************************************/
-
 #include <isa.h>
 #include <memory/host.h>
 #include <memory/vaddr.h>
 #include <device/map.h>
-#include <monitor/sdb/trace.h>
 
 #define IO_SPACE_MAX (32 * 1024 * 1024)
 
@@ -57,9 +41,6 @@ void init_map() {
 word_t map_read(paddr_t addr, int len, IOMap *map) {
     assert(len >= 1 && len <= 8);
 
-	// NOTE: if map == NULL this will cause seg error
-    dtrace(map->name, NULL);
-
     check_bound(map, addr);
     paddr_t offset = addr - map->low;
 
@@ -71,16 +52,9 @@ word_t map_read(paddr_t addr, int len, IOMap *map) {
 void map_write(paddr_t addr, int len, word_t data, IOMap *map) {
     assert(len >= 1 && len <= 8);
 
-    dtrace(map->name, NULL);
-
     check_bound(map, addr);
     paddr_t offset = addr - map->low;
 
     host_write(map->space + offset, len, data);
     invoke_callback(map->callback, offset, len, true); // this call the device to deal the data
 }
-
-
-
-
-

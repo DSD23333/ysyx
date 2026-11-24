@@ -6,7 +6,6 @@
 
 #include <cpu/ifetch.h>
 #include <cpu/decode.h>
-#include <monitor/sdb/trace.h>
 
 
 #define R(i)   gpr(i)

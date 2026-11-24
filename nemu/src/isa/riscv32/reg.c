@@ -1,22 +1,6 @@
-/***************************************************************************************
-* Copyright (c) 2014-2024 Zihao Yu, Nanjing University
-*
-* NEMU is licensed under Mulan PSL v2.
-* You can use this software according to the terms and conditions of the Mulan PSL v2.
-* You may obtain a copy of Mulan PSL v2 at:
-*          http://license.coscl.org.cn/MulanPSL2
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-*
-* See the Mulan PSL v2 for more details.
-***************************************************************************************/
-
 #include <isa.h> // this extern the cpu_state var
 #include <stdbool.h>
 #include <stdio.h>
-#include <string.h>
 #include "utils.h"
 
 const char *regs_table_forprint[] = {
@@ -104,21 +88,4 @@ void isa_reg_display() {
 	printf("mtvec  : 0x%08x\n", cpu.csr[5]);
     printf("\n");
 }
-
-word_t isa_reg_str2val(const char *s) {
-    if(s[0]=='p'&&s[1]=='c'){
-        return cpu.pc;
-    }
-
-	for (int i = 1; i <= 33; i++){
-		if(strcmp(s, regs_table[i]) == 0){
-	        return cpu.gpr[i-1]; //NOTE: -1
-    	}
-	}
-	printf("reg name error\n");
-    return 0;
-}
-
-
-
 

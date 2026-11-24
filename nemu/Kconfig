@@ -25,6 +25,8 @@ config ISA64
 # ISA relate ================================END
 
 
+menu "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-"
+endmenu
 
 
 choice
@@ -116,70 +118,10 @@ config CC_ASAN
   default n
 endmenu
 
+
 menu "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-"
 endmenu
 	
-
-# TRACE ===============================================================
-menu "TRACE"
-
-config TRACE
-	depends on TARGET_NATIVE_ELF && ENGINE_INTERPRETER
-	bool "Enable tracer"
-	default y
-
-config INST_LOG_BUF_SIZE
-	depends on TRACE
-	int "INST_LOG_BUF_SIZE"
-	default 64
-
-config LOG
-  depends on TRACE
-  bool "LOG"
-  default n
-
-config LOG_INST_ST
-  depends on LOG
-  int "LOG_INST_ST"
-  default 0
-
-config LOG_INST_ED
-  depends on LOG
-  int "LOG_INST_ED"
-  default 10000
-
-config ITRACE
-  depends on TRACE
-  bool "ITRACE"
-  default n
-
-config MTRACE
-  depends on TRACE
-  bool "MTRACE"
-  default n
-
-config FTRACE
-  depends on TRACE
-  bool "FTRACE"
-  default n
-
-config DTRACE
-  depends on TRACE
-  bool "DTRACE"
-  default n
-
-config ETRACE
-  depends on TRACE
-  bool "ETRACE"
-  default n
-
-config DEAD_LOOP_CAP
-    depends on TRACE && !DEVICE
-	bool "DEAD_LOOP_CAP"
-	default n
-# TRACE ============================================================END
-
-endmenu
 
 menu "DIFFTEST"
 config DIFFTEST
@@ -202,39 +144,25 @@ if ISA_riscv
 config DIFFTEST_REF_SPIKE
   bool "Spike"
 endif
-if ISA_x86
-config DIFFTEST_REF_KVM
-  bool "KVM"
-endif
 endchoice
 
 config DIFFTEST_REF_PATH
   string
   default "tools/qemu-diff" if DIFFTEST_REF_QEMU
-  default "tools/kvm-diff" if DIFFTEST_REF_KVM
   default "tools/spike-diff" if DIFFTEST_REF_SPIKE
   default "none"
 
 config DIFFTEST_REF_NAME
   string
   default "qemu" if DIFFTEST_REF_QEMU
-  default "kvm" if DIFFTEST_REF_KVM
   default "spike" if DIFFTEST_REF_SPIKE
   default "none"
 endmenu
 
 
-
-
-menu "Watchpoint"
-	config WATCHPOINT
-	depends on TARGET_NATIVE_ELF
-	bool "watchpoint checking every turn"
-	default n
-endmenu
-
 menu "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-"
 endmenu
+
 
 if MODE_SYSTEM
 source "src/memory/Kconfig"
@@ -249,8 +177,6 @@ choice
   default TIMER_GETTIMEOFDAY
 config TIMER_GETTIMEOFDAY
   bool "gettimeofday"
-config TIMER_CLOCK_GETTIME
-  bool "clock_gettime"
 endchoice
 
 config RT_CHECK
