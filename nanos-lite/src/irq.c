@@ -8,7 +8,8 @@ static Context* do_event(Event event, Context* c) {
 	switch (event.event) {
 		case EVENT_YIELD:
 		{
-			break;
+			extern Context* schedule(Context *prev);
+			return schedule(c);
 		}
 		case EVENT_SYSCALL:
 		{
