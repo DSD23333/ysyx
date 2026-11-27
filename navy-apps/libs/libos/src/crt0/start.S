@@ -30,6 +30,10 @@ _start:
 
 #elif defined(__riscv)
   mv s0, zero
+
+  # cooperate with nanos to get the heap.end as usr initial sp
+  mv sp, a0
+
   jal call_main
 
 #elif defined(__ISA_LOONGARCH32R__)

@@ -1,5 +1,6 @@
 #include <am.h>
 #include <proc.h>
+#include <loader.h>
 
 // this is test program for the code below
 void hello_fun(void *arg) {
@@ -17,7 +18,6 @@ static PCB pcb[MAX_NR_PROC] __attribute__((used)) = {};
 static PCB pcb_boot = {};
 PCB *current = NULL;
 
-void naive_uload(PCB *pcb, const char *filename);
 
 void switch_boot_pcb() {
 	current = &pcb_boot;
@@ -26,8 +26,11 @@ void switch_boot_pcb() {
 void context_kload(PCB *pcb, void (*func)(void *), void *arg){
 	pcb->cp = kcontext((Area) { pcb->stack, pcb->stack + STACK_SIZE }, func, arg);
 }
-void context_uload(PCB *pcb, char* filepath){
 
+void context_uload(PCB *pcb, char* filepath){
+	uintptr_t entry = loader(pcb, filepath);
+	// FIXME: deal with the NULL
+	pcb->cp = ucontext(NULL, (Area){NULL, heap.end}, (void*)entry);
 }
 
 void init_proc() {

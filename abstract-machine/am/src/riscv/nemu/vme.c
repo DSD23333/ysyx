@@ -80,5 +80,8 @@ Context *ucontext(AddrSpace *as, Area kstack, void *entry) {
 	// set mstatus
 	cp->mstatus = 0x1800;
 
+	// set a0 as stack.end(heap.end) which will mv as user initial sp
+	cp->GPRx = (uintptr_t)kstack.end;
+
 	return cp;
 }

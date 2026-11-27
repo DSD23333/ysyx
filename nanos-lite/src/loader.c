@@ -25,7 +25,7 @@
 Elf_Ehdr elf_head = {};
 Elf_Phdr pro_head = {}; // which is update in for loop
 
-static uintptr_t loader(PCB *pcb, const char *filename) {
+uintptr_t loader(PCB *pcb, const char *filename) {
 
 	// read the elf head
 	int fd = fs_open(filename, 0, 0);
