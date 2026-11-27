@@ -26,16 +26,20 @@ void switch_boot_pcb() {
 void context_kload(PCB *pcb, void (*func)(void *), void *arg){
 	pcb->cp = kcontext((Area) { pcb->stack, pcb->stack + STACK_SIZE }, func, arg);
 }
+void context_uload(PCB *pcb, char* filepath){
+
+}
 
 void init_proc() {
 	context_kload(&pcb[0], hello_fun, (void*)0xdeadbeef);
-	context_kload(&pcb[1], hello_fun, (void*)0x1234abcd);
+	context_uload(&pcb[1], "/bin/pal");
 	switch_boot_pcb();
 	// later in main func, we call yield() to start OS-schedule
 }
 
 Context* schedule(Context *prev) {
 	current->cp = prev;
+	// FIXME: if pcb[1] is NULL
 	current = (current == &pcb[0] ? &pcb[1] : &pcb[0]);
 	return current->cp;
 }
