@@ -2,6 +2,7 @@
 #include <fs.h>
 #include <device.h>
 #include <loader.h>
+#include <proc.h>
 #include "syscall.h"
 
 void do_syscall(Context *c) {
@@ -11,10 +12,11 @@ void do_syscall(Context *c) {
 	switch (a[0]) {
 		case SYS_execve: {
 			const char *fname = (char *)c->GPR2;
-			// FIXME:
-			// char ** const argv = (char **)c->GPR3; // ignore yet
-			// char ** const envp = (char **)c->GPR4; // ignore yet
-			naive_uload(NULL, fname);
+			char ** const argv = (char **)c->GPR3;
+			char ** const envp = (char **)c->GPR4;
+			extern void context_uload(PCB *pcb, const char *filename, char *const argv[], char *const envp[]);
+			context_uload(current, fname, argv, envp);
+			yield();
 			halt(0);
 			break;
 		}

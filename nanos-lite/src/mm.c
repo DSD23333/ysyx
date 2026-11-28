@@ -2,8 +2,10 @@
 
 static void *pf = NULL;
 
-void* new_page(size_t nr_page) {
-	return NULL;
+void *new_page(size_t nr_page) {
+    void *ret = pf;
+    pf = (char *)pf + nr_page * PGSIZE;
+    return ret;
 }
 
 #ifdef HAS_VME

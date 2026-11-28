@@ -1,6 +1,7 @@
 #include <am.h>
 #include <proc.h>
 #include <loader.h>
+#include <memory.h>
 
 // this is test program for the code below
 void hello_fun(void *arg) {
@@ -28,8 +29,7 @@ void context_kload(PCB *pcb, void (*func)(void *), void *arg){
 
 void context_uload(PCB *pcb, const char *filename, char *const argv[], char *const envp[]){
 	uintptr_t entry = loader(pcb, filename);
-	uintptr_t user_stack_end  = (uintptr_t)heap.end;
-	uintptr_t sp = user_stack_end;
+	uintptr_t sp = (uintptr_t)new_page(8) + 8*PGSIZE;
 
 	int argc = 0;
     int envc = 0;
@@ -86,15 +86,15 @@ void context_uload(PCB *pcb, const char *filename, char *const argv[], char *con
 	pcb->cp->gpr[5] = argc_ptr; // save to t0
 }
 
+// this is important to some test app
 char *tmp[] = {
-	"pal",
-	"--skip",
+	"exec-test",
 	NULL
 };
 
 void init_proc() {
 	context_kload(&pcb[0], hello_fun, (void*)0xdeadbeef);
-	context_uload(&pcb[1], "/bin/pal", tmp, NULL);
+	context_uload(&pcb[1], "/bin/nterm", tmp, NULL);
 	switch_boot_pcb();
 	// later in main func, we call yield() to start OS-schedule
 }
