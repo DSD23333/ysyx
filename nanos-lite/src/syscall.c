@@ -11,8 +11,9 @@ void do_syscall(Context *c) {
 	switch (a[0]) {
 		case SYS_execve: {
 			const char *fname = (char *)c->GPR2;
-			// char * const argv = (char *)c->GPR3; // ignore yet
-			// char * const envp = (char *)c->GPR4; // ignore yet
+			// FIXME:
+			// char ** const argv = (char **)c->GPR3; // ignore yet
+			// char ** const envp = (char **)c->GPR4; // ignore yet
 			naive_uload(NULL, fname);
 			halt(0);
 			break;
