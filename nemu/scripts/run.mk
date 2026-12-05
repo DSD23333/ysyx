@@ -21,7 +21,8 @@ ifeq ($(B), y)
 ARGS += -b
 endif
 
-run: $(BINARY) $(DIFF_REF_SO)
+# run: $(BINARY) $(DIFF_REF_SO)
+run: $(BINARY)
 	$(call git_commit, "run NEMU")
 	@$(BINARY) $(ARGS)
 

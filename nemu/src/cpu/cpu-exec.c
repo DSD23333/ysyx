@@ -28,6 +28,7 @@ static void execute(uint64_t n) {
         g_nr_guest_inst ++;
         if (nemu_state.state != NEMU_RUNNING) break;
 
+		IFDEF(CONFIG_DIFFTEST, difftest_step(s.pc, s.dnpc));
         IFDEF(CONFIG_DEVICE, device_update());
     }
 }
