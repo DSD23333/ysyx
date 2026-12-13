@@ -3,7 +3,10 @@
 static void *pf = NULL;
 
 void* new_page(size_t nr_page) {
-	return NULL;
+	void *ret = pf;
+	pf = (char *)pf + nr_page * PGSIZE;
+	return ret;
+	// return heap.end - nr_page * PGSIZE;
 }
 
 #ifdef HAS_VME

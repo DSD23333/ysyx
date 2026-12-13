@@ -19,9 +19,6 @@
 # error Unsupported ISA
 #endif
 
-
-
-
 Elf_Ehdr elf_head = {};
 Elf_Phdr pro_head = {}; // which is update in for loop
 
@@ -52,6 +49,11 @@ uintptr_t loader(PCB *pcb, const char *filename) {
 		fs_read(fd, &pro_head, sizeof(Elf_Phdr));
 
 		if(pro_head.p_type == PT_LOAD){
+			Log("PT_LOAD: [%p, %p), filesz=%p, memsz=%p",
+        		(void *)pro_head.p_vaddr,
+        		(void *)(pro_head.p_vaddr + pro_head.p_memsz),
+        		(void *)pro_head.p_filesz,
+        		(void *)pro_head.p_memsz);
 
 			// NOTE:: it is ok to read p_memsz when there is bss, and then memset to 0
 			// but if the file has nothing below data segment, it is dangerous!!
@@ -69,6 +71,7 @@ uintptr_t loader(PCB *pcb, const char *filename) {
 	return elf_head.e_entry;
 }
 
+// this is a tmp test func
 void naive_uload(PCB *pcb, const char *filename) {
 	// load and get entry point
 	uintptr_t entry = loader(pcb, filename);
