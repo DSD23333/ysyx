@@ -1,14 +1,14 @@
 #include <common.h>
 
 #if defined(MULTIPROGRAM) && !defined(TIME_SHARING)
-# define MULTIPROGRAM_YIELD() yield()
+# define MULTIPROGRAM_//yield() //yield()
 #else
-# define MULTIPROGRAM_YIELD()
+# define MULTIPROGRAM_//yield()
 #endif
 
 size_t serial_write(const void *buf, size_t offset, size_t len) {
 	// test
-	yield();
+	//yield();
 
 	for(size_t i = 0; i < len; i++){
 		putch(*((char*)buf+i));
@@ -34,7 +34,7 @@ static const char *keyname[256] __attribute__((used)) = {
 
 size_t events_read(void *buf, size_t offset, size_t len) {
 	// test
-	yield();
+	//yield();
 
 	size_t count = 0;
 	AM_INPUT_KEYBRD_T am_k;
@@ -72,7 +72,7 @@ size_t fbctl_write(const void *buf, size_t offset, size_t len){
 
 size_t fb_write(const void *buf, size_t offset, size_t len) {
 	// test
-	yield();
+	//yield();
 
 	// NOTE: pass -1 in NDL once we finish the new data write then we need to AM write!
 	if(len == -1){

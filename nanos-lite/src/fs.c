@@ -1,6 +1,7 @@
 #include <fs.h>
 #include <ramdisk.h>
 #include <device.h>
+#include <memory.h>
 #include <common.h>
 
 typedef size_t (*ReadFn) (void *buf, size_t offset, size_t len);
@@ -60,14 +61,21 @@ void init_fs() {
 		file_table[i].cursor= 0;
 	}
 
-	// init fb with malloc
+	// init fb with mm not malloc in klib
 	AM_GPU_CONFIG_T am_gpu = io_read(AM_GPU_CONFIG);
 	extern uint32_t *frame_buf;
-	int pix_num = am_gpu.width * am_gpu.height;
-	frame_buf = malloc(pix_num * 4);
+
+	size_t pix_num = (size_t)am_gpu.width * am_gpu.height;
+	size_t size = pix_num * 4;
+	
+	size_t nr_page = (size + PGSIZE - 1) / PGSIZE;
+	frame_buf = new_page(nr_page);
+
 	file_table[FD_FB].size = pix_num * 4;
+
+	// set red for debug
 	for(int i = 0; i < pix_num; i ++){
-		frame_buf[i] = 0x00ff0000; // set red for debug
+		frame_buf[i] = 0x00ff0000;
 	}
 }
 
