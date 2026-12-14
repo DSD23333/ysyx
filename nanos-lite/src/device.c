@@ -1,9 +1,9 @@
 #include <common.h>
 
 #if defined(MULTIPROGRAM) && !defined(TIME_SHARING)
-# define MULTIPROGRAM_YIELD() yield()
+# define MULTIPROGRAM_yield() yield()
 #else
-# define MULTIPROGRAM_YIELD()
+# define MULTIPROGRAM_yield()
 #endif
 
 size_t serial_write(const void *buf, size_t offset, size_t len) {
