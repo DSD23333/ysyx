@@ -104,7 +104,7 @@ char *tmp[] = {
 
 void init_proc() {
 	context_kload(&pcb[0], hello_fun, (void*)0xdeadbeef);
-	context_uload(&pcb[1], "/bin/bmp-test", tmp, NULL);
+	context_uload(&pcb[1], "/bin/pal", tmp, NULL);
 	switch_boot_pcb();
 	// later in main func, we call yield() to start OS-schedule
 }
