@@ -97,14 +97,14 @@ void context_uload(PCB *pcb, const char *filename, char *const argv[], char *con
 
 // this is important to some test app
 char *tmp[] = {
-	"pal"
+	"pal",
 	"--skip",
 	NULL
 };
 
 void init_proc() {
 	context_kload(&pcb[0], hello_fun, (void*)0xdeadbeef);
-	context_uload(&pcb[1], "/bin/hello", tmp, NULL);
+	context_uload(&pcb[1], "/bin/pal", tmp, NULL);
 	switch_boot_pcb();
 	// later in main func, we call yield() to start OS-schedule
 }
